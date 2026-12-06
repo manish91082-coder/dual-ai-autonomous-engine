@@ -312,6 +312,23 @@ At this baseline:
 - Do not change `engine/`, `engine_tests/`, runtime chunks, `.github/`, workflow permissions, policy, secrets or deployed runtime from Issue #6 without a distinct reviewed change.
 - Do not change Issue #5's goal or three-file allowlist.
 
+### 7.1 Official API-reference recheck — 2026-12-06
+
+The current official NVIDIA Super VL Chat Completions API reference lists `tools`, `tool_choice`, `parallel_tool_calls`, and `response_format` as optional request fields on the same endpoint. The `response_format` editor exposes `text`, `json_object`, and `json_schema`, with `name`, `strict`, and `schema` for JSON-schema mode.
+
+Official reference: https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference
+
+This proves the endpoint schema exposes both tool calling and JSON-schema output as request capabilities. It does **not** prove that the combined request (`tool_choice=required` plus strict `response_format.json_schema`) is accepted or define whether the result is carried in `message.content` or `tool_calls[].function.arguments`.
+
+Issue #6 now records a three-case, no-side-effect conformance matrix:
+1. JSON-schema response only.
+2. Existing required function-tool call only.
+3. Both together, with one non-side-effecting tool and strict schema.
+
+The probe must only inspect the response; it must never execute the returned tool. Record only status, finish reason, content/tool-call presence, parse/schema results, truncation and redacted error class. Never log keys, Authorization headers, prompts or raw reasoning.
+
+**Credential precondition:** No authenticated test until the owner confirms the previously exposed key was revoked and the GitHub Actions `NVIDIA_API_KEY` secret was replaced with a fresh key. No runtime, workflow, engine test, model route, runtime bundle or checksum was changed by this documentation research.
+
 ## 8. Roadmap — keep the sequence goal-aligned
 
 | Phase | Outcome | Status |
@@ -373,7 +390,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 - This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched.
 - PR #2 and PR #4 are both Open/Draft/unmerged.
 - Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
-- Maintenance Issue #6 is open; no trusted runtime changes have been authorized.
+- Maintenance Issue #6 is open; official NVIDIA API documentation has been rechecked and a three-case tool/JSON-schema compatibility probe is specified. No trusted runtime changes have been authorized.
 - Latest relevant recorded trusted CI run #47665418734 succeeded with 30/30 tests. Main README/ACTIONS-SETUP still show the old 23/23 baseline and need deliberate reconciliation.
 - The extension v2.2.5 package was prepared and its update guide exists in the user's Library. Actual currently installed Chrome version and end-to-end visible-history import remain to be rechecked.
 - Extension source is not currently present in the main repository tree. Source consolidation is planned only after recovering and inspecting the exact working package.
@@ -384,6 +401,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 |---|---|---|
 | 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
 | 2026-12-06 | Canonical file committed as a single-file documentation branch and Draft PR #7 opened. Verified branch diff contains only this new file; Markdown delimiters normalized and file checked for credential patterns. | PR #7 open/draft/unmerged; initial commit `3e5e42293ea953cd4a156f4b4ce586d07fb55872`; latest branch commit recorded by GitHub. |
+| 2026-12-06 | Rechecked the official NVIDIA Super VL API reference and added the exact request-field evidence plus a three-case no-side-effect compatibility test plan to Issue #6 and this continuity file. | Issue #6 comment 7462054038; official NVIDIA API reference; no authenticated call or runtime change performed. |
 
 ---
 
