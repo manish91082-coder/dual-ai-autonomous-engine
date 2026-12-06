@@ -456,11 +456,11 @@ Mission #5 remains paused at iteration 4/6. Its original goal, seven acceptance 
 
 | Phase | Outcome | Status |
 |---|---|---|
-| M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Implemented in part; documentation/continuity consolidation in progress |
-| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Partly working; Mission #5 blocked at response parsing |
-| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | GitHub issue/state history exists; this master file is being established; dedicated semantic memory not yet implemented |
-| M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | Staged/sequential handoffs partly implemented; full unattended ChatGPT worker intentionally excluded |
-| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Verification/approval foundations exist; production deploy remains disabled |
+| M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Foundations and owner-gated CI are operational; canonical master continuity is in Draft PR #7 pending owner merge |
+| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Offline verification is green: 30/30 trusted-engine and 19/19 response-probe tests pass in two PR CI runs; live NVIDIA response contract remains untested; Mission #5 is paused pending that evidence |
+| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | Mission history/state plus master continuity v1.0.7 are stored in GitHub; PR #7 awaits owner merge; dedicated semantic memory not yet implemented |
+| M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | Staged/sequential handoffs partly implemented; response contract must be verified before expanding autonomy; full unattended ChatGPT worker intentionally excluded |
+| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Read-only owner/branch-gated PR CI and manual-only secret-bearing diagnostic are in PR #8; no merge/deploy without human approval |
 | M5 — Intelligence evaluation | Repeatable ChatGPT vs Nemotron vs combined benchmark with tests and known outcomes | Planned, not implemented |
 
 ### 8.1 Immediate sequence
@@ -505,40 +505,38 @@ Branch: docs/dual-ai-studio-master-continuity (until this PR is merged; afterwar
 Read the complete file first. Verify the live repository, issues, PRs, latest Actions runs, mission state JSON and branch diffs. Do not use another project's repository or files. Preserve the North Star, zero-additional-OpenAI-API-spend configuration, public-repository security boundary, owner approval gates and exact mission contracts. Continue from the recorded immediate sequence. After every substantial response/action, update this same file's Current checkpoint and append to its Update log. Never create a competing continuity document and never put secrets in GitHub.
 ```
 
-## 11. Current checkpoint — 2026-12-06
+## 11. Current checkpoint — 2026-12-07
 
 - The full “dual ai studio 1” export contains 82 messages. It has been reviewed as the source baseline for this master record.
 - The latest screenshot showed the user working in “dual ai studio 2” inside the “dual ai studio 1” project folder and requesting that the full project goal and ongoing updates be stored in GitHub.
-- Canonical repository: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch `main`. Main HEAD at the verified baseline: `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- PR #7 is the single-document master continuity branch and remains Open/Draft/unmerged. PR #2 and PR #4 also remain Open/Draft/unmerged.
-- Mission #3 / Issue #5 remains blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run. Its original three-file allowlist is unchanged.
-- Owner confirmed that the previously exposed NVIDIA key has been rotated and the GitHub Actions `NVIDIA_API_KEY` secret updated. No key value is stored in this document.
-- Maintenance Issue #6 is open with seven research/review comments. It records the pinned Super VL request parameters, parser hypotheses and the code-review findings for PR #8.
-- PR #8 remains Open/Draft/unmerged. Latest head: `5a7bd28c1a165f672adec5017248b94350b49444`. Its diff has exactly four files (898 additions, zero deletions): the probe, 19-case unittest suite, package initializer and manual owner-gated workflow. No engine/runtime, policy, protected bundle or main workflow is modified.
-- PR #8 code-review corrections separate native tool calls from content fallback, mirror the trusted runtime's brace extraction, reject unexpected/duplicate calls, sanitize provider-controlled summary fields and bound request/poll duration.
-- The revised suite contains 19 tests but has **not** been executed. The initial 13/13 result applies only to the pre-review version. Python compilation/YAML validation for the current PR head also remain pending. No authenticated NVIDIA inference has run.
-- Issue #6 and PR #8 follow-up comments triggered AUTO-AGENT Runs #24 and #25; both were skipped by the existing `[AUTO-ENG]` title gate. No inference was started.
-- Latest relevant trusted CI evidence remains run #47665418734 with 30/30 tests. Main README/ACTIONS-SETUP still show the earlier 23/23 baseline; reconcile deliberately after PR #4 owner review.
-- Extension v2.2.5 package history is recorded, but the currently installed Chrome version and end-to-end visible-history import remain unverified. The extension's complete editable source is not yet in the main repository tree.
-
-## 12. Update log
-
-| Date | Update | Evidence / decision |
-|---|---|---|
-| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
-| 2026-12-06 | Canonical file committed as a single-file documentation branch and Draft PR #7 opened. | PR #7 open/draft/unmerged## 12. Update log
+- Canonical repository: \`manish91082-coder/dual-ai-autonomous-engine\`, public, default branch \`main\`. Main HEAD remains \`667dc6961f51440b9fc1889a38e0e2763415a17f\`; no PR in this sequence has been merged.
+- PR #2 and PR #4 remain Open/Draft/unmerged.
+- PR #7 remains Open/Draft/unmerged and contains only the master continuity document. This file is being maintained on branch \`docs/dual-ai-studio-master-continuity\` until the owner approves its merge.
+- PR #8 is Open and Ready for review, unmerged. Latest head: \`74c45f3de15b9f9d333ff7bb74b13d1f5f8237d3\`. Its five-file diff has 921 additions and one deletion: four new diagnostic files plus one modified CI workflow.
+- GitHub Actions PR Run #7 (\`47686060499\`) and PR Run #8 (\`47686157061\`) both completed successfully on 2026-12-06. Each independently verified the pinned runtime checksum, **30/30 trusted-engine tests**, probe Python compilation, **19/19 response-conformance tests**, and credential-pattern check. Both overall conclusions are \`success\`.
+- The PR CI path is owner/author/branch-gated, uses \`contents: read\` and \`persist-credentials: false\`, and receives no NVIDIA secret. The separate authenticated conformance workflow remains manual-only and is restricted to \`main\`.
+- Owner confirmed that the previously exposed NVIDIA key was rotated and the GitHub Actions \`NVIDIA_API_KEY\` secret replaced. No credential value is stored here.
+- **No authenticated NVIDIA inference has been performed.** The four-case live response matrix remains pending owner approval and merge of PR #8.
+- Mission #3 / Issue #5 remains paused after four malformed-response attempts: iteration 4/6, model_calls 4, status \`PATCH_REJECTED_OR_FAILED\`, \`last_test_status=NOT_RUN\`. No auditor source patch is accepted and its exact three-file allowlist remains unchanged.
+- Maintenance Issue #6 remains open with eight research/review comments and records the runtime investigation plus the successful offline CI evidence.
+- Main README/ACTIONS-SETUP still show the earlier 23/23 baseline; reconcile deliberately after PR #4 owner review.
+- Extension v2.2.5 package history is recorded, but the currently installed Chrome version and end-to-end visible-history import remain unverified. The extension's com## 12. Update log
 
 | Date | Update | Evidence / decision |
 |---|---|---|
-| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`; Issues #5/#6; PR #2/#4; initial trusted CI evidence. |
-| 2026-12-06 | Canonical master continuity file committed on its dedicated documentation branch; Draft PR #7 opened. | PR #7 contains only this new document; remains Open/Draft/unmerged. |
-| 2026-12-06 | Rechecked official NVIDIA Super VL API reference and specified the three-case tool/JSON-schema compatibility probe. | Issue #6 comment 7462054038; no authenticated call. |
+| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD \`667dc6961f51440b9fc1889a38e0e2763415a17f\`; Issues #5/#6; PR #2/#4; trusted CI run #47665418734. |
+| 2026-12-06 | Canonical master continuity file committed on its dedicated documentation branch; Draft PR #7 opened. | PR #7 contains only this new document; Open/Draft/unmerged. |
+| 2026-12-06 | Rechecked official NVIDIA Super VL API reference and specified the tool/JSON-schema compatibility probe. | Issue #6 comment 7462054038; no authenticated call. |
 | 2026-12-06 | Ran six offline synthetic strict-JSON fixtures. A single-quoted Python-dict-style fixture reproduced Run #15's error, recorded only as a hypothesis. | Issue #6 comment 7462100950; no NVIDIA call or runtime change. |
 | 2026-12-06 | Added NVIDIA documentation on finish reasons and truncation; inspected the pinned runtime request body and all three required-property tool schemas. | Issue #6 comments 7462113929 and 7462230441; no authenticated request. |
-| 2026-12-06 | Owner confirmed rotation of the previously exposed NVIDIA key and update of the Actions secret. Created the four-case conformance harness in Draft PR #8. | Owner attestation; PR #8 opened; no credential value read or stored. |
-| 2026-12-06 | Reviewed PR #8 source and corrected native-tool/content-fallback classification, unexpected and duplicate tool calls, finish-reason validation, Markdown-safe telemetry, runtime-compatible brace extraction and bounded polling. Added the 19-test regression suite. | Issue #6 comment 7462534781; PR #8 four-file diff, 898 additions, zero deletions; revised tests not executed; no live NVIDIA inference. |
-| 2026-12-06 | Latest Issue #6 comment triggered Run #24, which was skipped. Refreshed this checkpoint with the current PR #8 head and pending test status. | Run #24 ID `47685615688`, conclusion `skipped`; PR #8 head `5a7bd28c1a165f672adec5017248b94350b49444`; no inference run. |
-| 2026-12-06 | Added a detailed code-review comment to PR #8 and verified the resulting AUTO-AGENT Run #25 was skipped by the title gate. Confirmed the PR still contains exactly four diagnostic files; the revised 19-test suite remains unexecuted. | PR #8 comment 7462550996; Run #25 ID `47685738466`, conclusion `skipped`; PR #8 remains Open/Draft/unmerged. |
+| 2026-12-06 | Owner confirmed rotation of the previously exposed NVIDIA key and update of the Actions secret. Created the four-case conformance harness. | Owner attestation; PR #8 opened; no credential value read or stored. |
+| 2026-12-06 | Reviewed PR #8 source and corrected response-channel classification, runtime-compatible JSON fallback, unexpected/duplicate tool calls, finish-reason validation, summary sanitization and bounded polling. | Issue #6 comment 7462534781; no live NVIDIA inference. |
+| 2026-12-06 | Added owner/branch-gated, read-only PR CI execution for the offline conformance tests. | PR #8 head \`74c45f3de15b9f9d333ff7bb74b13d1f5f8237d3\`; Run #7 triggered by pull_request. |
+| 2026-12-06 | GitHub Actions PR Run #7 completed successfully: pinned runtime checksum PASS, 30/30 trusted-engine tests PASS, probe compile PASS, 19/19 conformance tests PASS and credential-pattern check PASS. | Run #47686060499; overall conclusion \`success\`; no NVIDIA secret exposed. |
+| 2026-12-06 | PR #8 body updated with verified evidence and moved from Draft to Ready for review. | PR #8 remains Open/Ready/unmerged; five files, 921 additions, one deletion. |
+| 2026-12-06 | PR #8 Ready-for-review event triggered a second successful CI run. The same offline suites passed again. | Run #47686157061; 30/30 trusted-engine and 19/19 conformance tests PASS; overall conclusion \`success\`. |
+| 2026-12-06 | Issue #6 verification comment triggered AUTO-AGENT Run #26, which was skipped by the title gate. | Run #47686198837; conclusion \`skipped\`; no inference or build. |
+| 2026-12-07 | Updated canonical Master Continuity to v1.0.7 with two successful PR CI runs, PR #8 Ready-for-review state, current mission checkpoint and exact next gate. | This branch; PR #7 remains Draft; PR #8 Ready for review; main remains unchanged; no live NVIDIA inference. |
 
 ---
 
