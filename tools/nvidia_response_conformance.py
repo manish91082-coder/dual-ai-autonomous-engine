@@ -205,6 +205,17 @@ def _channel_parse(value: Any) -> tuple[dict[str, Any] | None, str, str | None, 
     return parsed, status, error_class, error_position, payload_chars
 
 
+
+def _parse_content_fallback(content: Any) -> tuple[dict[str, Any] | None, str, str | None, int | None, int | None]:
+    """Mirror the trusted runtime's first-brace/last-brace content fallback."""
+    if not isinstance(content, str) or not content:
+        return None, "missing_payload", "missing_payload", None, None
+    start = content.find("{")
+    end = content.rfind("}")
+    if start < 0 or end <= start:
+        return None, "no_json_object_candidate", "missing_json_object", None, None
+    return _channel_parse(content[start : end + 1])
+
 def analyze_response(
     payload: dict[str, Any], case: ProbeCase, http_status: int = 200
 ) -> dict[str, Any]:
@@ -234,6 +245,10 @@ def analyze_response(
         content_value
     )
     content_schema_valid = _schema_valid(content_parsed)
+    fallback_parsed, fallback_parse_status, fallback_error_class, fallback_error_position, fallback_payload_chars = _parse_content_fallback(
+        content_value
+    )
+    fallback_schema_valid = _schema_valid(fallback_parsed)
 
     tool_value = None
     if matching_calls:
@@ -268,14 +283,14 @@ def analyze_response(
         parse_error_position = tool_error_position
         schema_valid = tool_schema_valid
         payload_chars = tool_payload_chars
-    elif case.include_tools and content_parsed is not None:
-        selected_parsed = content_parsed
+    elif case.include_tools and fallback_parsed is not None:
+        selected_parsed = fallback_parsed
         parser_source = "message_content_fallback"
-        parse_status = content_parse_status
-        parse_error_class = content_error_class
-        parse_error_position = content_error_position
-        schema_valid = content_schema_valid
-        payload_chars = content_payload_chars
+        parse_status = fallback_parse_status
+        parse_error_class = fallback_error_class
+        parse_error_position = fallback_error_position
+        schema_valid = fallback_schema_valid
+        payload_chars = fallback_payload_chars
     elif not case.include_tools and content_parsed is not None:
         selected_parsed = content_parsed
         parser_source = "message_content"
@@ -379,6 +394,8 @@ def analyze_response(
         "tool_arguments_chars": tool_payload_chars,
         "content_parse_status": content_parse_status,
         "content_schema_valid": content_schema_valid,
+        "content_fallback_parse_status": fallback_parse_status,
+        "content_fallback_schema_valid": fallback_schema_valid,
         "content_chars": content_chars,
         "parser_source": parser_source,
         "payload_chars": payload_chars,
