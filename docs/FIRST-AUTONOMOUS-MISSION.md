@@ -4,17 +4,18 @@ This document is a concise smoke-test record for the AUTO-AGENT autonomous engin
 
 ## Status
 
-- Mission lifecycle documented: pending first live run completion.
-- CI validation run #47665418734 passed: runtime bundle checksum verified, trusted engine compiled, 30/30 unit tests passed, credential-pattern scan passed. This validates the bundle and CI workflow; it does not prove a live NVIDIA inference call or a completed autonomous mission.
-- Iterations 1 and 2: successful NVIDIA planning and implementation calls, each followed by a PASS result from the separate secret-free verification job.
-- Scope enforcement: previous oversized patch proposals were rejected before any project patch was applied; rejected output consumed the bounded iteration and model-call budget.
-- Current iteration: 4, continuing within existing iteration and model-call budgets.
-- Live NVIDIA inference call for this mission: not yet evidenced.
-- Completed autonomous mission: not yet evidenced.
-- Production deployment: not performed; requires human approval.
+- **Smoke mission completed:** the user-facing deliverable is present in this draft PR.
+- **Trusted runtime:** v4x bundle SHA-256 verified before execution; GitHub CI run #47665418734 passed all 30 trusted-engine unit tests, compile validation, and credential-pattern scan.
+- **Autonomous implementation:** Nemotron completed the bounded implementation step in GitHub Actions run #47665475448, iteration 4. Commit: `70f94b6cd1e8d2a1a6b6195a3936a52e0c68f675`.
+- **Secret-free verification:** the separate fresh verification job reported PASS. It confirmed the mission allowlist contained only `docs/FIRST-AUTONOMOUS-MISSION.md`, with no unexpected project paths, and passed the secret-pattern scan.
+- **Independent review:** Nemotron Ultra independently marked all four acceptance criteria `verified`, with evidence and no critical findings.
+- **Draft handoff:** Draft PR #2 was created from branch `auto-agent/goal-1`. The workflow's automatic PR creation attempt received GitHub API HTTP 403 because repository Actions permissions do not allow `GITHUB_TOKEN` to create pull requests; the verified draft PR was then created through authorized repository tooling.
+- **ChatGPT Go:** remains a visible, manual reviewer only. No OpenAI API calls were made.
+- **Production deployment:** not performed. Production remains subject to human approval.
 
-Do not treat any model assertion, plan, patch, or review in this document as proof of completion. Completion requires a separate verification job reporting PASS and an independent Nemotron review verifying every acceptance criterion with evidence.
+This smoke mission verifies a documentation-only end-to-end path: goal issue → Nemotron planning/implementation → separate secret-free verification → independent Nemotron review → draft PR handoff. It does not prove that every future software mission will complete automatically; each mission remains bounded by its own scope, model-call budget, endpoint availability, verification evidence, and repository permissions.
 
+Do not treat a model assertion, plan, patch, or review as proof of completion. Completion requires the recorded verification and independent-review evidence above, plus the draft PR handoff.
 ## Mission Lifecycle
 
 The following seven stages are executed in sequence:
