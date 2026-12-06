@@ -4,8 +4,9 @@ A bounded, GitHub-hosted autonomous engineering workflow. It is designed for a b
 
 ## Operating model
 
-- NVIDIA Nemotron is the autonomous planning, implementation, and independent-review engine.
-- ChatGPT Go is a visible, manual reviewer only. No OpenAI API calls or unattended ChatGPT web automation are used.
+- NVIDIA Nemotron is the autonomous planning, implementation, and independent-review engine in GitHub Actions.
+- ChatGPT Go is a visible, manual reviewer and specification partner in active ChatGPT sessions only. No OpenAI API calls, no ChatGPT API worker, and no unattended ChatGPT background automation are used.
+- ChatGPT and NVIDIA Nemotron collaborate through GitHub as the shared coordination plane: Issues, issue comments, branches, commits, and pull requests. Collaboration is staged and sequential, not two agents writing to the same workspace concurrently.
 - Submit one GitHub Issue using the **AUTO-ENG Mission** template and the `[AUTO-ENG]` title prefix.
 - The workflow performs bounded plan → patch → secret-free isolated verification → independent review → automatic continuation or safe stop.
 - On verified completion, the system opens a **draft pull request**. It never auto-merges or deploys to production.
@@ -17,19 +18,30 @@ A bounded, GitHub-hosted autonomous engineering workflow. It is designed for a b
 - Secret-free validation workflow: `.github/workflows/ci.yml`
 - Fail-closed production placeholder: `.github/workflows/production-deploy.yml`
 - Protected policy: `.auto-agent/policy.json`
-- Trusted runtime bundle: eight SHA-256-verified Base64 chunks under `.auto-agent/runtime.part*.b64`
+- Trusted runtime bundle: runtime v4x, 12 SHA-256-verified Base64 chunks `.auto-agent/runtime-v4x.part00.b64` through `.auto-agent/runtime-v4x.part11.b64`, full bundle SHA-256 `35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e`
 - Protected engine safety tests: `engine_tests/test_engine_helpers.py`
 - Mission form: `.github/ISSUE_TEMPLATE/auto-eng.md`
 
 ### Last validation
 
-GitHub Actions run **47653764417** completed successfully on 6 December 2026:
-- Runtime bundle reconstructed and checksum verified.
+GitHub Actions run **#47665418734** completed successfully:
+- Runtime bundle reconstructed and SHA-256 checksum verified.
 - Trusted engine compiled.
-- **23/23 unit tests passed**.
-- Secret-pattern scan passed.
+- **30/30 trusted engine tests passed**.
+- Credential/secret-pattern scan passed.
 
-This validates the bundle, engine safety tests and CI workflow. It does **not** prove a live NVIDIA inference call or a completed autonomous mission. Those remain pending a rotated NVIDIA credential and the first mission run.
+This validates the bundle, engine safety tests, and CI workflow. It does **not** by itself prove a completed autonomous mission.
+
+### First live mission (Mission #1)
+
+GitHub Actions run **#47665475448**: Nemotron implementation succeeded on iteration 4.
+- Secret-free verification passed.
+- Mission path allowlist passed.
+- Secret scan passed.
+- Independent Nemotron Ultra review marked all four criteria verified with no critical findings.
+- Result: draft pull request **#2** opened and unmerged: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2
+
+Draft PR #2 remains open and awaiting ChatGPT/human review and owner approval. Automatic draft-PR creation is not yet verified as an automatic handoff: the prior attempt returned HTTP 403 because GitHub Actions was not allowed to create PRs; PR #2 was created through authorized GitHub tooling. The repository owner reports enabling the repository-level Actions permission; Mission #2 will test whether automatic PR creation now works. Do not treat automatic PR creation as verified until Mission #2 reports it.
 
 ## Public repository and GitHub Actions
 
