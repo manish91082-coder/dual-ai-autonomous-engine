@@ -5,6 +5,7 @@ from nvidia_response_conformance import (
     PROBE_ID,
     analyze_response,
     build_request,
+    render_summary,
 )
 
 
@@ -73,7 +74,7 @@ class ResponseAnalysisTests(unittest.TestCase):
         self.assertEqual(result["parser_source"], "tool_arguments")
         self.assertTrue(result["schema_valid"])
         self.assertEqual(result["reasoning_tokens"], 20)
-        self.assertEqual(result["case_result"], "compatible")
+        self.assertEqual(result["case_result"], "native_tool_call_valid")
 
 
     def test_tool_request_content_fallback_is_recorded_and_accepted(self):
@@ -87,7 +88,7 @@ class ResponseAnalysisTests(unittest.TestCase):
         self.assertFalse(result["expected_tool_seen"])
         self.assertEqual(result["parser_source"], "message_content_fallback")
         self.assertTrue(result["schema_valid"])
-        self.assertEqual(result["case_result"], "compatible")
+        self.assertEqual(result["case_result"], "runtime_content_fallback_only")
 
     def test_valid_schema_content_is_accepted(self):
         payload = {
@@ -100,13 +101,13 @@ class ResponseAnalysisTests(unittest.TestCase):
         result = analyze_response(payload, CASES[2])
         self.assertEqual(result["parser_source"], "message_content")
         self.assertTrue(result["schema_valid"])
-        self.assertEqual(result["case_result"], "compatible")
+        self.assertEqual(result["case_result"], "schema_content_valid")
 
     def test_missing_required_tool_is_incompatible(self):
         payload = {"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}
         result = analyze_response(payload, CASES[1])
         self.assertFalse(result["expected_tool_seen"])
-        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
+        self.assertEqual(result["case_result"], "truncated")
 
     def test_single_quoted_arguments_are_classified_without_echoing(self):
         payload = {
@@ -158,6 +159,90 @@ class ResponseAnalysisTests(unittest.TestCase):
         result = analyze_response(payload, CASES[2])
         self.assertNotIn("reasoning_content", result)
         self.assertNotIn("PRIVATE-REASONING-MUST-NOT-LEAK", repr(result))
+
+
+    def test_schema_only_rejects_unexpected_tool_call(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}',
+                    "tool_calls": [{"function": {
+                        "name": "probe_response_contract",
+                        "arguments": '{"ok":true,"probe_id":"' + PROBE_ID + '"}',
+                    }}],
+                },
+            }]
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertTrue(result["content_schema_valid"])
+        self.assertEqual(result["tool_call_status"], "unexpected_tool_call")
+        self.assertEqual(result["case_result"], "unexpected_tool_call")
+
+    def test_combined_case_reports_tool_and_content_channels_independently(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}',
+                    "tool_calls": [{"function": {
+                        "name": "probe_response_contract",
+                        "arguments": "{'ok': True}",
+                    }}],
+                },
+            }]
+        }
+        result = analyze_response(payload, CASES[3])
+        self.assertTrue(result["content_schema_valid"])
+        self.assertFalse(result["tool_arguments_schema_valid"])
+        self.assertEqual(result["parser_source"], "tool_arguments")
+        self.assertEqual(result["case_result"], "schema_content_valid_tool_channel_invalid")
+
+    def test_duplicate_expected_tool_calls_are_not_native_contract_success(self):
+        valid_args = '{"ok":true,"probe_id":"' + PROBE_ID + '"}'
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {"tool_calls": [
+                    {"function": {"name": "probe_response_contract", "arguments": valid_args}},
+                    {"function": {"name": "probe_response_contract", "arguments": valid_args}},
+                ]},
+            }]
+        }
+        result = analyze_response(payload, CASES[1])
+        self.assertEqual(result["tool_call_status"], "duplicate_expected_tool")
+        self.assertTrue(result["runtime_parser_valid"])
+        self.assertFalse(result["native_tool_contract_valid"])
+        self.assertEqual(result["case_result"], "duplicate_tool_call_nonconformant")
+
+    def test_unknown_finish_reason_and_malformed_usage_are_sanitized(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "| injected markdown |",
+                "message": {"content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}'},
+            }],
+            "usage": {
+                "prompt_tokens": "not-a-number",
+                "completion_tokens": -10,
+                "total_tokens": {"unexpected": "object"},
+            },
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertEqual(result["finish_reason"], "other")
+        self.assertIsNone(result["prompt_tokens"])
+        self.assertIsNone(result["completion_tokens"])
+        self.assertIsNone(result["total_tokens"])
+        summary = render_summary({"results": [result]})
+        self.assertNotIn("injected markdown", summary)
+        self.assertIn("| other |", summary)
+
+    def test_missing_content_is_reported_as_missing_payload(self):
+        result = analyze_response(
+            {"choices": [{"finish_reason": "stop", "message": {}}]},
+            CASES[2],
+        )
+        self.assertEqual(result["content_parse_status"], "missing_payload")
+        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
 
 
 if __name__ == "__main__":
