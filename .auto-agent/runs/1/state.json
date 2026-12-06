@@ -6,7 +6,7 @@
   "project_id": "AUTO-ENG",
   "iteration": 3,
   "model_calls": 5,
-  "status": "IMPLEMENTATION_ATTEMPTED",
+  "status": "PATCH_REJECTED_OR_FAILED",
   "acceptance_criteria": [
     "The file docs/FIRST-AUTONOMOUS-MISSION.md exists and contains the seven lifecycle stages in the requested sequence.",
     "The document accurately states that ChatGPT Go review is manual and production deployment requires human approval.",
@@ -52,10 +52,16 @@
       "allowed_paths": [
         "docs/FIRST-AUTONOMOUS-MISSION.md"
       ]
+    },
+    {
+      "iteration": 3,
+      "phase": "implementation_attempt_rejected",
+      "reason": "RuntimeError: Nemotron proposed too many file changes (limit 1)."
     }
   ],
   "blockers": [
-    "Resume using the v3 trusted runtime with a strict mission path allowlist."
+    "Resume using the v3 trusted runtime with a strict mission path allowlist.",
+    "Iteration 3 failed safely: RuntimeError: Nemotron proposed too many file changes (limit 1)."
   ],
   "next_actions": [
     "Run the secret-free verification job on docs/FIRST-AUTONOMOUS-MISSION.md and confirm only this file changed with no secrets.",
