@@ -5,11 +5,12 @@ This document defines the operational collaboration contract between ChatGPT (th
 ## Current roles
 
 ### ChatGPT Go — architecture/specification partner and manual reviewer
-- Participates only through an active, user-signed-in ChatGPT session during this conversation.
-- Defines mission specifications and acceptance criteria.
-- Reviews Nemotron proposals, issue comments, patches, and draft pull requests.
-- Resumes a paused mission via an owner-authored issue comment beginning with `<!-- AUTO-AGENT-RESUME -->`.
-- Is **not** an OpenAI API runtime, not a background worker, and not an autonomous agent. No `OPENAI_API_KEY` is configured or used. ChatGPT makes no unattended API calls.
+- Participates through an active, user-signed-in ChatGPT session.
+- Defines architecture, mission specifications, acceptance criteria, and implementation strategy.
+- Uses the connected GitHub actions to inspect repository files, author or update documentation, create issues, and review commits and draft pull requests during active sessions.
+- Independently reviews Nemotron proposals, issue comments, patches, evidence, and draft pull requests.
+- Provides feedback or resumes a paused mission through an owner-authored issue comment beginning with `<!-- AUTO-AGENT-RESUME -->`.
+- Is **not** a continuously running or unattended background worker, and is not an OpenAI API runtime. No `OPENAI_API_KEY` is configured or used. ChatGPT does not execute jobs outside the active session.
 
 ### NVIDIA Nemotron — autonomous GitHub Actions worker
 - Runs in GitHub Actions as the planning, implementation, and independent-review (Nemotron Ultra) engine.
@@ -75,10 +76,12 @@ A future unattended ChatGPT API worker is **not part of the current model** and 
 3. Separate OpenAI API billing borne by the owner.
 4. Explicit owner opt-in and a coordination-model revision.
 
-Until then, ChatGPT remains a manual, session-bound reviewer only, and no simultaneous dual-agent execution exists or is claimed.
+Until then, ChatGPT is an interactive, session-bound architecture/specification partner and reviewer, while NVIDIA Nemotron is the unattended GitHub Actions execution worker. Collaboration is currently staged and sequential; simultaneous concurrent writes to the same workspace are not implemented or claimed.
 
 ## Mission status (current)
 
-- Last secret-free CI validation: GitHub Actions run #47665418734 — 30/30 tests passed, checksum and secret scan passed.
-- First live mission #1: GitHub Actions run #47665475448 — Nemotron succeeded on iteration 4; independent review verified; draft PR #2 open and unmerged.
-- Automatic draft-PR creation: not verified. Prior attempt returned HTTP 403; PR #2 was created through authorized GitHub tooling. Mission #2 will test automatic PR creation after the owner enabled repository-level Actions permissions.
+- Last secret-free CI validation: GitHub Actions run #47665418734 — runtime checksum, engine compilation, 30/30 trusted tests, and credential-pattern scan passed.
+- First live mission #1: GitHub Actions run #47665475448 — Nemotron succeeded on iteration 4; separate verification and independent review passed; Draft PR #2 remains open and unmerged.
+- Second live mission #2: GitHub Actions run #47670025391 — Nemotron implementation, separate secret-free verification, and independent Ultra review all succeeded; all six acceptance criteria were verified.
+- **Automatic Draft PR creation is now verified.** After the owner enabled the repository-level GitHub Actions permission, `github-actions[bot]` created Draft PR #4 automatically from the mission branch. PR #4 remains open and unmerged: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4.
+- No PR has been merged and no production deployment has occurred.
