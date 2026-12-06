@@ -1,0 +1,389 @@
+# DUAL AI STUDIO — MASTER PROJECT CONTINUITY
+
+> **Canonical project memory. Read this file before making any new decision in any chat thread.**
+>
+> **Project:** Dual AI Studio  
+> **Canonical repository:** \`manish91082-coder/dual-ai-autonomous-engine\`  
+> **Canonical branch for this document:** \`docs/dual-ai-studio-master-continuity\`  
+> **Canonical file:** \`docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md\`  
+> **Version:** 1.0.0  
+> **Last updated:** 2026-12-06  
+> **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
+
+---
+
+## 0. Operating rule: prevent project drift
+
+This file is the single canonical, cross-chat project handoff. It is not a summary of only the current GitHub issue.
+
+At the start of every new Dual AI Studio chat:
+
+1. Read this complete file from the canonical repository branch.
+2. Verify the live repository state: main HEAD, open issues, open PRs, latest relevant Actions runs, current mission state and file diffs.
+3. Treat live GitHub evidence as authoritative for execution status. Treat this file as authoritative for project purpose, architecture, constraints, decisions and next-step sequence.
+4. If the file and live repository disagree, record the discrepancy here. Do not silently rewrite history or call an unverified result complete.
+5. Continue from the **Current checkpoint** and **Next actions**, not from assumptions about what a previous chat might have done.
+
+After every substantial engineering response or action, update this same file: refresh the current checkpoint and append one dated entry to the Update log. Do not create competing continuity files or move the project into another repository. Never include API key values, access tokens, passwords, private user data or raw credential-bearing transcripts in this file.
+
+The original 82-message chat export is source material, not a file to commit publicly. It contains a credential that was previously pasted/uploaded. This curated, secret-free record preserves the project decisions without publishing the transcript or secrets.
+
+## 1. North Star: what we are building
+
+Build **Dual AI Studio**, a browser-first, low-friction, persistent, goal-driven and evidence-backed Dual Intelligence Engineering Ecosystem.
+
+A user provides one clear project goal. Two different AI capabilities contribute to the same objective:
+
+- **ChatGPT Go:** interactive human-facing architect, researcher, specification author, critical reviewer and decision synthesizer during active conversations.
+- **NVIDIA Nemotron:** autonomous engineering worker that plans and executes bounded missions through GitHub Actions, performs implementation and independent review, and produces verifiable work artifacts.
+- **GitHub:** the durable shared coordination plane connecting the two, storing mission contracts, task state, decisions, comments, code, commits, evidence, test reports and Draft PRs.
+- **Dual AI Studio Chrome extension:** lightweight user interface and bridge between the signed-in ChatGPT tab, NVIDIA inference and the selected GitHub repository.
+
+The real success criterion is **not the number of model messages**. It is that one common goal is understood, independent intelligence is applied, disagreements are surfaced, implementation is executed, tests and security checks verify the result, failures are handled safely, and a working deliverable is produced with evidence.
+
+### 1.1 Required capabilities
+
+1. Browser-first operation; avoid heavyweight laptop installations and persistent local servers.
+2. Open-source-first and zero/minimal additional infrastructure cost.
+3. One shared project goal and explicit task/acceptance contracts.
+4. ChatGPT and Nemotron contribute independent reasoning rather than blindly agreeing.
+5. Durable continuity across sessions and chat threads.
+6. Structured planning, bounded implementation, testing, review, correction and recovery.
+7. Evidence-backed decisions, traceable mission history and explicit completion criteria.
+8. Security boundaries, least privilege, secret-free verification and human-controlled production deployment.
+9. A visible, understandable UI for connection state, mission progress, errors and handoffs.
+10. No project drift: all substantive decisions and checkpoints are recorded in this file and in the relevant GitHub issue/PR.
+
+### 1.2 What “autonomous until complete” means in the current configuration
+
+The desired user experience is: submit one complete goal, then let the system continue without repeatedly asking the user to click buttons. The current implementation achieves **bounded autonomous Nemotron execution**, not unlimited operation and not two unattended model workers.
+
+The controlling cost/operating decision from the original conversation is:
+
+**Strict zero additional OpenAI API spend. Nemotron autonomous; ChatGPT Go manual review only.**
+
+Therefore:
+
+- Nemotron can run the configured planning/build/review/correction workflow inside GitHub Actions, within mission budgets and provider/platform limits.
+- ChatGPT Go participates through the active signed-in ChatGPT session and connected GitHub actions. It is not a background worker and does not autonomously wake up or make OpenAI API calls.
+- A fully unattended ChatGPT API worker is explicitly out of scope unless the owner later changes the cost policy and separately opts into OpenAI API billing.
+- The current collaboration is staged and sequential. Do not claim that ChatGPT and Nemotron are concurrently writing into the same workspace.
+- A mission stops safely when a real blocker, budget, provider limit or security gate is reached. “Until complete” never means an infinite retry loop.
+
+This limitation must remain visible in future design decisions. Do not quietly introduce \`OPENAI_API_KEY\`, paid OpenAI API calls, paid model fallback or background ChatGPT automation.
+
+## 2. Architecture and responsibility boundaries
+
+### 2.1 Four operational planes
+
+| Plane | Current component | Responsibility |
+|---|---|---|
+| User / interface | Dual AI Studio Chrome Manifest V3 extension + signed-in ChatGPT Go tab | User interaction, visible-tab connection, selected context handoff, NVIDIA model controls and GitHub mission submission/status |
+| Intelligence | NVIDIA Nemotron models; ChatGPT Go in active session | Triage, implementation, independent audit, architecture, critique, synthesis and human-facing review |
+| Coordination / durable state | Canonical GitHub repository | Issues, owner-authored feedback, mission state, branches, commits, Actions runs, evidence, Draft PRs and this continuity record |
+| Execution / verification | GitHub-hosted ephemeral Actions runners | Bounded agent execution, secret-free verification, test/security checks, independent review and safe stop |
+
+### 2.2 Model routing configured in the trusted GitHub runtime
+
+| Role | NVIDIA model ID | Function |
+|---|---|---|
+| Triage / acceptance criteria | \`nvidia/nemotron-3.5-lightning-30b-a3b\` | Convert a goal into measurable acceptance criteria and constraints |
+| Implementation | \`nvidia/nemotron-3.5-super-vl-120b-a12b\` | Propose bounded source changes and implementation steps |
+| Independent review | \`nvidia/nemotron-3-ultra-550b-a55b\` | Audit diffs, test reports and acceptance evidence |
+
+Configured NVIDIA base URL: \`https://integrate.api.nvidia.com/v1\`.
+
+The three endpoints use one NVIDIA Build credential, stored as the GitHub Actions repository secret named \`NVIDIA_API_KEY\`. Never store or copy its value in GitHub source, issues, PR comments, this file or chat.
+
+The Chrome extension UI has also been developed to expose NVIDIA model selection and status. Do not assume that the extension's selected model and the GitHub runtime's three role-specific routes are the same setting; verify them separately.
+
+### 2.3 GitHub is the shared coordination plane
+
+| GitHub artifact | Purpose |
+|---|---|
+| \`[AUTO-ENG]\` Issue + machine-readable contract | Goal, context, allowed paths, budgets and testable acceptance criteria |
+| Owner-authored issue comments | Review feedback and explicit resume events |
+| Mission state under \`.auto-agent/runs/<issue>/state.json\` | Durable iteration/model-call counts, status, blockers, tests and review history |
+| Mission branch | Bounded implementation changes and checkpoints |
+| GitHub Actions | Autonomous execution, secret-free verification and independent review |
+| Draft Pull Request | Evidence-backed human review and approval handoff |
+| This master continuity file | Full project goal, frozen decisions, current checkpoint and cross-chat resume instructions |
+
+A ChatGPT Go review can resume an eligible mission through an owner-authored issue comment beginning exactly with:
+
+\`\`\`text
+<!-- AUTO-AGENT-RESUME -->
+\`\`\`
+
+The current system uses GitHub as the durable blackboard and handoff channel. There is no separate production vector database, graph database or external memory service currently integrated into this repository.
+
+## 3. Dual AI Studio browser extension
+
+### 3.1 Purpose
+
+The extension preserves the user's lightweight Chrome/ChatGPT workflow and provides a local browser interface for ChatGPT Go + NVIDIA Nemotron. The user should not need to install Docker, a local model server, a GPU runtime, a persistent Python service or a full orchestration stack on the laptop.
+
+The original development included:
+
+- Chrome Manifest V3 extension.
+- NVIDIA API connection and multi-model selection.
+- ChatGPT visible-tab detection and on-demand bridge injection.
+- Composer detection and controlled insertion of Nemotron output into the ChatGPT composer.
+- Copy/insert workflow so the user can review before sending a message through ChatGPT.
+- Local/session-oriented credential handling rather than hard-coded secrets.
+- GitHub repository connection and issue-based mission submission/status.
+- Settings UI for NVIDIA, GitHub and ChatGPT connections.
+- Scrollable/responsive settings modal while preserving the existing extension identity and local workspace storage.
+
+### 3.2 Version and verification history
+
+| Version | Recorded work | Evidence / limitation |
+|---|---|---|
+| v2.1.0 | Public repository compatibility and single local configuration import direction | Package work recorded in original chat |
+| v2.2.1 | Public GitHub repository support; local NVIDIA/GitHub configuration import UX | Package validation recorded |
+| v2.2.2 | Classic service worker and flat ZIP packaging to address script loading | JavaScript/manifest/referenced-file/ZIP checks recorded |
+| v2.2.3 | On-demand ChatGPT bridge injection; service worker initialization diagnostic | Chrome diagnostic confirmed extension runtime and \`onInstalled\` listener active at v2.2.3 |
+| v2.2.4 | GitHub REST URL normalization fix for trailing slash / repository verification 404 | 3/3 URL tests, syntax, manifest and ZIP checks recorded |
+| v2.2.5 | Scrollable responsive settings modal, readable controls and sticky header/close button | Package validation recorded; update guide in user Library |
+
+**Installed-version caveat:** The last explicit Chrome DevTools runtime diagnostic in the exported chat reported installed version **2.2.3**. A v2.2.5 package and update instructions were subsequently produced. The latest screenshot shows the “dual ai studio 2” chat and project folder, not a Chrome extension version panel. Therefore the currently installed Chrome version must be rechecked before any extension code decision. Do not state that v2.2.5 is installed without live evidence.
+
+The screenshot associated with the current handoff shows:
+- ChatGPT project folder: \`dual ai studio 1\`.
+- Current conversation: \`dual ai studio 2\`.
+- The new-chat instruction explicitly asks that the whole project goal and continuity be stored in GitHub and that the same file be updated to prevent drift.
+
+### 3.3 Extension integration status and gaps
+
+Last recorded UI screenshot/assistant inspection reported:
+- NVIDIA Nemotron: 3/3 verified.
+- ChatGPT Go: connected to a visible tab.
+- GitHub: public repository connected.
+- GitHub repository verification 404 was traced to a trailing slash and a v2.2.4 fix was packaged.
+
+These are historical UI/diagnostic observations, not proof that every current browser function is still live. The following must be rechecked before claiming end-to-end extension completion:
+
+- Installed extension version and service-worker health.
+- NVIDIA model test for each exposed model.
+- Current ChatGPT tab discovery and bridge injection.
+- Composer detection.
+- Visible conversation/history import count and context selection behavior.
+- Insertion of a Nemotron answer into the ChatGPT composer.
+- GitHub repository verification, issue creation and safe status retrieval.
+- Preservation of extension identity and user workspace during updates.
+
+**Important repository gap found during the current audit:** the canonical GitHub repository currently tracks the autonomous runtime/workflows and supporting documents, but the Chrome extension's complete editable source tree is not present in the main branch tree. Extension source consolidation into this same canonical repository is a future task after the exact current installed source/package has been recovered and inspected. Do not invent or reconstruct source from memory and do not overwrite the working local extension blindly.
+
+## 4. Cost, hosting and operational constraints
+
+- The canonical repository is public.
+- GitHub-hosted runners for public repositories have no per-minute compute charge under GitHub's published public-repository model, but GitHub still enforces platform, concurrency, job-duration, event, storage and API limits.
+- NVIDIA Free Prototype endpoints have their own request quotas, throttling, latency and availability limits.
+- “Free runner” does not mean unlimited inference, unlimited concurrency or guaranteed service.
+- No paid model fallback is configured.
+- No local heavy runtime is required for the intended normal workflow; GitHub Actions performs autonomous execution.
+- Do not make private repositories public only to obtain runner compute. Public source, Issues, PRs and submitted mission context are visible to everyone.
+- Submit only public-safe goals and test data to this repository.
+
+## 5. Security and human approval policy
+
+### 5.1 Credentials
+
+A real NVIDIA key was previously pasted/uploaded in the original chat/export. Treat that older credential as **compromised**. Never quote, reuse, log, copy or place it in GitHub. Revoke it and use a fresh replacement only through the NVIDIA dashboard and the GitHub Actions secret UI.
+
+The repository secret name \`NVIDIA_API_KEY\` was present and successful NVIDIA-powered missions ran. GitHub masks secret values, so a successful run does not prove that the originally exposed key was revoked. Rotation status remains unverified unless the owner confirms it through the NVIDIA dashboard.
+
+The browser extension's GitHub fine-grained token is a separate local credential. The intended minimum scope is repository metadata read and Issues read/write only. It should not receive Actions, Secrets, Administration or Contents write permissions unless a separately reviewed feature truly requires them.
+
+Never put the following into this public repository:
+- NVIDIA API key or GitHub token.
+- OpenAI API key.
+- private project source, customer/user data or confidential material.
+- raw chat transcripts containing secrets or sensitive context.
+- production deployment credentials.
+
+### 5.2 Execution separation
+
+The trusted runtime and workflows enforce a separation between model inference and code execution:
+
+- Owner authorization is checked at the workflow job gate before the NVIDIA secret is injected.
+- Python-level owner/policy checks are a second gate.
+- The NVIDIA build/review job may call the model but does not execute the generated project code.
+- Verification happens on a separate fresh runner without NVIDIA key or write-capable GitHub token.
+- Verification checks mission path allowlists, test results and secret patterns; the test environment is designed to be read-only and network-disabled.
+- Mission-specific path allowlists restrict what generated patches may change.
+- Attempt counts are persisted even when a model response or patch is rejected.
+- No automatic repair of persisted state records.
+- No auto-merge and no automatic production deployment.
+
+### 5.3 Human-controlled boundaries
+
+- A successful mission produces a **Draft PR**, not an automatically merged change.
+- The owner reviews and approves merging.
+- Production deployment stays disabled/fail-closed until a trusted deploy adapter and protected GitHub Environment with required human reviewers are configured and separately tested.
+- Do not supply production secrets to model, coding or verification jobs.
+
+## 6. Canonical GitHub repository and live inventory
+
+**Repository:** [dual-ai-autonomous-engine](https://github.com/manish91082-coder/dual-ai-autonomous-engine)  
+**Visibility:** Public  
+**Default branch:** \`main\`  
+**Repository owner:** \`manish91082-coder\`  
+**Live main HEAD at this baseline:** \`667dc6961f51440b9fc1889a38e0e2763415a17f\`
+
+Core tracked paths in main:
+- \`.github/workflows/auto-agent.yml\`
+- \`.github/workflows/ci.yml\`
+- \`.github/workflows/production-deploy.yml\`
+- \`.github/ISSUE_TEMPLATE/auto-eng.md\`
+- \`.auto-agent/policy.json\`
+- \`.auto-agent/runtime-v4x.part00.b64\` through \`.auto-agent/runtime-v4x.part11.b64\`
+- \`engine_tests/test_engine_helpers.py\`
+- \`README.md\`, \`ACTIONS-SETUP.md\`, \`SECURITY.md\`, \`PUBLIC-REPO-NOTES.md\`
+
+Pinned runtime v4x SHA-256:
+\`35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e\`
+
+The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable \`engine/\` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
+
+### 6.1 Existing pull requests
+
+| PR | Purpose | Current live status |
+|---|---|---|
+| [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission: documentation lifecycle proof | Open, Draft, unmerged |
+| [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged |
+
+PR #4's branch is \`auto-agent/goal-3\`. It contains the more current README and \`docs/DUAL-AI-COORDINATION-MODEL.md\`. Those changes are not in main because PR #4 is still Draft and unmerged. Do not treat its README/documentation as merged main state.
+
+### 6.2 Documentation drift to preserve visibly
+
+At this baseline:
+- Main \`README.md\` and \`ACTIONS-SETUP.md\` still show the earlier 23/23 test baseline and old validation run.
+- PR #4's branch records a later trusted CI run **#47665418734**, which completed successfully and reports **30/30 trusted engine tests** plus bundle checksum and credential-pattern validation.
+- Run #47665418734 was live-checked as completed/success on 6 December 2026 with main HEAD \`667dc6961f51440b9fc1889a38e0e2763415a17f\`.
+- Do not silently rewrite the main README or ACTIONS-SETUP while PR #4 is awaiting human review. Reconcile after owner review and a deliberate documentation update.
+
+## 7. Mission ledger and current engineering checkpoint
+
+### Mission #1 — First autonomous smoke mission
+
+- Issue #1; task branch \`auto-agent/goal-1\`.
+- GitHub Actions run #47665475448 is recorded in the PR #2 evidence.
+- Nemotron implementation, secret-free verification, allowlist and independent Nemotron Ultra review were reported successful.
+- Draft PR #2 was created through authorized tooling after the initial workflow PR-creation permission issue.
+- PR #2 remains Open/Draft/unmerged.
+
+### Mission #2 — Dual-AI coordination contract
+
+- Issue #3; task branch \`auto-agent/goal-3\`.
+- GitHub Actions run #47670025391.
+- Nemotron implementation and secret-free verification passed.
+- Independent Nemotron Ultra review verified all six acceptance criteria.
+- After the owner enabled GitHub Actions PR-creation permission, \`github-actions[bot]\` automatically created Draft PR #4.
+- Automatic Draft PR creation is verified. PR #4 remains Open/Draft/unmerged.
+- This establishes staged ChatGPT Go + Nemotron collaboration, not two simultaneous unattended model workers.
+
+### Mission #3 — Mission State & Evidence Auditor
+
+- Issue #5: [Read-only mission state and evidence auditor](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/5).
+- Goal: a deterministic, read-only, Python standard-library CLI to audit mission-state JSON, budgets, completion evidence and contradictions between later handoff facts and earlier review evidence.
+- Key regression: Mission #2 state contains older \`last_review\` wording saying automatic PR creation was not yet verified, while later \`post_review_handoff\` records \`DRAFT_PR_CREATED_AUTOMATICALLY\` for PR #4 by \`github-actions[bot]\`.
+- Exact project allowlist (unchanged):
+  1. \`tools/mission_state_audit.py\`
+  2. \`tests/__init__.py\`
+  3. \`tests/test_mission_state_audit.py\`
+- Do not modify engine/runtime/workflows/policy, prior mission state files, README/setup docs, PR #2 or PR #4 under this mission.
+- Four implementation attempts consumed: iterations 1–4 of a six-iteration mission.
+- Runs #12, #13, #14 and #15 all failed at model-response JSON parsing before accepting any project file.
+- Run #15 exact failure: \`JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\`.
+- Trusted runtime checksum passed in those runs; verification and review jobs were skipped.
+- No auditor source or test file has been accepted. \`last_test_status\` remains \`NOT_RUN\`.
+- Mission state status is \`PATCH_REJECTED_OR_FAILED\`, iteration 4, model_calls 4. No new Draft PR exists for Issue #5.
+- Do not spend remaining iterations on another prompt-only retry until the response-format compatibility blocker is understood.
+
+### Maintenance investigation — Issue #6
+
+- Issue #6: [Trusted runtime JSON-schema response compatibility](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/6).
+- This is a maintenance investigation record, not an AUTO-ENG mission. Its title deliberately lacks the \`[AUTO-ENG]\` prefix; the creation-triggered run #17 was skipped.
+- Investigation question: can the configured Nemotron endpoint return strictly schema-constrained JSON in a form accepted by the pinned runtime?
+- The current runtime uses function tools, \`tool_choice=required\`, \`parallel_tool_calls=false\`, and strict \`json.loads()\` parsing of tool-call arguments, with a strict JSON content fallback. It does not currently include a \`response_format\` JSON-schema constraint in the request.
+- NVIDIA's current Super VL API reference documents JSON-schema structured output. Whether this mode is compatible with the runtime's function-tool request path is **not yet proven**.
+- Required before any runtime patch: reproduce a no-side-effect conformance test; compare supported response modes; test parseability, schema compliance, truncation and error handling; then separately review the smallest trusted-runtime change, engine tests, regenerated bundle and checksum.
+- Do not change \`engine/\`, \`engine_tests/\`, runtime chunks, \`.github/\`, workflow permissions, policy, secrets or deployed runtime from Issue #6 without a distinct reviewed change.
+- Do not change Issue #5's goal or three-file allowlist.
+
+## 8. Roadmap — keep the sequence goal-aligned
+
+| Phase | Outcome | Status |
+|---|---|---|
+| M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Implemented in part; documentation/continuity consolidation in progress |
+| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Partly working; Mission #5 blocked at response parsing |
+| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | GitHub issue/state history exists; this master file is being established; dedicated semantic memory not yet implemented |
+| M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | Staged/sequential handoffs partly implemented; full unattended ChatGPT worker intentionally excluded |
+| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Verification/approval foundations exist; production deploy remains disabled |
+| M5 — Intelligence evaluation | Repeatable ChatGPT vs Nemotron vs combined benchmark with tests and known outcomes | Planned, not implemented |
+
+### 8.1 Immediate sequence
+
+1. Keep Issue #5 paused after iteration 4. Do not retry until the runtime/API response contract is understood.
+2. Investigate Issue #6 using a non-side-effecting structured-output compatibility test. Do not expose secrets in prompts or logs.
+3. If a runtime compatibility patch is justified, make it a separate trusted-maintenance branch/PR, add reproducible tests, rebuild the pinned runtime bundle, update its checksum and pass secret-free CI.
+4. Once the runtime contract is verified and merged/approved, resume Issue #5 under its original exact goal, seven acceptance criteria, budgets and three-file allowlist.
+5. Complete the auditor and regression tests; verify read-only/offline/deterministic behavior and redaction.
+6. Require separate secret-free verification and independent Nemotron Ultra review of every acceptance criterion.
+7. Open a Draft PR only after verified evidence. Do not merge or deploy without human approval.
+8. Next, strengthen the shared project context and controlled ChatGPT ↔ Nemotron handoff using this master file, GitHub issue state and evidence artifacts.
+9. Recover and review the exact currently installed Chrome extension source/package; then consolidate its source into this same repository under a reviewed path, preserving its extension ID/workspace behavior and secrets boundary.
+10. Only after the foundation and handoffs are stable, expand the agentic workflow toward more complex real-world engineering tasks and benchmark it.
+
+## 9. Non-goals and prohibited drift
+
+Do not:
+- Replace the project goal with “finish Issue #5” or any single mission.
+- Turn this into an unrelated AI product, revenue mission, GramSetu task or other project.
+- Use another project's repository, credentials, files, database or deployment.
+- Add an always-on local server, Docker/Temporal/Qdrant/Redis stack or heavyweight laptop setup as a default.
+- Add OpenAI API billing or paid model fallback without explicit owner opt-in.
+- Claim ChatGPT Go is an unattended background worker.
+- Claim simultaneous dual-agent writes are implemented.
+- Treat a model assertion, UI badge, draft PR or green workflow alone as proof of complete delivery.
+- Weaken owner checks, path allowlists, secret-free verification or human merge/deployment boundaries.
+- Put private/confidential source or secrets into this public repository.
+- Merge PR #2, PR #4, or future Draft PRs without the owner's approval.
+
+## 10. Resume protocol for any new chat thread
+
+Use this instruction when continuing in a new chat:
+
+\`\`\`text
+Resume Dual AI Studio from the canonical GitHub continuity file:
+docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md
+Repository: manish91082-coder/dual-ai-autonomous-engine
+Branch: docs/dual-ai-studio-master-continuity (until this PR is merged; afterwards use main).
+
+Read the complete file first. Verify the live repository, issues, PRs, latest Actions runs, mission state JSON and branch diffs. Do not use another project's repository or files. Preserve the North Star, zero-additional-OpenAI-API-spend configuration, public-repository security boundary, owner approval gates and exact mission contracts. Continue from the recorded immediate sequence. After every substantial response/action, update this same file's Current checkpoint and append to its Update log. Never create a competing continuity document and never put secrets in GitHub.
+\`\`\`
+
+## 11. Current checkpoint — 2026-12-06
+
+- The full “dual ai studio 1” export contains 82 messages. It has been reviewed as the source baseline for this master record.
+- Latest screenshot shows the user working in the new “dual ai studio 2” conversation inside the “dual ai studio 1” project folder and explicitly requesting that the full goal and ongoing updates be stored in GitHub.
+- Canonical repository verified: \`manish91082-coder/dual-ai-autonomous-engine\`, public, default branch main, admin/write access.
+- Main HEAD: \`667dc6961f51440b9fc1889a38e0e2763415a17f\`.
+- This master file is being added on branch \`docs/dual-ai-studio-master-continuity\` so it can be reviewed without changing main or disturbing PR #2 / PR #4.
+- PR #2 and PR #4 are both Open/Draft/unmerged.
+- Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
+- Maintenance Issue #6 is open; no trusted runtime changes have been authorized.
+- Latest relevant recorded trusted CI run #47665418734 succeeded with 30/30 tests. Main README/ACTIONS-SETUP still show the old 23/23 baseline and need deliberate reconciliation.
+- The extension v2.2.5 package was prepared and its update guide exists in the user's Library. Actual currently installed Chrome version and end-to-end visible-history import remain to be rechecked.
+- Extension source is not currently present in the main repository tree. Source consolidation is planned only after recovering and inspecting the exact working package.
+
+## 12. Update log
+
+| Date | Update | Evidence / decision |
+|---|---|---|
+| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD \`667dc6961f51440b9fc1889a38e0e2763415a17f\`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
+
+---
+
+**End of canonical master continuity record.**
