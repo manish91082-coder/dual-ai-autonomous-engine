@@ -181,10 +181,31 @@ def _schema_valid(value: dict[str, Any] | None) -> bool | None:
     )
 
 
+def _safe_nonnegative_int(value: Any) -> int | None:
+    """Return a numeric telemetry value only when it is a nonnegative integer."""
+    if type(value) is int and value >= 0:
+        return value
+    return None
+
+
+def _safe_finish_reason(value: Any) -> str:
+    """Map provider-controlled finish reasons onto a fixed, safe vocabulary."""
+    allowed = {"stop", "length", "tool_calls", "function_call", "content_filter"}
+    if isinstance(value, str) and value in allowed:
+        return value
+    return "missing" if value is None else "other"
+
+
+def _channel_parse(value: Any) -> tuple[dict[str, Any] | None, str, str | None, int | None, int | None]:
+    parsed, status, error_class, error_position = _parse_json_object(value)
+    payload_chars = len(value) if isinstance(value, str) else None
+    return parsed, status, error_class, error_position, payload_chars
+
+
 def analyze_response(
     payload: dict[str, Any], case: ProbeCase, http_status: int = 200
 ) -> dict[str, Any]:
-    """Extract safe telemetry; never return or log raw model payload text."""
+    """Analyze tool and content channels independently; never echo provider text."""
     choices = payload.get("choices")
     choice = choices[0] if isinstance(choices, list) and choices else {}
     if not isinstance(choice, dict):
@@ -193,9 +214,8 @@ def analyze_response(
     if not isinstance(message, dict):
         message = {}
 
-    tool_calls = message.get("tool_calls")
-    if not isinstance(tool_calls, list):
-        tool_calls = []
+    raw_tool_calls = message.get("tool_calls")
+    tool_calls = raw_tool_calls if isinstance(raw_tool_calls, list) else []
     matching_calls = []
     for call in tool_calls:
         if not isinstance(call, dict):
@@ -206,18 +226,119 @@ def analyze_response(
 
     content = message.get("content")
     content_chars = len(content) if isinstance(content, str) else None
-    selected_value: Any = None
-    parser_source = "missing_expected_tool" if case.include_tools else "missing_content"
-    if matching_calls:
-        selected_value = matching_calls[0].get("arguments")
-        parser_source = "tool_arguments"
-    elif isinstance(content, str) and content:
-        selected_value = content
-        parser_source = "message_content_fallback" if case.include_tools else "message_content"
-
-    parsed, parse_status, parse_error_class, parse_error_position = _parse_json_object(
-        selected_value
+    content_value = content if isinstance(content, str) and content else None
+    content_parsed, content_parse_status, content_error_class, content_error_position, content_payload_chars = _channel_parse(
+        content_value
     )
+    content_schema_valid = _schema_valid(content_parsed)
+
+    tool_value = None
+    if len(matching_calls) == 1:
+        tool_value = matching_calls[0].get("arguments")
+    tool_parsed, tool_parse_status, tool_error_class, tool_error_position, tool_payload_chars = _channel_parse(
+        tool_value
+    )
+    tool_schema_valid = _schema_valid(tool_parsed)
+
+    finish_reason = _safe_finish_reason(choice.get("finish_reason"))
+    expected_tool_seen = bool(matching_calls)
+    if not case.include_tools:
+        tool_call_status = "unexpected_tool_call" if tool_calls else "not_requested"
+    elif len(matching_calls) == 1:
+        tool_call_status = "one_expected_tool"
+    elif len(matching_calls) > 1:
+        tool_call_status = "duplicate_expected_tool"
+    elif tool_calls:
+        tool_call_status = "wrong_tool_name"
+    else:
+        tool_call_status = "missing_expected_tool"
+
+    # Mirror the pinned runtime's parser order: expected function arguments
+    # first; if absent, parse a JSON object from message.content as fallback.
+    if case.include_tools and len(matching_calls) == 1:
+        selected_parsed = tool_parsed
+        parser_source = "tool_arguments"
+        parse_status = tool_parse_status
+        parse_error_class = tool_error_class
+        parse_error_position = tool_error_position
+        schema_valid = tool_schema_valid
+        payload_chars = tool_payload_chars
+    elif case.include_tools and content_parsed is not None:
+        selected_parsed = content_parsed
+        parser_source = "message_content_fallback"
+        parse_status = content_parse_status
+        parse_error_class = content_error_class
+        parse_error_position = content_error_position
+        schema_valid = content_schema_valid
+        payload_chars = content_payload_chars
+    elif not case.include_tools and content_parsed is not None:
+        selected_parsed = content_parsed
+        parser_source = "message_content"
+        parse_status = content_parse_status
+        parse_error_class = content_error_class
+        parse_error_position = content_error_position
+        schema_valid = content_schema_valid
+        payload_chars = content_payload_chars
+    elif case.include_tools and len(matching_calls) == 1:
+        selected_parsed = tool_parsed
+        parser_source = "tool_arguments"
+        parse_status = tool_parse_status
+        parse_error_class = tool_error_class
+        parse_error_position = tool_error_position
+        schema_valid = tool_schema_valid
+        payload_chars = tool_payload_chars
+    elif case.include_tools and tool_calls and content_value is None:
+        selected_parsed = None
+        parser_source = "missing_expected_tool"
+        parse_status = "missing_payload"
+        parse_error_class = "missing_tool_arguments"
+        parse_error_position = None
+        schema_valid = None
+        payload_chars = None
+    else:
+        selected_parsed = None
+        parser_source = "missing_content" if not case.include_tools else "no_parseable_channel"
+        parse_status = content_parse_status if content_value is not None else "missing_payload"
+        parse_error_class = content_error_class
+        parse_error_position = content_error_position
+        schema_valid = content_schema_valid
+        payload_chars = content_payload_chars
+
+    runtime_parser_valid = selected_parsed is not None
+    native_tool_valid = (
+        case.include_tools
+        and len(matching_calls) == 1
+        and tool_parse_status == "valid_object"
+        and tool_schema_valid is True
+    )
+    content_channel_valid = content_parse_status == "valid_object" and content_schema_valid is True
+    tool_channel_valid = native_tool_valid
+
+    if finish_reason == "length":
+        case_result = "truncated"
+    elif case.include_tools and case.include_schema:
+        if tool_channel_valid and content_channel_valid:
+            case_result = "both_channels_valid"
+        elif tool_channel_valid:
+            case_result = "tool_channel_valid"
+        elif content_channel_valid:
+            case_result = "schema_content_valid_tool_missing"
+        else:
+            case_result = "incompatible_or_inconclusive"
+    elif case.include_tools:
+        if native_tool_valid:
+            case_result = "native_tool_call_valid"
+        elif runtime_parser_valid and schema_valid is True:
+            case_result = "runtime_content_fallback_only"
+        else:
+            case_result = "incompatible_or_inconclusive"
+    elif tool_calls:
+        case_result = "unexpected_tool_call"
+    elif content_channel_valid:
+        case_result = "schema_content_valid"
+    else:
+        case_result = "incompatible_or_inconclusive"
+
     usage = payload.get("usage")
     if not isinstance(usage, dict):
         usage = {}
@@ -225,17 +346,8 @@ def analyze_response(
     if not isinstance(completion_details, dict):
         completion_details = {}
 
-    finish_reason = choice.get("finish_reason")
-    expected_tool_seen = bool(matching_calls) if case.include_tools else None
-    schema_valid = _schema_valid(parsed)
-    # The pinned runtime first checks the expected function call, then accepts
-    # a JSON object from message.content as a documented fallback. The probe
-    # records the selected path and evaluates both without executing any tool.
-    result_ok = (
-        parse_status == "valid_object"
-        and schema_valid is True
-        and finish_reason != "length"
-    )
+    status_value = http_status if type(http_status) is int and 100 <= http_status <= 599 else None
+    safe_choice_count = _safe_nonnegative_int(len(choices)) if isinstance(choices, list) else 0
 
     return {
         "case": case.name,
@@ -246,25 +358,32 @@ def analyze_response(
             "legacy_enable_thinking_flag": case.include_legacy_thinking_flag,
             "max_tokens": MAX_TOKENS,
         },
-        "http_status": http_status,
+        "http_status": status_value,
         "finish_reason": finish_reason,
-        "prompt_tokens": usage.get("prompt_tokens"),
-        "completion_tokens": usage.get("completion_tokens"),
-        "total_tokens": usage.get("total_tokens"),
-        "reasoning_tokens": completion_details.get("reasoning_tokens"),
+        "choice_count": safe_choice_count,
+        "prompt_tokens": _safe_nonnegative_int(usage.get("prompt_tokens")),
+        "completion_tokens": _safe_nonnegative_int(usage.get("completion_tokens")),
+        "total_tokens": _safe_nonnegative_int(usage.get("total_tokens")),
+        "reasoning_tokens": _safe_nonnegative_int(completion_details.get("reasoning_tokens")),
         "tool_call_count": len(tool_calls),
         "expected_tool_seen": expected_tool_seen,
+        "tool_call_status": tool_call_status,
+        "tool_arguments_parse_status": tool_parse_status,
+        "tool_arguments_schema_valid": tool_schema_valid,
+        "tool_arguments_chars": tool_payload_chars,
+        "content_parse_status": content_parse_status,
+        "content_schema_valid": content_schema_valid,
         "content_chars": content_chars,
         "parser_source": parser_source,
-        "payload_type": type(selected_value).__name__ if selected_value is not None else "missing",
-        "payload_chars": len(selected_value) if isinstance(selected_value, str) else None,
+        "payload_chars": payload_chars,
         "parse_status": parse_status,
         "parse_error_class": parse_error_class,
         "parse_error_position": parse_error_position,
         "schema_valid": schema_valid,
-        "case_result": "compatible" if result_ok else "incompatible_or_inconclusive",
+        "runtime_parser_valid": runtime_parser_valid,
+        "native_tool_contract_valid": bool(native_tool_valid),
+        "case_result": case_result,
     }
-
 
 def _safe_http_error_category(status: int) -> str:
     if status in (401, 403):
@@ -373,18 +492,19 @@ def render_summary(report: dict[str, Any]) -> str:
         "",
         "**Execution completed.** This report does not authorize a trusted-runtime change.",
         "",
-        "| Case | HTTP | Finish | Reasoning tokens | Tool calls | Parser source | Parse | Schema | Result |",
-        "|---|---:|---|---:|---:|---|---|---|---|",
+        "| Case | HTTP | Finish | Reasoning tokens | Tool calls | Tool status | Parser | JSON | Schema | Result |",
+        "|---|---:|---|---:|---:|---|---|---|---|---|",
     ]
     for item in report["results"]:
         lines.append(
-            "| {case} | {http} | {finish} | {reasoning} | {tools} | {source} | {parse} | {schema} | {result} |".format(
+            "| {case} | {http} | {finish} | {reasoning} | {tools} | {tool_status} | {source} | {parse} | {schema} | {result} |".format(
                 case=item.get("case", "unknown"),
-                http=item.get("http_status") or "n/a",
-                finish=item.get("finish_reason") or "n/a",
+                http=item.get("http_status") if item.get("http_status") is not None else "n/a",
+                finish=item.get("finish_reason", "missing"),
                 reasoning=item.get("reasoning_tokens") if item.get("reasoning_tokens") is not None else "n/a",
                 tools=item.get("tool_call_count") if item.get("tool_call_count") is not None else "n/a",
-                source=item.get("parser_source", item.get("transport_error_class", "n/a")),
+                tool_status=item.get("tool_call_status", item.get("transport_error_class", "n/a")),
+                source=item.get("parser_source", "n/a"),
                 parse=item.get("parse_status", "n/a"),
                 schema=item.get("schema_valid", "n/a"),
                 result=item.get("case_result", "n/a"),
@@ -393,12 +513,12 @@ def render_summary(report: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
+            "Tool-call and message-content channels are reported separately. A content fallback is not counted as native tool-call success.",
             "Only sanitized telemetry is shown. Raw prompts, reasoning, content, function arguments, response bodies, request headers, and credentials are not logged.",
-            "The probe never executes a returned tool. Review HTTP failures, finish_reason=length, missing tool calls, parser source, and schema results before proposing a runtime change.",
+            "The probe never executes a returned tool. Review HTTP failures, finish_reason=length, missing/duplicate tool calls, parser source, and schema results before proposing a runtime change.",
         ]
     )
     return "\n".join(lines) + "\n"
-
 
 def main() -> int:
     api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
