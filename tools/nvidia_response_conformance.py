@@ -310,8 +310,11 @@ def analyze_response(
     content_channel_valid = content_parse_status == "valid_object" and content_schema_valid is True
     tool_channel_valid = native_tool_valid
 
+    allowed_finish_reasons = {"stop", "tool_calls"} if case.include_tools else {"stop"}
     if finish_reason == "length":
         case_result = "truncated"
+    elif finish_reason not in allowed_finish_reasons:
+        case_result = "unexpected_finish_reason"
     elif case.include_tools and case.include_schema:
         if tool_channel_valid and content_channel_valid:
             case_result = "both_channels_valid"
