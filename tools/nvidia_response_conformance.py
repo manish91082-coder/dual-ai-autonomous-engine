@@ -1,0 +1,444 @@
+#!/usr/bin/env python3
+"""Run a bounded, no-side-effect NVIDIA Nemotron response-contract probe.
+
+This utility sends four small, static Chat Completions requests to the
+configured NVIDIA endpoint. Any function tool in the response is inert and
+is never executed. Logs and the GitHub step summary contain sanitized
+telemetry only; raw model content, reasoning, tool arguments, credentials,
+request headers, and provider error bodies are never emitted.
+
+Exit codes:
+  0: The conformance matrix completed and a sanitized report was written.
+     This does NOT mean every response mode is compatible.
+  2: Required configuration or local execution failed before a report could
+     be completed.
+
+The workflow using this file is manual-only and must be run from main by the
+repository owner. A human must review the matrix before any runtime change.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from typing import Any
+
+API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
+STATUS_URL = "https://integrate.api.nvidia.com/v1/status/{request_id}"
+MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+PROBE_ID = "dual-ai-studio-response-contract-v1"
+MAX_TOKENS = 2048
+REQUEST_TIMEOUT_SECONDS = 90
+POLL_ATTEMPTS = 12
+POLL_INTERVAL_SECONDS = 5
+USER_AGENT = "Dual-AI-Studio-Response-Contract-Probe/1.0"
+
+PROBE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "ok": {"type": "boolean"},
+        "probe_id": {"type": "string", "enum": [PROBE_ID]},
+    },
+    "required": ["ok", "probe_id"],
+}
+
+PROBE_TOOL: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": "probe_response_contract",
+        "description": (
+            "Return the inert response-contract marker. This function has no "
+            "side effects and must not be executed by the model or harness."
+        ),
+        "parameters": PROBE_SCHEMA,
+    },
+}
+
+SYSTEM_PROMPT = (
+    "You are participating in a protocol-only conformance test. The only "
+    "valid result is an object with ok=true and probe_id="
+    f"{PROBE_ID!r}. If a function tool is available, request it exactly once. "
+    "No tool will be executed. Do not include reasoning or prose in the result."
+)
+USER_PROMPT = (
+    "Return the fixed probe marker with ok set to true and the exact probe_id "
+    f"{PROBE_ID!r}. Do not perform any external action."
+)
+
+
+@dataclass(frozen=True)
+class ProbeCase:
+    name: str
+    reasoning_effort: str
+    include_tools: bool
+    include_schema: bool
+    include_legacy_thinking_flag: bool = False
+
+
+CASES = (
+    ProbeCase(
+        name="runtime_like_tool_high",
+        reasoning_effort="high",
+        include_tools=True,
+        include_schema=False,
+        include_legacy_thinking_flag=True,
+    ),
+    ProbeCase(
+        name="tool_low_reasoning",
+        reasoning_effort="low",
+        include_tools=True,
+        include_schema=False,
+        include_legacy_thinking_flag=True,
+    ),
+    ProbeCase(
+        name="schema_only_low_reasoning",
+        reasoning_effort="low",
+        include_tools=False,
+        include_schema=True,
+    ),
+    ProbeCase(
+        name="combined_tool_and_schema_low_reasoning",
+        reasoning_effort="low",
+        include_tools=True,
+        include_schema=True,
+    ),
+)
+
+
+def build_request(case: ProbeCase) -> dict[str, Any]:
+    """Build one fixed and bounded request for the selected matrix case."""
+    body: dict[str, Any] = {
+        "model": MODEL,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": USER_PROMPT},
+        ],
+        "max_tokens": MAX_TOKENS,
+        "reasoning_effort": case.reasoning_effort,
+        "stream": False,
+        "seed": 42,
+    }
+    if case.include_legacy_thinking_flag:
+        # Mirrors the extra flag in the current pinned runtime for comparison.
+        body["chat_template_kwargs"] = {"enable_thinking": True}
+    if case.include_tools:
+        body["tools"] = [PROBE_TOOL]
+        body["tool_choice"] = "required"
+        body["parallel_tool_calls"] = False
+    if case.include_schema:
+        body["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "dual_ai_studio_probe_response",
+                "strict": True,
+                "schema": PROBE_SCHEMA,
+            },
+        }
+    return body
+
+
+def _classify_json_error(raw: str) -> str:
+    value = raw.lstrip()
+    if not value:
+        return "empty_payload"
+    if value.startswith(chr(96) * 3):
+        return "markdown_fence_candidate"
+    if value.startswith("{'"):
+        return "single_quoted_object_candidate"
+    if value.startswith("{") or value.startswith("["):
+        return "invalid_or_truncated_json"
+    return "non_json_text"
+
+
+def _parse_json_object(value: Any) -> tuple[dict[str, Any] | None, str, str | None, int | None]:
+    if isinstance(value, dict):
+        return value, "valid_object", None, None
+    if not isinstance(value, str):
+        return None, "wrong_payload_type", "non_string_payload", None
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError as exc:
+        return None, "invalid_json", _classify_json_error(value), exc.pos
+    if not isinstance(parsed, dict):
+        return None, "non_object_json", "json_root_not_object", None
+    return parsed, "valid_object", None, None
+
+
+def _schema_valid(value: dict[str, Any] | None) -> bool | None:
+    if value is None:
+        return None
+    return (
+        set(value) == {"ok", "probe_id"}
+        and value.get("ok") is True
+        and value.get("probe_id") == PROBE_ID
+    )
+
+
+def analyze_response(
+    payload: dict[str, Any], case: ProbeCase, http_status: int = 200
+) -> dict[str, Any]:
+    """Extract safe telemetry; never return or log raw model payload text."""
+    choices = payload.get("choices")
+    choice = choices[0] if isinstance(choices, list) and choices else {}
+    if not isinstance(choice, dict):
+        choice = {}
+    message = choice.get("message")
+    if not isinstance(message, dict):
+        message = {}
+
+    tool_calls = message.get("tool_calls")
+    if not isinstance(tool_calls, list):
+        tool_calls = []
+    matching_calls = []
+    for call in tool_calls:
+        if not isinstance(call, dict):
+            continue
+        function = call.get("function")
+        if isinstance(function, dict) and function.get("name") == "probe_response_contract":
+            matching_calls.append(function)
+
+    content = message.get("content")
+    content_chars = len(content) if isinstance(content, str) else None
+    selected_value: Any = None
+    parser_source = "missing_expected_tool" if case.include_tools else "missing_content"
+    if matching_calls:
+        selected_value = matching_calls[0].get("arguments")
+        parser_source = "tool_arguments"
+    elif isinstance(content, str) and content:
+        selected_value = content
+        parser_source = "message_content_fallback" if case.include_tools else "message_content"
+
+    parsed, parse_status, parse_error_class, parse_error_position = _parse_json_object(
+        selected_value
+    )
+    usage = payload.get("usage")
+    if not isinstance(usage, dict):
+        usage = {}
+    completion_details = usage.get("completion_tokens_details")
+    if not isinstance(completion_details, dict):
+        completion_details = {}
+
+    finish_reason = choice.get("finish_reason")
+    expected_tool_seen = bool(matching_calls) if case.include_tools else None
+    schema_valid = _schema_valid(parsed)
+    # The pinned runtime first checks the expected function call, then accepts
+    # a JSON object from message.content as a documented fallback. The probe
+    # records the selected path and evaluates both without executing any tool.
+    result_ok = (
+        parse_status == "valid_object"
+        and schema_valid is True
+        and finish_reason != "length"
+    )
+
+    return {
+        "case": case.name,
+        "request_mode": {
+            "tools": case.include_tools,
+            "strict_json_schema": case.include_schema,
+            "reasoning_effort": case.reasoning_effort,
+            "legacy_enable_thinking_flag": case.include_legacy_thinking_flag,
+            "max_tokens": MAX_TOKENS,
+        },
+        "http_status": http_status,
+        "finish_reason": finish_reason,
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "total_tokens": usage.get("total_tokens"),
+        "reasoning_tokens": completion_details.get("reasoning_tokens"),
+        "tool_call_count": len(tool_calls),
+        "expected_tool_seen": expected_tool_seen,
+        "content_chars": content_chars,
+        "parser_source": parser_source,
+        "payload_type": type(selected_value).__name__ if selected_value is not None else "missing",
+        "payload_chars": len(selected_value) if isinstance(selected_value, str) else None,
+        "parse_status": parse_status,
+        "parse_error_class": parse_error_class,
+        "parse_error_position": parse_error_position,
+        "schema_valid": schema_valid,
+        "case_result": "compatible" if result_ok else "incompatible_or_inconclusive",
+    }
+
+
+def _safe_http_error_category(status: int) -> str:
+    if status in (401, 403):
+        return "authentication_or_permission_rejected"
+    if status == 429:
+        return "rate_limited"
+    if status in (400, 404, 422):
+        return "request_or_model_validation_rejected"
+    if status >= 500:
+        return "provider_server_error"
+    return "http_error"
+
+
+def _decode_json_response(raw: bytes) -> dict[str, Any]:
+    value = json.loads(raw.decode("utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError("response_root_not_object")
+    return value
+
+
+def _poll_pending(request_id: str, api_key: str) -> tuple[dict[str, Any] | None, int | None, str | None]:
+    if not re.fullmatch(r"[A-Za-z0-9-]{1,128}", request_id):
+        return None, 202, "invalid_pending_request_id"
+    poll_url = STATUS_URL.format(request_id=request_id)
+    for _ in range(POLL_ATTEMPTS):
+        time.sleep(POLL_INTERVAL_SECONDS)
+        request = urllib.request.Request(
+            poll_url,
+            method="GET",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Accept": "application/json",
+                "User-Agent": USER_AGENT,
+            },
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+                if response.status == 200:
+                    return _decode_json_response(response.read()), 200, None
+                if response.status != 202:
+                    return None, response.status, _safe_http_error_category(response.status)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504):
+                continue
+            return None, exc.code, _safe_http_error_category(exc.code)
+        except (TimeoutError, urllib.error.URLError, OSError):
+            continue
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            return None, 200, "invalid_provider_response_json"
+    return None, 202, "pending_poll_timeout"
+
+
+def send_request(case: ProbeCase, api_key: str) -> tuple[dict[str, Any] | None, int | None, str | None]:
+    body = build_request(case)
+    encoded = json.dumps(body, separators=(",", ":")).encode("utf-8")
+    request = urllib.request.Request(
+        API_URL,
+        data=encoded,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": USER_AGENT,
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            status = response.status
+            payload = _decode_json_response(response.read())
+            if status == 202:
+                request_id = payload.get("requestId") or payload.get("request_id") or ""
+                if not isinstance(request_id, str) or not request_id:
+                    return None, 202, "pending_response_missing_request_id"
+                return _poll_pending(request_id, api_key)
+            if status != 200:
+                return None, status, _safe_http_error_category(status)
+            return payload, status, None
+    except urllib.error.HTTPError as exc:
+        return None, exc.code, _safe_http_error_category(exc.code)
+    except (TimeoutError, urllib.error.URLError, OSError):
+        return None, None, "network_or_timeout_error"
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return None, None, "invalid_provider_response_json"
+
+
+def _result_for_error(case: ProbeCase, status: int | None, category: str) -> dict[str, Any]:
+    return {
+        "case": case.name,
+        "request_mode": {
+            "tools": case.include_tools,
+            "strict_json_schema": case.include_schema,
+            "reasoning_effort": case.reasoning_effort,
+            "legacy_enable_thinking_flag": case.include_legacy_thinking_flag,
+            "max_tokens": MAX_TOKENS,
+        },
+        "http_status": status,
+        "transport_error_class": category,
+        "case_result": "incompatible_or_inconclusive",
+    }
+
+
+def render_summary(report: dict[str, Any]) -> str:
+    lines = [
+        "## NVIDIA response-contract conformance probe",
+        "",
+        "**Execution completed.** This report does not authorize a trusted-runtime change.",
+        "",
+        "| Case | HTTP | Finish | Reasoning tokens | Tool calls | Parser source | Parse | Schema | Result |",
+        "|---|---:|---|---:|---:|---|---|---|---|",
+    ]
+    for item in report["results"]:
+        lines.append(
+            "| {case} | {http} | {finish} | {reasoning} | {tools} | {source} | {parse} | {schema} | {result} |".format(
+                case=item.get("case", "unknown"),
+                http=item.get("http_status") or "n/a",
+                finish=item.get("finish_reason") or "n/a",
+                reasoning=item.get("reasoning_tokens") if item.get("reasoning_tokens") is not None else "n/a",
+                tools=item.get("tool_call_count") if item.get("tool_call_count") is not None else "n/a",
+                source=item.get("parser_source", item.get("transport_error_class", "n/a")),
+                parse=item.get("parse_status", "n/a"),
+                schema=item.get("schema_valid", "n/a"),
+                result=item.get("case_result", "n/a"),
+            )
+        )
+    lines.extend(
+        [
+            "",
+            "Only sanitized telemetry is shown. Raw prompts, reasoning, content, function arguments, response bodies, request headers, and credentials are not logged.",
+            "The probe never executes a returned tool. Review HTTP failures, finish_reason=length, missing tool calls, parser source, and schema results before proposing a runtime change.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    api_key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not api_key:
+        print("Required NVIDIA_API_KEY is unavailable; no request was sent.", file=sys.stderr)
+        return 2
+
+    report: dict[str, Any] = {
+        "report_version": 1,
+        "model": MODEL,
+        "max_tokens_per_request": MAX_TOKENS,
+        "request_count": len(CASES),
+        "results": [],
+        "interpretation": (
+            "A completed matrix is diagnostic evidence only. It is not proof of full production compatibility and does not authorize a runtime change."
+        ),
+    }
+
+    for case in CASES:
+        payload, status, error_class = send_request(case, api_key)
+        if payload is None:
+            result = _result_for_error(case, status, error_class or "unknown_transport_error")
+        else:
+            result = analyze_response(payload, case, http_status=status or 200)
+        report["results"].append(result)
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+
+    summary = render_summary(report)
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as handle:
+            handle.write(summary)
+    else:
+        print(summary)
+
+    # A completed matrix is a successful diagnostic run even when it shows a
+    # compatibility failure; the report makes those failures explicit.
+    print("Conformance matrix execution complete; runtime changes remain gated by review.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
