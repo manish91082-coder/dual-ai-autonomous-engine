@@ -386,22 +386,24 @@ The hosted Super VL API reference exposes both `tools/tool_choice` and `response
 
 No authenticated NVIDIA request, workflow modification, runtime patch, test execution against the repository, bundle rebuild or checksum change has occurred. Issue #5 remains paused at iteration 4/6.
 
-### 7.5 Owner-gated response conformance harness — 2026-12-06
+### 7.5 Owner-gated response conformance harness — 2026-12-07
 
-The owner confirmed in the active ChatGPT conversation that the previously exposed NVIDIA credential has been rotated and the GitHub Actions `NVIDIA_API_KEY` secret updated. The value has not been requested, read or recorded. This is an owner attestation; the available GitHub connector cannot independently inspect Actions secret values or timestamps.
+The owner confirmed on 2026-12-06 that the previously exposed NVIDIA credential was rotated and the GitHub Actions \`NVIDIA_API_KEY\` secret updated. The value has not been requested, read or stored. This is an owner attestation; the connected GitHub integration cannot independently inspect Actions secret values or update timestamps.
 
-Draft PR #8:
+PR #8:
 https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/8
 
-Branch: `diagnostics/nvidia-response-contract`  
-Latest verified PR head: `5a7bd28c1a165f672adec5017248b94350b49444`  
-Diff: four added files, 898 additions, zero deletions. No trusted runtime, main workflow, policy, existing mission state, PR #2/#4, secret or deployment setting is modified.
+Branch: \`diagnostics/nvidia-response-contract\`
+Latest verified head: \`74c45f3de15b9f9d333ff7bb74b13d1f5f8237d3\`
+Current state: Open, **Ready for review**, unmerged.
+Diff: five files, 921 additions, one deletion. Four new diagnostic files plus one modified existing CI workflow. No trusted runtime bundle, checksum, security policy, historical mission state, PR #2/#4, secret or deployment setting is modified.
 
 Files:
-- `tools/nvidia_response_conformance.py`
-- `tools/test_nvidia_response_conformance.py`
-- `tools/__init__.py`
-- `.github/workflows/nvidia-response-conformance.yml`
+- \`.github/workflows/ci.yml\` (modified: owner/branch-gated pull-request test path)
+- \`.github/workflows/nvidia-response-conformance.yml\` (new: manual owner-gated authenticated diagnostic)
+- \`tools/__init__.py\`
+- \`tools/nvidia_response_conformance.py\`
+- \`tools/test_nvidia_response_conformance.py\`
 
 The four-case probe compares:
 1. Runtime-like required tool-call request with high reasoning and the legacy thinking flag.
@@ -409,34 +411,46 @@ The four-case probe compares:
 3. Strict JSON Schema response without tools.
 4. Required function tool plus strict JSON Schema at low reasoning.
 
-Each case has a 2,048-token cap to bound the diagnostic; this is intentionally not a full replay of the production runtime's 12,000-token request. The prompt/schema are fixed and synthetic. The function tool has no side effects and is never executed.
+Each case has a 2,048-token cap to bound the diagnostic; this intentionally is not a full replay of the production runtime's 12,000-token request. The prompt/schema are fixed and synthetic. Returned tool calls are observed only; no tool is executed.
 
 ### 7.5.1 Code-review corrections
 
-A source-level review of the original probe found diagnostic ambiguity and telemetry risks. These corrections are now committed in PR #8:
+The source-level review found diagnostic ambiguity and telemetry risks. The PR now:
+- Parses tool-call arguments and message content as separate channels.
+- Distinguishes native tool-call success from the trusted runtime's content fallback.
+- Mirrors the pinned runtime's first-\`{\`/last-\`}\` JSON-object extraction for content fallback, while validating strict-schema content on the unwrapped content channel separately.
+- Rejects unexpected tool calls in schema-only mode.
+- Detects missing, wrong-name and duplicate expected tool calls; duplicate calls are not counted as native tool-contract success.
+- Requires an allow-listed finish reason; classifies \`length\` as truncation and unknown provider values as \`other\`.
+- Sanitizes finish reason and token-usage values before writing the GitHub step summary, preventing provider-controlled Markdown table content.
+- Sets inference timeout to 90 seconds and pending polls to four 15-second attempts with a 3-second interval.
 
-- Parse tool-call arguments and message content as separate channels.
-- Distinguish native tool-call success from the trusted runtime's content fallback.
-- Mirror the pinned runtime's first-`{`/last-`}` JSON-object extraction for content fallback, while validating strict-schema content on the unwrapped content channel separately.
-- Reject unexpected tool calls in schema-only mode.
-- Detect missing, wrong-name and duplicate expected tool calls; duplicate calls are not counted as native tool-contract success.
-- Require an allowed finish reason; classify `length` as truncation and unknown provider values as `other`.
-- Sanitize finish reason and token-usage values before writing the GitHub step summary, preventing provider-controlled Markdown table content.
-- Set inference timeout to 90 seconds and pending polls to four 15-second attempts with a 3-second interval. The four-case worst-case request/poll envelope stays below the 15-minute workflow timeout.
+### 7.5.2 CI and verification evidence
 
-The workflow is manual-only (`workflow_dispatch`), owner-gated, and restricted to the canonical default branch. It has `contents: read` only; no issue, PR, contents-write, Actions-write or deployment permissions. The NVIDIA secret is exposed only to the final probe step. The offline unittest step runs first; a test failure stops the job before the probe step receives the secret. The workflow does not run on pushes, Issues or PR events.
+The existing trusted CI workflow was extended in this PR with a narrowly gated \`pull_request\` path. It runs only when:
+- the actor is \`manish91082-coder\`;
+- the PR author is \`manish91082-coder\`; and
+- the head branch is exactly \`diagnostics/nvidia-response-contract\`.
 
-### 7.5.2 Verification status
+This job has \`contents: read\` only, checks out with \`persist-credentials: false\`, and receives no NVIDIA secret. It runs the trusted-engine safety suite and the new conformance suite. The separate authenticated conformance workflow remains manual-only, owner-gated and restricted to \`main\`; its NVIDIA secret is exposed only after offline tests pass.
 
-- The initial pre-review probe revision passed 13/13 local unit tests. That result does not apply to the revised code.
-- The revised suite now contains 19 test cases, including native-tool versus fallback distinction, unexpected tool calls, duplicate calls, malformed telemetry, Markdown-safe summary rendering and parity with the trusted runtime's embedded-JSON fallback.
-- **The current 19-test suite has not yet been executed.** A local Git clone attempt failed because the execution container could not resolve GitHub. No remote workflow has been run.
-- Python compilation and YAML validation for the revised PR head are pending.
-- No authenticated NVIDIA inference has been performed.
-- PR #8 remains Open/Draft/unmerged and is not considered test-verified or merge-ready.
-- Issue #6 records the seven research/review comments, including the corrected response-channel semantics and the pending 19-test suite.
+**GitHub Actions PR Run #7 — SUCCESS**
 
-After human review and merge, the owner can manually run the workflow from `main`. The offline tests execute before authenticated inference. A successful workflow means the matrix executed and produced sanitized diagnostics; it does not mean every mode is compatible or authorize a trusted-runtime patch. Mission #5 remains paused with its exact original three-file allowlist.
+https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47686060499
+
+Verified steps:
+- Pinned trusted runtime ZIP reconstruction/checksum: PASS.
+- Trusted-engine safety suite: **30/30 PASS**.
+- NVIDIA response probe Python compilation: PASS.
+- Revised response-conformance suite: **19/19 PASS**.
+- Trusted-runtime/policy credential-pattern check: PASS.
+- Overall workflow conclusion: \`success\`.
+
+This is offline and synthetic verification. It proves the probe's request construction, parsing, telemetry classification and regression fixtures pass the CI tests. **No authenticated NVIDIA inference has been performed.** The four live response modes remain untested.
+
+PR #8 has been moved from Draft to Ready for review. It remains Open and unmerged pending human approval. After approval and merge, manually run the NVIDIA conformance workflow from \`main\`, then review the sanitized response matrix before proposing any trusted-runtime maintenance change.
+
+Mission #5 remains paused at iteration 4/6. Its original goal, seven acceptance criteria, budget and exact three-file allowlist remain unchanged.
 
 ## 8. Roadmap — keep the sequence goal-aligned
 
