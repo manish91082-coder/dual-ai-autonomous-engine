@@ -197,6 +197,8 @@ def _safe_finish_reason(value: Any) -> str:
 
 
 def _channel_parse(value: Any) -> tuple[dict[str, Any] | None, str, str | None, int | None, int | None]:
+    if value is None:
+        return None, "missing_payload", "missing_payload", None, None
     parsed, status, error_class, error_position = _parse_json_object(value)
     payload_chars = len(value) if isinstance(value, str) else None
     return parsed, status, error_class, error_position, payload_chars
@@ -233,7 +235,9 @@ def analyze_response(
     content_schema_valid = _schema_valid(content_parsed)
 
     tool_value = None
-    if len(matching_calls) == 1:
+    if matching_calls:
+        # Match the pinned runtime's first matching-call behavior. Cardinality
+        # is still checked separately before declaring the tool contract valid.
         tool_value = matching_calls[0].get("arguments")
     tool_parsed, tool_parse_status, tool_error_class, tool_error_position, tool_payload_chars = _channel_parse(
         tool_value
@@ -255,7 +259,7 @@ def analyze_response(
 
     # Mirror the pinned runtime's parser order: expected function arguments
     # first; if absent, parse a JSON object from message.content as fallback.
-    if case.include_tools and len(matching_calls) == 1:
+    if case.include_tools and matching_calls:
         selected_parsed = tool_parsed
         parser_source = "tool_arguments"
         parse_status = tool_parse_status
@@ -279,14 +283,6 @@ def analyze_response(
         parse_error_position = content_error_position
         schema_valid = content_schema_valid
         payload_chars = content_payload_chars
-    elif case.include_tools and len(matching_calls) == 1:
-        selected_parsed = tool_parsed
-        parser_source = "tool_arguments"
-        parse_status = tool_parse_status
-        parse_error_class = tool_error_class
-        parse_error_position = tool_error_position
-        schema_valid = tool_schema_valid
-        payload_chars = tool_payload_chars
     elif case.include_tools and tool_calls and content_value is None:
         selected_parsed = None
         parser_source = "missing_expected_tool"
@@ -321,6 +317,8 @@ def analyze_response(
             case_result = "both_channels_valid"
         elif tool_channel_valid:
             case_result = "tool_channel_valid"
+        elif content_channel_valid and matching_calls:
+            case_result = "schema_content_valid_tool_channel_invalid"
         elif content_channel_valid:
             case_result = "schema_content_valid_tool_missing"
         else:
@@ -328,6 +326,8 @@ def analyze_response(
     elif case.include_tools:
         if native_tool_valid:
             case_result = "native_tool_call_valid"
+        elif parser_source == "tool_arguments" and runtime_parser_valid and schema_valid is True:
+            case_result = "duplicate_tool_call_nonconformant"
         elif runtime_parser_valid and schema_valid is True:
             case_result = "runtime_content_fallback_only"
         else:
