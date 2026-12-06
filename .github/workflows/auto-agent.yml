@@ -26,8 +26,8 @@ concurrency:
 
 jobs:
   build:
-    # Public-repository fail-closed gate is evaluated before a runner is allocated
-    # and before NVIDIA_API_KEY is injected into the job.
+    # Public-repository fail-closed gate is evaluated before runner allocation
+    # and before NVIDIA_API_KEY is injected.
     if: >-
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (
@@ -62,7 +62,7 @@ jobs:
       ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
       ITERATION: ${{ inputs.iteration || '1' }}
     steps:
-      - name: Checkout trusted main branch
+      - name: Checkout trusted default branch
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch || 'main' }}
@@ -73,37 +73,34 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Reconstruct and verify trusted engine bundle
+      - name: Reconstruct and verify trusted Nemotron runtime
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
           import base64, hashlib, io, os, pathlib, zipfile
           root = pathlib.Path(".auto-agent")
-          chunks = sorted(root.glob("runtime.part*.b64"))
-          if len(chunks) != 8:
-              raise SystemExit(f"Expected 8 runtime chunks, found {len(chunks)}")
-          encoded = "".join(p.read_text("ascii").strip() for p in chunks)
-          raw = base64.b64decode(encoded, validate=True)
+          chunks = [root / f"runtime-v3.part{i:02d}.b64" for i in range(1, 6)]
+          if not all(p.is_file() for p in chunks):
+              raise SystemExit("Trusted runtime bundle is incomplete: expected 5 parts.")
+          raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
           digest = hashlib.sha256(raw).hexdigest()
-          expected = "638f41641fb16ce0ae250b8500a9623d191d143eab363fcc6bef4f0a8efb25a1"
+          expected = "9c617b1cdff6d00a8a517b71f0b38facf6e2a99d75612dd91f9a599cacc2cd54"
           if digest != expected:
-              raise SystemExit(f"Runtime bundle checksum mismatch: {digest}")
+              raise SystemExit(f"Trusted runtime checksum mismatch: {digest}")
           target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
           target.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-              bad = archive.testzip()
-              if bad:
-                  raise SystemExit(f"Runtime ZIP CRC failure: {bad}")
-              expected_files = {"engine/orchestrator.py", "engine/verify.py"}
-              if set(archive.namelist()) != expected_files:
+              if archive.testzip():
+                  raise SystemExit("Trusted runtime ZIP CRC failure.")
+              if set(archive.namelist()) != {"engine/orchestrator.py", "engine/verify.py"}:
                   raise SystemExit(f"Unexpected runtime contents: {archive.namelist()}")
               archive.extractall(target)
-          print(f"Trusted runtime verified: sha256={digest}")
+          print(f"Trusted runtime verified: sha256={digest}; bytes={len(raw)}")
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
-      - name: Run one Nemotron planning and implementation iteration
+      - name: Run one bounded Nemotron implementation iteration
         id: agent
         shell: bash
         run: |
@@ -124,6 +121,9 @@ jobs:
     outputs:
       status: ${{ steps.verify.outputs.status }}
       summary: ${{ steps.verify.outputs.summary }}
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+      ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
     steps:
       - name: Checkout proposed task branch without persisted credentials
         uses: actions/checkout@v7
@@ -137,39 +137,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Reconstruct trusted verifier bundle
+      - name: Fetch trusted base branch and reconstruct verifier
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags origin "$DEFAULT_BRANCH"
           python - <<'PY'
-          import base64, hashlib, io, os, pathlib, zipfile, shutil
-          root = pathlib.Path(".auto-agent")
-          chunks = sorted(root.glob("runtime.part*.b64"))
-          if len(chunks) != 8:
-              raise SystemExit(f"Expected 8 runtime chunks, found {len(chunks)}")
-          raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
-          expected = "638f41641fb16ce0ae250b8500a9623d191d143eab363fcc6bef4f0a8efb25a1"
+          import base64, hashlib, io, os, pathlib, subprocess, zipfile, shutil
+          base = os.environ["DEFAULT_BRANCH"]
+          parts = []
+          for index in range(1, 6):
+              path = f".auto-agent/runtime-v3.part{index:02d}.b64"
+              result = subprocess.run(["git", "show", f"origin/{base}:{path}"], check=True, capture_output=True)
+              parts.append(result.stdout.decode("ascii").strip())
+          raw = base64.b64decode("".join(parts), validate=True)
+          expected = "9c617b1cdff6d00a8a517b71f0b38facf6e2a99d75612dd91f9a599cacc2cd54"
           if hashlib.sha256(raw).hexdigest() != expected:
-              raise SystemExit("Trusted runtime checksum mismatch")
+              raise SystemExit("Trusted base-branch runtime checksum mismatch.")
           target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
           target.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               if archive.testzip():
-                  raise SystemExit("Trusted runtime ZIP CRC failure")
+                  raise SystemExit("Trusted runtime ZIP CRC failure.")
+              if set(archive.namelist()) != {"engine/orchestrator.py", "engine/verify.py"}:
+                  raise SystemExit("Unexpected trusted runtime contents.")
               archive.extractall(target)
-          # The verifier's trusted self-tests import engine.orchestrator.
-          # Copy only trusted engine code into this disposable, secret-free runner.
           (pathlib.Path("engine")).mkdir(exist_ok=True)
           shutil.copy2(target / "engine" / "orchestrator.py", pathlib.Path("engine") / "orchestrator.py")
-          print("Trusted verifier bundle reconstructed and checksum verified.")
+          print(f"Trusted verifier bundle verified from origin/{base}.")
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
-      - name: Verify generated patch in secret-free isolated runner
+      - name: Verify patch in fresh secret-free runner
         id: verify
         continue-on-error: true
-        env:
-          DEFAULT_BRANCH: main
         run: python "$AUTO_AGENT_RUNTIME/engine/verify.py"
 
   review:
@@ -186,7 +187,7 @@ jobs:
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
-      DEFAULT_BRANCH: main
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
       GITHUB_WORKFLOW_FILE: auto-agent.yml
       ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
       BRANCH_NAME: ${{ needs.build.outputs.branch }}
@@ -204,26 +205,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Reconstruct trusted review engine
+      - name: Fetch trusted base branch and reconstruct review engine
         shell: bash
         run: |
           set -euo pipefail
+          git fetch --no-tags origin "$DEFAULT_BRANCH"
           python - <<'PY'
-          import base64, hashlib, io, os, pathlib, zipfile
-          chunks = sorted(pathlib.Path(".auto-agent").glob("runtime.part*.b64"))
-          if len(chunks) != 8:
-              raise SystemExit(f"Expected 8 runtime chunks, found {len(chunks)}")
-          raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
-          expected = "638f41641fb16ce0ae250b8500a9623d191d143eab363fcc6bef4f0a8efb25a1"
+          import base64, hashlib, io, os, pathlib, subprocess, zipfile
+          base = os.environ["DEFAULT_BRANCH"]
+          parts = []
+          for index in range(1, 6):
+              path = f".auto-agent/runtime-v3.part{index:02d}.b64"
+              result = subprocess.run(["git", "show", f"origin/{base}:{path}"], check=True, capture_output=True)
+              parts.append(result.stdout.decode("ascii").strip())
+          raw = base64.b64decode("".join(parts), validate=True)
+          expected = "9c617b1cdff6d00a8a517b71f0b38facf6e2a99d75612dd91f9a599cacc2cd54"
           if hashlib.sha256(raw).hexdigest() != expected:
-              raise SystemExit("Trusted runtime checksum mismatch")
+              raise SystemExit("Trusted base-branch runtime checksum mismatch.")
           target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
           target.mkdir(parents=True, exist_ok=True)
           with zipfile.ZipFile(io.BytesIO(raw)) as archive:
               if archive.testzip():
-                  raise SystemExit("Trusted runtime ZIP CRC failure")
+                  raise SystemExit("Trusted runtime ZIP CRC failure.")
+              if set(archive.namelist()) != {"engine/orchestrator.py", "engine/verify.py"}:
+                  raise SystemExit("Unexpected trusted runtime contents.")
               archive.extractall(target)
-          print("Trusted review engine verified.")
+          print(f"Trusted review engine verified from origin/{base}.")
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
