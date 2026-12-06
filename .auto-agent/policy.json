@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "allowed_users": [
+    "manish91082-coder"
+  ],
+  "max_iterations": 8,
+  "max_model_calls": 18,
+  "production_deployment": "manual_approval_required",
+  "public_repository": true,
+  "model_roles": {
+    "triage": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "implementation": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "independent_review": "nvidia/nemotron-3-ultra-550b-a55b"
+  },
+  "test_policy": {
+    "python_unit_tests": "unittest_only",
+    "network": "disabled",
+    "secrets_in_test_job": false,
+    "read_only_workspace": true
+  }
+}
