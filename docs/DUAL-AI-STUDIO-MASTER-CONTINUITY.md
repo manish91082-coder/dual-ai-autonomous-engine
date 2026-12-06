@@ -329,6 +329,25 @@ The probe must only inspect the response; it must never execute the returned too
 
 **Credential precondition:** No authenticated test until the owner confirms the previously exposed key was revoked and the GitHub Actions `NVIDIA_API_KEY` secret was replaced with a fresh key. No runtime, workflow, engine test, model route, runtime bundle or checksum was changed by this documentation research.
 
+### 7.3 Offline parser-fixture result — 2026-12-06
+
+A local synthetic test matrix was run against the strict `json.loads()` parsing behavior. It used no NVIDIA credential, network call, GitHub Actions run, generated-code execution or repository runtime modification.
+
+| Fixture | Strict parser outcome |
+|---|---|
+| Valid single JSON object | Accepted |
+| Python-dict-style text with single-quoted keys | Rejected |
+| Two concatenated JSON objects | Rejected as extra data |
+| Markdown-fenced JSON passed as direct arguments | Rejected |
+| Truncated JSON object | Rejected |
+| Empty arguments | Rejected |
+
+The Python-dict-style fixture reproduces Run #15's exact error signature: `Expecting property name enclosed in double quotes: line 1 column 2 (char 1)`. This is a **plausible hypothesis only**, not proof of the actual model payload because the raw response is not persisted and the current failure record does not identify whether the failing field was tool arguments or message content.
+
+Issue #6 comment 7462100950 records the result and proposes sanitized diagnostics for the separate runtime-maintenance review: parser source path, finish reason, tool-call count, payload length, safe first-character class, JSON error position and request mode. No raw prompt, reasoning, content, function arguments, key or authorization header may be logged.
+
+The live endpoint conformance test remains blocked until credential rotation is confirmed. Do not spend Mission #5's remaining two iterations on another prompt-only retry.
+
 ## 8. Roadmap — keep the sequence goal-aligned
 
 | Phase | Outcome | Status |
@@ -387,10 +406,10 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 - Latest screenshot shows the user working in the new “dual ai studio 2” conversation inside the “dual ai studio 1” project folder and explicitly requesting that the full goal and ongoing updates be stored in GitHub.
 - Canonical repository verified: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch main, admin/write access.
 - Main HEAD: `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched.
+- This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched. At the latest check, the branch was four commits ahead of main, all touching only this new file.
 - PR #2 and PR #4 are both Open/Draft/unmerged.
 - Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
-- Maintenance Issue #6 is open; official NVIDIA API documentation has been rechecked and a three-case tool/JSON-schema compatibility probe is specified. No trusted runtime changes have been authorized.
+- Maintenance Issue #6 is open; official NVIDIA API documentation has been rechecked and a three-case tool/JSON-schema compatibility probe is specified. Local synthetic fixtures reproduce Run #15's JSONDecodeError when given Python-dict-style single-quoted text, but the actual model payload remains unknown. No authenticated endpoint test or trusted-runtime change has occurred.
 - Latest relevant recorded trusted CI run #47665418734 succeeded with 30/30 tests. Main README/ACTIONS-SETUP still show the old 23/23 baseline and need deliberate reconciliation.
 - The extension v2.2.5 package was prepared and its update guide exists in the user's Library. Actual currently installed Chrome version and end-to-end visible-history import remain to be rechecked.
 - Extension source is not currently present in the main repository tree. Source consolidation is planned only after recovering and inspecting the exact working package.
@@ -402,6 +421,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
 | 2026-12-06 | Canonical file committed as a single-file documentation branch and Draft PR #7 opened. Verified branch diff contains only this new file; Markdown delimiters normalized and file checked for credential patterns. | PR #7 open/draft/unmerged; initial commit `3e5e42293ea953cd4a156f4b4ce586d07fb55872`; latest branch commit recorded by GitHub. |
 | 2026-12-06 | Rechecked the official NVIDIA Super VL API reference and added the exact request-field evidence plus a three-case no-side-effect compatibility test plan to Issue #6 and this continuity file. | Issue #6 comment 7462054038; official NVIDIA API reference; no authenticated call or runtime change performed. |
+| 2026-12-06 | Ran offline synthetic strict-JSON fixtures. A Python-dict-style single-quoted fixture reproduced Run #15's exact JSONDecodeError; recorded it explicitly as a hypothesis, not actual payload proof. Proposed redacted diagnostics and retained the credential-rotation precondition. | Issue #6 comment 7462100950; no NVIDIA call, no generated patch execution, no runtime change. |
 
 ---
 
