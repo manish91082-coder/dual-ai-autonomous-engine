@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.0  
+> **Version:** 1.0.1  
 > **Last updated:** 2026-12-06  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -344,6 +344,8 @@ A local synthetic test matrix was run against the strict `json.loads()` parsing 
 
 The Python-dict-style fixture reproduces Run #15's exact error signature: `Expecting property name enclosed in double quotes: line 1 column 2 (char 1)`. This is a **plausible hypothesis only**, not proof of the actual model payload because the raw response is not persisted and the current failure record does not identify whether the failing field was tool arguments or message content.
 
+The official endpoint reference also states that `max_tokens` can stop generation at the configured completion budget and that `choices[].finish_reason` is `length` when that occurs (as opposed to `stop`). The generated response schema types `choices[].message` as unknown and its example does not demonstrate combined strict-schema and tool-call behavior. Therefore, future diagnostics must record `finish_reason` before JSON parsing and classify `length`/truncation separately. No evidence currently shows that any of Runs #12–#15 ended with `finish_reason=length`; those values were not persisted. Source: https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference.
+
 Issue #6 comment 7462100950 records the result and proposes sanitized diagnostics for the separate runtime-maintenance review: parser source path, finish reason, tool-call count, payload length, safe first-character class, JSON error position and request mode. No raw prompt, reasoning, content, function arguments, key or authorization header may be logged.
 
 The live endpoint conformance test remains blocked until credential rotation is confirmed. Do not spend Mission #5's remaining two iterations on another prompt-only retry.
@@ -422,6 +424,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-06 | Canonical file committed as a single-file documentation branch and Draft PR #7 opened. Verified branch diff contains only this new file; Markdown delimiters normalized and file checked for credential patterns. | PR #7 open/draft/unmerged; initial commit `3e5e42293ea953cd4a156f4b4ce586d07fb55872`; latest branch commit recorded by GitHub. |
 | 2026-12-06 | Rechecked the official NVIDIA Super VL API reference and added the exact request-field evidence plus a three-case no-side-effect compatibility test plan to Issue #6 and this continuity file. | Issue #6 comment 7462054038; official NVIDIA API reference; no authenticated call or runtime change performed. |
 | 2026-12-06 | Ran offline synthetic strict-JSON fixtures. A Python-dict-style single-quoted fixture reproduced Run #15's exact JSONDecodeError; recorded it explicitly as a hypothesis, not actual payload proof. Proposed redacted diagnostics and retained the credential-rotation precondition. | Issue #6 comment 7462100950; no NVIDIA call, no generated patch execution, no runtime change. |
+| 2026-12-06 | Added the NVIDIA API-reference distinction between `finish_reason=stop` and `finish_reason=length`; added truncation classification as a required diagnostic and documented that no existing run has proven truncation. | Issue #6 comment 7462113929; official NVIDIA API reference; no authenticated request or runtime change. |
 
 ---
 
