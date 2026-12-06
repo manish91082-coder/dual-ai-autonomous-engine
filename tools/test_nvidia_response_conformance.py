@@ -1,0 +1,164 @@
+import unittest
+
+from nvidia_response_conformance import (
+    CASES,
+    PROBE_ID,
+    analyze_response,
+    build_request,
+)
+
+
+class ProbeRequestTests(unittest.TestCase):
+    def test_matrix_has_four_bounded_cases(self):
+        self.assertEqual(len(CASES), 4)
+        self.assertTrue(all(case.name for case in CASES))
+
+    def test_runtime_like_case_mirrors_high_reasoning_tool_contract(self):
+        body = build_request(CASES[0])
+        self.assertEqual(body["tool_choice"], "required")
+        self.assertFalse(body["parallel_tool_calls"])
+        self.assertEqual(body["reasoning_effort"], "high")
+        self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": True})
+        self.assertNotIn("response_format", body)
+        self.assertEqual(body["max_tokens"], 2048)
+
+    def test_low_reasoning_changes_only_reasoning_mode_for_tool_request(self):
+        high = build_request(CASES[0])
+        low = build_request(CASES[1])
+        self.assertEqual(high["tools"], low["tools"])
+        self.assertEqual(high["tool_choice"], low["tool_choice"])
+        self.assertEqual(high["max_tokens"], low["max_tokens"])
+        self.assertEqual(high["chat_template_kwargs"], low["chat_template_kwargs"])
+        self.assertNotEqual(high["reasoning_effort"], low["reasoning_effort"])
+
+    def test_schema_only_case_has_no_tools(self):
+        body = build_request(CASES[2])
+        self.assertNotIn("tools", body)
+        self.assertEqual(body["response_format"]["type"], "json_schema")
+        self.assertTrue(body["response_format"]["json_schema"]["strict"])
+
+    def test_combined_case_contains_required_tool_and_strict_schema(self):
+        body = build_request(CASES[3])
+        self.assertIn("tools", body)
+        self.assertEqual(body["tool_choice"], "required")
+        self.assertEqual(body["response_format"]["type"], "json_schema")
+        self.assertEqual(
+            body["response_format"]["json_schema"]["schema"],
+            body["tools"][0]["function"]["parameters"],
+        )
+
+
+class ResponseAnalysisTests(unittest.TestCase):
+    def test_valid_tool_arguments_are_accepted_without_execution(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "tool_calls": [{
+                        "function": {
+                            "name": "probe_response_contract",
+                            "arguments": '{"ok":true,"probe_id":"' + PROBE_ID + '"}',
+                        }
+                    }]
+                },
+            }],
+            "usage": {
+                "prompt_tokens": 40,
+                "completion_tokens": 50,
+                "completion_tokens_details": {"reasoning_tokens": 20},
+            },
+        }
+        result = analyze_response(payload, CASES[1])
+        self.assertEqual(result["parse_status"], "valid_object")
+        self.assertEqual(result["parser_source"], "tool_arguments")
+        self.assertTrue(result["schema_valid"])
+        self.assertEqual(result["reasoning_tokens"], 20)
+        self.assertEqual(result["case_result"], "compatible")
+
+
+    def test_tool_request_content_fallback_is_recorded_and_accepted(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}'},
+            }]
+        }
+        result = analyze_response(payload, CASES[1])
+        self.assertFalse(result["expected_tool_seen"])
+        self.assertEqual(result["parser_source"], "message_content_fallback")
+        self.assertTrue(result["schema_valid"])
+        self.assertEqual(result["case_result"], "compatible")
+
+    def test_valid_schema_content_is_accepted(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}'},
+            }],
+            "usage": {"completion_tokens": 20},
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertEqual(result["parser_source"], "message_content")
+        self.assertTrue(result["schema_valid"])
+        self.assertEqual(result["case_result"], "compatible")
+
+    def test_missing_required_tool_is_incompatible(self):
+        payload = {"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}
+        result = analyze_response(payload, CASES[1])
+        self.assertFalse(result["expected_tool_seen"])
+        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
+
+    def test_single_quoted_arguments_are_classified_without_echoing(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {"tool_calls": [{"function": {
+                    "name": "probe_response_contract",
+                    "arguments": "{'ok': True, 'probe_id': 'x'}",
+                }}]},
+            }]
+        }
+        result = analyze_response(payload, CASES[1])
+        self.assertEqual(result["parse_status"], "invalid_json")
+        self.assertEqual(result["parse_error_class"], "single_quoted_object_candidate")
+        self.assertNotIn("arguments", result)
+        self.assertNotIn("content", result)
+
+    def test_length_finish_reason_is_not_compatible_even_with_valid_json(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "length",
+                "message": {"content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}'},
+            }]
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertTrue(result["schema_valid"])
+        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
+
+    def test_extra_fields_fail_strict_schema_check(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": '{"ok":true,"probe_id":"' + PROBE_ID + '","extra":1}'},
+            }]
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertFalse(result["schema_valid"])
+
+    def test_raw_reasoning_or_model_text_is_never_returned(self):
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {
+                    "content": '{"ok":true,"probe_id":"' + PROBE_ID + '"}',
+                    "reasoning_content": "PRIVATE-REASONING-MUST-NOT-LEAK",
+                },
+            }]
+        }
+        result = analyze_response(payload, CASES[2])
+        self.assertNotIn("reasoning_content", result)
+        self.assertNotIn("PRIVATE-REASONING-MUST-NOT-LEAK", repr(result))
+
+
+if __name__ == "__main__":
+    unittest.main()
