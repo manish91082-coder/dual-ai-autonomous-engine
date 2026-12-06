@@ -1,6 +1,6 @@
 # First Autonomous Mission — Smoke-Test Record
 
-This document is a concise smoke-test record for the AUTO-AGENT autonomous engineering workflow in this repository. It records the intended mission lifecycle and current status. It is **not** evidence that a live autonomous mission has completed.
+This document is a concise smoke-test record for the AUTO-AGENT autonomous engineering workflow in this repository. It documents the intended mission lifecycle and current status. It is **not** evidence that a live autonomous mission has completed.
 
 ## Status
 
