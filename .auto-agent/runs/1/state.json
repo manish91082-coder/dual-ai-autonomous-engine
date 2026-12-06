@@ -48,8 +48,7 @@
     }
   ],
   "blockers": [
-    "Separate verification job has not reported PASS for this mission.",
-    "Independent Nemotron review has not verified every acceptance criterion with evidence."
+    "A mission-specific allowed-path contract is being enabled in the trusted runtime. Resume only after main-branch runtime validation passes."
   ],
   "next_actions": [
     "Run the secret-free verification job on docs/FIRST-AUTONOMOUS-MISSION.md and confirm only this file changed with no secrets.",
@@ -94,5 +93,8 @@
     "evidence_gaps": [
       "The .auto-agent/runs/1/state.json file creation is not explained in the goal or acceptance criteria. It appears to be internal auto-agent state tracking, but criterion #3 explicitly requires only the docs file to change."
     ]
-  }
+  },
+  "allowed_paths": [
+    "docs/FIRST-AUTONOMOUS-MISSION.md"
+  ]
 }
