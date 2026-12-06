@@ -2,7 +2,6 @@
 name: AUTO-ENG Mission
 about: Submit a bounded Nemotron engineering mission
 title: "[AUTO-ENG] "
-labels: ["auto-eng"]
 assignees: []
 ---
 
