@@ -1,9 +1,13 @@
 name: AUTO-AGENT trusted runtime validation
 
-# Temporarily manual-only while the pinned runtime bundle and 27-test suite
-# are updated as one validated release. The push trigger is restored in the
-# final commit after all five runtime parts are present.
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".auto-agent/runtime-v3.part*.b64"
+      - "engine_tests/**"
+      - ".github/workflows/**"
+      - ".auto-agent/policy.json"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +19,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.actor == 'manish91082-coder'
+    if: github.event_name != 'workflow_dispatch' || github.actor == 'manish91082-coder'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -36,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import base64, hashlib, io, os, pathlib, zipfile
+          import base64, hashlib, io, os, pathlib, zipfile, shutil
           root = pathlib.Path(".auto-agent")
           chunks = [root / f"runtime-v3.part{i:02d}.b64" for i in range(1, 6)]
           if not all(p.is_file() for p in chunks):
@@ -55,7 +59,6 @@ jobs:
                   raise SystemExit(f"Unexpected runtime contents: {archive.namelist()}")
               archive.extractall(target)
           (pathlib.Path("engine")).mkdir(exist_ok=True)
-          import shutil
           shutil.copy2(target / "engine" / "orchestrator.py", pathlib.Path("engine") / "orchestrator.py")
           print(f"Runtime checksum PASS: {digest}; bytes={len(raw)}")
           PY
