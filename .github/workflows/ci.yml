@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - ".auto-agent/runtime-v3.part*.b64"
+      - ".auto-agent/runtime-v4x.part*.b64"
       - "engine_tests/**"
       - ".github/workflows/**"
       - ".auto-agent/policy.json"
@@ -42,12 +42,12 @@ jobs:
           python - <<'PY'
           import base64, hashlib, io, os, pathlib, zipfile, shutil
           root = pathlib.Path(".auto-agent")
-          chunks = [root / f"runtime-v3.part{i:02d}.b64" for i in range(1, 6)]
+          chunks = [root / f"runtime-v4x.part{i:02d}.b64" for i in range(12)]
           if not all(p.is_file() for p in chunks):
-              raise SystemExit("Trusted runtime bundle is incomplete: expected five parts.")
+              raise SystemExit("Trusted runtime bundle is incomplete: expected twelve parts.")
           raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
           digest = hashlib.sha256(raw).hexdigest()
-          expected = "9c617b1cdff6d00a8a517b71f0b38facf6e2a99d75612dd91f9a599cacc2cd54"
+          expected = "35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e"
           if digest != expected:
               raise SystemExit(f"Runtime checksum mismatch: {digest}")
           target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
