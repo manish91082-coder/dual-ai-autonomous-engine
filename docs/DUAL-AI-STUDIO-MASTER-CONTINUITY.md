@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.1  
+> **Version:** 1.0.2
 > **Last updated:** 2026-12-06  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -348,7 +348,7 @@ The official endpoint reference also states that `max_tokens` can stop generatio
 
 Issue #6 comment 7462100950 records the result and proposes sanitized diagnostics for the separate runtime-maintenance review: parser source path, finish reason, tool-call count, payload length, safe first-character class, JSON error position and request mode. No raw prompt, reasoning, content, function arguments, key or authorization header may be logged.
 
-The live endpoint conformance test remains blocked until credential rotation is confirmed. Do not spend Mission #5's remaining two iterations on another prompt-only retry.
+The live endpoint conformance test remains blocked until credential rotation is confirmed. The connected GitHub tooling does not expose repository Actions secret metadata or values, so neither secret update time nor revocation can be verified here. Do not spend Mission #5's remaining two iterations on another prompt-only retry.
 
 ## 8. Roadmap — keep the sequence goal-aligned
 
@@ -408,7 +408,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 - Latest screenshot shows the user working in the new “dual ai studio 2” conversation inside the “dual ai studio 1” project folder and explicitly requesting that the full goal and ongoing updates be stored in GitHub.
 - Canonical repository verified: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch main, admin/write access.
 - Main HEAD: `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched. At the latest check, the branch was four commits ahead of main, all touching only this new file.
+- This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched. At the latest check, the branch was six commits ahead of main, all touching only this new file (431 additions, zero deletions).
 - PR #2 and PR #4 are both Open/Draft/unmerged.
 - Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
 - Maintenance Issue #6 is open; official NVIDIA API documentation has been rechecked and a three-case tool/JSON-schema compatibility probe is specified. Local synthetic fixtures reproduce Run #15's JSONDecodeError when given Python-dict-style single-quoted text, but the actual model payload remains unknown. No authenticated endpoint test or trusted-runtime change has occurred.
@@ -425,6 +425,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-06 | Rechecked the official NVIDIA Super VL API reference and added the exact request-field evidence plus a three-case no-side-effect compatibility test plan to Issue #6 and this continuity file. | Issue #6 comment 7462054038; official NVIDIA API reference; no authenticated call or runtime change performed. |
 | 2026-12-06 | Ran offline synthetic strict-JSON fixtures. A Python-dict-style single-quoted fixture reproduced Run #15's exact JSONDecodeError; recorded it explicitly as a hypothesis, not actual payload proof. Proposed redacted diagnostics and retained the credential-rotation precondition. | Issue #6 comment 7462100950; no NVIDIA call, no generated patch execution, no runtime change. |
 | 2026-12-06 | Added the NVIDIA API-reference distinction between `finish_reason=stop` and `finish_reason=length`; added truncation classification as a required diagnostic and documented that no existing run has proven truncation. | Issue #6 comment 7462113929; official NVIDIA API reference; no authenticated request or runtime change. |
+| 2026-12-06 | Rechecked canonical PR #7 and recent Actions events. PR #7 remains Draft/open/unmerged; its six-commit branch diff contains only the master continuity file. Issue #6 events #17–#20 were skipped. Attempted only a read-only secret-metadata check; the available GitHub connector does not expose that endpoint, so key rotation remains unconfirmed. | PR #7 head `6355e69477cfd6213f09961217ed1e907c3919bb`; `compare main...docs/dual-ai-studio-master-continuity` reports one file, 431 additions, zero deletions; no secret value read. |
 
 ---
 
