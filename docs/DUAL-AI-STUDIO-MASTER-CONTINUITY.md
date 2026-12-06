@@ -466,17 +466,16 @@ Mission #5 remains paused at iteration 4/6. Its original goal, seven acceptance 
 ### 8.1 Immediate sequence
 
 1. Owner has confirmed that the exposed NVIDIA key was rotated and the GitHub Actions secret updated. Do not request or write the value into chat/GitHub.
-2. Keep Mission #5 paused. Its persisted state remains iteration 4/6; do not spend the remaining attempts on prompt-only retries.
-3. Human-review Draft PR #8, including its 19-test suite and the source-level response-channel fixes. The revised suite has not yet executed; do not call it PASS.
-4. After owner-approved merge of PR #8, manually run the workflow from `main`. It runs all 19 offline tests first and only exposes `NVIDIA_API_KEY` to the subsequent bounded probe step if those tests pass.
-5. Examine sanitized finish reason, reasoning-token counts, response parser path, strict-schema channel results and HTTP rejections. Decide which request mode is compatible; do not infer compatibility from workflow success alone.
-6. If evidence justifies a runtime compatibility patch, create a separate trusted-maintenance PR with regression tests, protected bundle rebuild, checksum update and secret-free CI. Do not change Mission #5's three-file allowlist.
-7. Once the runtime response contract is independently verified and the trusted-runtime patch is reviewed/merged, resume Issue #5 at its persisted state under its exact original goal, seven acceptance criteria, budgets and three-file allowlist.
-8. Complete the auditor and Mission #2 stale-evidence regression; verify read-only/offline/deterministic behavior and output redaction.
-9. Require separate secret-free verification and independent Nemotron Ultra review of every acceptance criterion before a Draft PR is opened. Do not merge or deploy without human approval.
-10. Strengthen the shared project context and controlled ChatGPT ↔ Nemotron handoff using this master file, GitHub mission state and evidence artifacts.
-11. Recover and review the exact currently installed Chrome extension source/package; then consolidate its source into this same repository under a reviewed path, preserving its extension ID/workspace behavior and secrets boundary.
-12. Only after the foundation and handoffs are stable, expand the agentic workflow toward more complex real-world engineering tasks and benchmark it.
+2. PR #8 is Open and Ready for review; its offline GitHub Actions run passed 30/30 trusted-engine tests and 19/19 conformance tests. Human-review and approve/merge PR #8.
+3. After owner-approved merge, manually run the NVIDIA response-conformance workflow from \`main\`. The workflow repeats offline tests before exposing the NVIDIA secret to the bounded probe.
+4. Examine sanitized finish reason, reasoning-token counts, response parser path, strict-schema channel results and HTTP rejections. Decide which request mode is compatible; do not infer compatibility from workflow success alone.
+5. If evidence justifies a runtime compatibility patch, create a separate trusted-maintenance PR with regression tests, protected bundle rebuild, checksum update and secret-free CI. Do not change Mission #5's three-file allowlist.
+6. Once the runtime response contract is independently verified and the trusted-runtime patch is reviewed/merged, resume Issue #5 at its persisted state under its exact original goal, seven acceptance criteria, budgets and three-file allowlist.
+7. Complete the auditor and Mission #2 stale-evidence regression; verify read-only/offline/deterministic behavior and output redaction.
+8. Require separate secret-free verification and independent Nemotron Ultra review of every acceptance criterion before a Draft PR is opened. Do not merge or deploy without human approval.
+9. Strengthen the shared project context and controlled ChatGPT ↔ Nemotron handoff using this master file, GitHub mission state and evidence artifacts.
+10. Recover and review the exact currently installed Chrome extension source/package; then consolidate its source into this same repository under a reviewed path, preserving its extension ID/workspace behavior and secrets boundary.
+11. Only after the foundation and handoffs are stable, expand the agentic workflow toward more complex real-world engineering tasks and benchmark it.
 
 ## 9. Non-goals and prohibited drift
 
