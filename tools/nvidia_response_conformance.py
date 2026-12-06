@@ -313,6 +313,8 @@ def analyze_response(
     allowed_finish_reasons = {"stop", "tool_calls"} if case.include_tools else {"stop"}
     if finish_reason == "length":
         case_result = "truncated"
+    elif not case.include_tools and tool_calls:
+        case_result = "unexpected_tool_call"
     elif finish_reason not in allowed_finish_reasons:
         case_result = "unexpected_finish_reason"
     elif case.include_tools and case.include_schema:
