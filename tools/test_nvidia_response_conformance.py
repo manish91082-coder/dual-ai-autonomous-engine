@@ -107,7 +107,7 @@ class ResponseAnalysisTests(unittest.TestCase):
         payload = {"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}
         result = analyze_response(payload, CASES[1])
         self.assertFalse(result["expected_tool_seen"])
-        self.assertEqual(result["case_result"], "truncated")
+        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
 
     def test_single_quoted_arguments_are_classified_without_echoing(self):
         payload = {
@@ -134,7 +134,7 @@ class ResponseAnalysisTests(unittest.TestCase):
         }
         result = analyze_response(payload, CASES[2])
         self.assertTrue(result["schema_valid"])
-        self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
+        self.assertEqual(result["case_result"], "truncated")
 
     def test_extra_fields_fail_strict_schema_check(self):
         payload = {
@@ -229,6 +229,7 @@ class ResponseAnalysisTests(unittest.TestCase):
         }
         result = analyze_response(payload, CASES[2])
         self.assertEqual(result["finish_reason"], "other")
+        self.assertEqual(result["case_result"], "unexpected_finish_reason")
         self.assertIsNone(result["prompt_tokens"])
         self.assertIsNone(result["completion_tokens"])
         self.assertIsNone(result["total_tokens"])
