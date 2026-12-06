@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.3
+> **Version:** 1.0.4
 > **Last updated:** 2026-12-06  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -386,6 +386,33 @@ The hosted Super VL API reference exposes both `tools/tool_choice` and `response
 
 No authenticated NVIDIA request, workflow modification, runtime patch, test execution against the repository, bundle rebuild or checksum change has occurred. Issue #5 remains paused at iteration 4/6.
 
+### 7.5 Owner-gated response conformance harness — 2026-12-06
+
+The owner confirmed in the active ChatGPT conversation that the previously exposed NVIDIA credential has been rotated and the GitHub Actions `NVIDIA_API_KEY` secret updated. The value has not been requested, read or recorded. This is an owner attestation; the available GitHub connector cannot independently inspect Actions secret values or timestamps.
+
+A dedicated diagnostics branch and Draft PR #8 were created:
+https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/8
+
+Files added:
+- `tools/nvidia_response_conformance.py`
+- `tools/test_nvidia_response_conformance.py`
+- `tools/__init__.py`
+- `.github/workflows/nvidia-response-conformance.yml`
+
+The four-case probe compares:
+1. Runtime-like required tool-call request with high reasoning and the legacy thinking flag.
+2. Same tool request and thinking flag with low reasoning; reasoning effort is the controlled variable.
+3. Strict JSON Schema response without tools.
+4. Required function tool plus strict JSON Schema at low reasoning.
+
+Each case has a 2,048-token cap to bound the diagnostic. This deliberately does not reproduce the production runtime's full 12,000-token cap. The prompt and schema are fixed and synthetic; the function tool has no side effects and is never executed.
+
+The workflow is manual-only (`workflow_dispatch`), owner-gated, and restricted to the canonical default branch. It has `contents: read` only; the NVIDIA secret is exposed only to the final probe step. It runs the offline test suite before making any request. It does not run on pushes, Issues or PR events. The report records sanitized HTTP status, finish reason, token usage, tool-call count, payload lengths, parser source, JSON/schema result and redacted transport error class. It never logs raw model content, reasoning, function arguments, response bodies, credentials or Authorization headers.
+
+**Local verification:** 13/13 unittest cases passed; Python compilation passed; the known credential-pattern scan found no matches. These are local/offline checks, not evidence of live NVIDIA compatibility.
+
+**Execution status:** no authenticated inference has run. PR #8 is Open/Draft/unmerged; the new workflow is not yet available on `main`. After human review and merge, the owner can manually run the workflow from the default branch. A green run means the matrix executed and produced diagnostics; it does not mean every case is compatible or authorize a runtime patch. Mission #5 remains paused with its original three-file allowlist.
+
 ## 8. Roadmap — keep the sequence goal-aligned
 
 | Phase | Outcome | Status |
@@ -399,14 +426,14 @@ No authenticated NVIDIA request, workflow modification, runtime patch, test exec
 
 ### 8.1 Immediate sequence
 
-1. Keep Issue #5 paused after iteration 4. Do not retry until the runtime/API response contract is understood.
-2. Investigate Issue #6 using a non-side-effecting structured-output compatibility test. Do not expose secrets in prompts or logs.
-3. If a runtime compatibility patch is justified, make it a separate trusted-maintenance branch/PR, add reproducible tests, rebuild the pinned runtime bundle, update its checksum and pass secret-free CI.
-4. Once the runtime contract is verified and merged/approved, resume Issue #5 under its original exact goal, seven acceptance criteria, budgets and three-file allowlist.
-5. Complete the auditor and regression tests; verify read-only/offline/deterministic behavior and redaction.
-6. Require separate secret-free verification and independent Nemotron Ultra review of every acceptance criterion.
-7. Open a Draft PR only after verified evidence. Do not merge or deploy without human approval.
-8. Next, strengthen the shared project context and controlled ChatGPT ↔ Nemotron handoff using this master file, GitHub issue state and evidence artifacts.
+1. Owner has confirmed that the exposed NVIDIA key was rotated and the GitHub Actions secret updated. Do not request or write the value into chat/GitHub.
+2. Human-review Draft PR #8. After it is approved and merged, manually run the owner-gated four-case conformance workflow from `main`.
+3. Examine sanitized finish reason, reasoning-token counts, response parser path, strict-schema results and any HTTP rejection. Decide which request mode is compatible; do not infer compatibility from workflow success alone.
+4. If evidence justifies a runtime compatibility patch, create a separate trusted-maintenance PR with regression tests, protected bundle rebuild, checksum update and secret-free CI. Do not change Mission #5's three-file allowlist.
+5. Once the runtime response contract is independently verified and the trusted-runtime patch is reviewed/merged, resume Issue #5 at its persisted state (iteration 4/6) under its exact original goal, seven acceptance criteria, budgets and three-file allowlist.
+6. Complete the auditor and Mission #2 stale-evidence regression; verify read-only/offline/deterministic behavior and output redaction.
+7. Require separate secret-free verification and independent Nemotron Ultra review of every acceptance criterion before a Draft PR is opened. Do not merge or deploy without human approval.
+8. Strengthen the shared project context and controlled ChatGPT ↔ Nemotron handoff using this master file, GitHub mission state and evidence artifacts.
 9. Recover and review the exact currently installed Chrome extension source/package; then consolidate its source into this same repository under a reviewed path, preserving its extension ID/workspace behavior and secrets boundary.
 10. Only after the foundation and handoffs are stable, expand the agentic workflow toward more complex real-world engineering tasks and benchmark it.
 
@@ -446,10 +473,10 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 - Main HEAD: `667dc6961f51440b9fc1889a38e0e2763415a17f`.
 - This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. Latest PR #7 head is `7fdbc8b60f0182d4dfd56ad6ac845d8bafb95efe`. The branch diff contains only this one new document (469 additions, zero deletions); main and PR #2 / PR #4 remain untouched.
 - PR #2 and PR #4 are both Open/Draft/unmerged.
-- Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
-- Maintenance Issue #6 is open with five research/forensics comments. Pinned runtime inspection confirmed the Super VL request uses required tool choice, no parallel tool calls, 12,000 max tokens, reasoning enabled/high, and no response_format. All three mission tools have non-empty required-property schemas, so NVIDIA's documented zero-argument forced-tool issue does not directly match them. NVIDIA's Super VL guide establishes that reasoning tokens count toward max_tokens, making reasoning-budget pressure a credible but unconfirmed hypothesis. Six synthetic parser fixtures passed their expected outcomes; the Run #15 error was reproduced with single-quoted Python-dict-style text, but the actual model payload and finish_reason remain unknown. Runs #17–#22 were skipped. Credential rotation remains unconfirmed because the available GitHub connector does not expose Actions secret metadata. No authenticated endpoint test or trusted-runtime change has occurred.
+- Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run. Its original three-file allowlist is unchanged.
+- Maintenance Issue #6 is open with six research/forensics comments; owner-confirmed key rotation is recorded. PR #8 contains the four-case manual conformance harness. Pinned runtime inspection confirmed the Super VL request uses required tool choice, no parallel tool calls, 12,000 max tokens, reasoning enabled/high, and no response_format. All three mission tools have non-empty required-property schemas, so NVIDIA's documented zero-argument forced-tool issue does not directly match them. NVIDIA's Super VL guide establishes that reasoning tokens count toward max_tokens, making reasoning-budget pressure a credible but unconfirmed hypothesis. Six synthetic parser fixtures passed their expected outcomes; the Run #15 error was reproduced with single-quoted Python-dict-style text, but the actual model payload and finish_reason remain unknown. Runs #17–#22 were skipped. Credential rotation is owner-confirmed in this chat; the available GitHub connector cannot independently inspect the secret value or timestamp. No authenticated endpoint test or trusted-runtime change has occurred.
 - Latest relevant recorded trusted CI run #47665418734 succeeded with 30/30 tests. Main README/ACTIONS-SETUP still show the old 23/23 baseline and need deliberate reconciliation.
-- The extension v2.2.5 package was prepared and its update guide exists in the user's Library. Actual currently installed Chrome version and end-to-end visible-history import remain to be rechecked.
+- Draft PR #8 adds a manual, owner-gated four-case NVIDIA response-contract probe. Its local unit tests passed 13/13; Python compilation and credential-pattern scan passed. It has not yet been merged or executed against NVIDIA. Actual currently installed Chrome version and end-to-end visible-history import remain to be rechecked.
 - Extension source is not currently present in the main repository tree. Source consolidation is planned only after recovering and inspecting the exact working package.
 
 ## 12. Update log
@@ -463,6 +490,7 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-06 | Added official NVIDIA documentation on `finish_reason=stop` versus `finish_reason=length`; required truncation diagnostics. | Issue #6 comment 7462113929; no authenticated request. |
 | 2026-12-06 | Rechecked PR #7 and Actions runs #17–#20. These runs were skipped; the available GitHub connector does not expose Actions secret metadata, so rotation remains unconfirmed. | PR #7 remains Draft/open/unmerged; its diff contains only the master continuity file; no secret value read. |
 | 2026-12-06 | Inspected the pinned runtime request builder and all three mission tool schemas. Confirmed primary Super VL requests use required tool choice, 12,000 max tokens, reasoning enabled/high, no response_format, and non-empty required-property tool schemas. | Issue #6 comment 7462230441; NVIDIA Super VL NIM guide 2.0.13; no authenticated API request or runtime change. |
+| 2026-12-06 | Owner confirmed the previously exposed NVIDIA credential was rotated and GitHub Actions `NVIDIA_API_KEY` updated. Added a separate manual, owner-gated four-case conformance harness and 13 offline unit tests in Draft PR #8. | Issue #6 comment 7462350619; PR #8 open/draft/unmerged; local tests 13/13, compilation and credential-pattern scan passed; no authenticated NVIDIA inference executed. |
 | 2026-12-06 | Rechecked after the latest Issue #6 analysis comments. Runs #21 and #22 were also skipped. Updated the current checkpoint with the latest PR #7 head and one-file-only diff. | PR #7 head `7fdbc8b60f0182d4dfd56ad6ac845d8bafb95efe`; compare reports one added continuity file, 469 additions, zero deletions; Issue #6 remains research-only. |
 
 ---
