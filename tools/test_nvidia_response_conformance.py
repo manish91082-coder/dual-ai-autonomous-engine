@@ -246,5 +246,22 @@ class ResponseAnalysisTests(unittest.TestCase):
         self.assertEqual(result["case_result"], "incompatible_or_inconclusive")
 
 
+    def test_runtime_content_fallback_extracts_embedded_json_object(self):
+        wrapped = 'Diagnostic wrapper: {"ok":true,"probe_id":"' + PROBE_ID + '"} end.'
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": wrapped},
+            }]
+        }
+        result = analyze_response(payload, CASES[1])
+        self.assertFalse(result["expected_tool_seen"])
+        self.assertEqual(result["parser_source"], "message_content_fallback")
+        self.assertEqual(result["content_parse_status"], "invalid_json")
+        self.assertEqual(result["content_fallback_parse_status"], "valid_object")
+        self.assertTrue(result["content_fallback_schema_valid"])
+        self.assertEqual(result["case_result"], "runtime_content_fallback_only")
+
+
 if __name__ == "__main__":
     unittest.main()
