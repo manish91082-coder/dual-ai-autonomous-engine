@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "issue_number": 1,
+  "goal_hash": "31ccb73f2b2fbe93bff5cac01df6f41bcaeca3736549b3470419172c189852a0",
+  "goal": "Create docs/FIRST-AUTONOMOUS-MISSION.md as a concise smoke-test record for this repository. Document the mission lifecycle: goal submission, Nemotron planning, bounded patch generation, secret-free isolated verification, independent Nemotron review, automatic continuation or safe pause, and draft pull-request handoff. Clearly state that ChatGPT Go is a manual reviewer only, production deployment requires human approval, and a model assertion is not proof of completion. Do not claim this mission passed until the actual workflow evidence exists.",
+  "project_id": "AUTO-ENG",
+  "iteration": 1,
+  "model_calls": 1,
+  "status": "VERIFYING",
+  "acceptance_criteria": [
+    "The file docs/FIRST-AUTONOMOUS-MISSION.md exists and contains the seven lifecycle stages in the requested sequence.",
+    "The document accurately states that ChatGPT Go review is manual and production deployment requires human approval.",
+    "The patch changes only docs/FIRST-AUTONOMOUS-MISSION.md and contains no credentials or private data.",
+    "The separate verification job reports PASS and the independent Nemotron review verifies every acceptance criterion with evidence."
+  ],
+  "last_summary": "Create docs/FIRST-AUTONOMOUS-MISSION.md smoke-test record documenting the seven-stage mission lifecycle, manual ChatGPT Go review, human production approval, and no-claim-of-completion policy.",
+  "last_test_status": "NOT_RUN",
+  "last_test_report": "",
+  "review_feedback": "",
+  "history": [
+    {
+      "iteration": 1,
+      "summary": "Create docs/FIRST-AUTONOMOUS-MISSION.md smoke-test record documenting the seven-stage mission lifecycle, manual ChatGPT Go review, human production approval, and no-claim-of-completion policy.",
+      "changed_files": [
+        "docs/FIRST-AUTONOMOUS-MISSION.md"
+      ],
+      "model_goal_complete_claim": false
+    }
+  ],
+  "blockers": [
+    "Separate verification job and independent Nemotron review have not yet executed for this mission."
+  ],
+  "next_actions": [
+    "Run the secret-free verification job against the proposed docs file.",
+    "Obtain independent Nemotron review verifying each acceptance criterion with evidence.",
+    "If both pass, mark the smoke-test record complete; otherwise pause safely."
+  ],
+  "model_goal_complete_claim": false
+}
