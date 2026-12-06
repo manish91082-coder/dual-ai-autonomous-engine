@@ -3,9 +3,9 @@
 > **Canonical project memory. Read this file before making any new decision in any chat thread.**
 >
 > **Project:** Dual AI Studio  
-> **Canonical repository:** \`manish91082-coder/dual-ai-autonomous-engine\`  
-> **Canonical branch for this document:** \`docs/dual-ai-studio-master-continuity\`  
-> **Canonical file:** \`docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md\`  
+> **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
+> **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
+> **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
 > **Version:** 1.0.0  
 > **Last updated:** 2026-12-06  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
@@ -70,7 +70,7 @@ Therefore:
 - The current collaboration is staged and sequential. Do not claim that ChatGPT and Nemotron are concurrently writing into the same workspace.
 - A mission stops safely when a real blocker, budget, provider limit or security gate is reached. “Until complete” never means an infinite retry loop.
 
-This limitation must remain visible in future design decisions. Do not quietly introduce \`OPENAI_API_KEY\`, paid OpenAI API calls, paid model fallback or background ChatGPT automation.
+This limitation must remain visible in future design decisions. Do not quietly introduce `OPENAI_API_KEY`, paid OpenAI API calls, paid model fallback or background ChatGPT automation.
 
 ## 2. Architecture and responsibility boundaries
 
@@ -87,13 +87,13 @@ This limitation must remain visible in future design decisions. Do not quietly i
 
 | Role | NVIDIA model ID | Function |
 |---|---|---|
-| Triage / acceptance criteria | \`nvidia/nemotron-3.5-lightning-30b-a3b\` | Convert a goal into measurable acceptance criteria and constraints |
-| Implementation | \`nvidia/nemotron-3.5-super-vl-120b-a12b\` | Propose bounded source changes and implementation steps |
-| Independent review | \`nvidia/nemotron-3-ultra-550b-a55b\` | Audit diffs, test reports and acceptance evidence |
+| Triage / acceptance criteria | `nvidia/nemotron-3.5-lightning-30b-a3b` | Convert a goal into measurable acceptance criteria and constraints |
+| Implementation | `nvidia/nemotron-3.5-super-vl-120b-a12b` | Propose bounded source changes and implementation steps |
+| Independent review | `nvidia/nemotron-3-ultra-550b-a55b` | Audit diffs, test reports and acceptance evidence |
 
-Configured NVIDIA base URL: \`https://integrate.api.nvidia.com/v1\`.
+Configured NVIDIA base URL: `https://integrate.api.nvidia.com/v1`.
 
-The three endpoints use one NVIDIA Build credential, stored as the GitHub Actions repository secret named \`NVIDIA_API_KEY\`. Never store or copy its value in GitHub source, issues, PR comments, this file or chat.
+The three endpoints use one NVIDIA Build credential, stored as the GitHub Actions repository secret named `NVIDIA_API_KEY`. Never store or copy its value in GitHub source, issues, PR comments, this file or chat.
 
 The Chrome extension UI has also been developed to expose NVIDIA model selection and status. Do not assume that the extension's selected model and the GitHub runtime's three role-specific routes are the same setting; verify them separately.
 
@@ -101,9 +101,9 @@ The Chrome extension UI has also been developed to expose NVIDIA model selection
 
 | GitHub artifact | Purpose |
 |---|---|
-| \`[AUTO-ENG]\` Issue + machine-readable contract | Goal, context, allowed paths, budgets and testable acceptance criteria |
+| `[AUTO-ENG]` Issue + machine-readable contract | Goal, context, allowed paths, budgets and testable acceptance criteria |
 | Owner-authored issue comments | Review feedback and explicit resume events |
-| Mission state under \`.auto-agent/runs/<issue>/state.json\` | Durable iteration/model-call counts, status, blockers, tests and review history |
+| Mission state under `.auto-agent/runs/<issue>/state.json` | Durable iteration/model-call counts, status, blockers, tests and review history |
 | Mission branch | Bounded implementation changes and checkpoints |
 | GitHub Actions | Autonomous execution, secret-free verification and independent review |
 | Draft Pull Request | Evidence-backed human review and approval handoff |
@@ -111,9 +111,9 @@ The Chrome extension UI has also been developed to expose NVIDIA model selection
 
 A ChatGPT Go review can resume an eligible mission through an owner-authored issue comment beginning exactly with:
 
-\`\`\`text
+```text
 <!-- AUTO-AGENT-RESUME -->
-\`\`\`
+```
 
 The current system uses GitHub as the durable blackboard and handoff channel. There is no separate production vector database, graph database or external memory service currently integrated into this repository.
 
@@ -142,15 +142,15 @@ The original development included:
 | v2.1.0 | Public repository compatibility and single local configuration import direction | Package work recorded in original chat |
 | v2.2.1 | Public GitHub repository support; local NVIDIA/GitHub configuration import UX | Package validation recorded |
 | v2.2.2 | Classic service worker and flat ZIP packaging to address script loading | JavaScript/manifest/referenced-file/ZIP checks recorded |
-| v2.2.3 | On-demand ChatGPT bridge injection; service worker initialization diagnostic | Chrome diagnostic confirmed extension runtime and \`onInstalled\` listener active at v2.2.3 |
+| v2.2.3 | On-demand ChatGPT bridge injection; service worker initialization diagnostic | Chrome diagnostic confirmed extension runtime and `onInstalled` listener active at v2.2.3 |
 | v2.2.4 | GitHub REST URL normalization fix for trailing slash / repository verification 404 | 3/3 URL tests, syntax, manifest and ZIP checks recorded |
 | v2.2.5 | Scrollable responsive settings modal, readable controls and sticky header/close button | Package validation recorded; update guide in user Library |
 
 **Installed-version caveat:** The last explicit Chrome DevTools runtime diagnostic in the exported chat reported installed version **2.2.3**. A v2.2.5 package and update instructions were subsequently produced. The latest screenshot shows the “dual ai studio 2” chat and project folder, not a Chrome extension version panel. Therefore the currently installed Chrome version must be rechecked before any extension code decision. Do not state that v2.2.5 is installed without live evidence.
 
 The screenshot associated with the current handoff shows:
-- ChatGPT project folder: \`dual ai studio 1\`.
-- Current conversation: \`dual ai studio 2\`.
+- ChatGPT project folder: `dual ai studio 1`.
+- Current conversation: `dual ai studio 2`.
 - The new-chat instruction explicitly asks that the whole project goal and continuity be stored in GitHub and that the same file be updated to prevent drift.
 
 ### 3.3 Extension integration status and gaps
@@ -191,7 +191,7 @@ These are historical UI/diagnostic observations, not proof that every current br
 
 A real NVIDIA key was previously pasted/uploaded in the original chat/export. Treat that older credential as **compromised**. Never quote, reuse, log, copy or place it in GitHub. Revoke it and use a fresh replacement only through the NVIDIA dashboard and the GitHub Actions secret UI.
 
-The repository secret name \`NVIDIA_API_KEY\` was present and successful NVIDIA-powered missions ran. GitHub masks secret values, so a successful run does not prove that the originally exposed key was revoked. Rotation status remains unverified unless the owner confirms it through the NVIDIA dashboard.
+The repository secret name `NVIDIA_API_KEY` was present and successful NVIDIA-powered missions ran. GitHub masks secret values, so a successful run does not prove that the originally exposed key was revoked. Rotation status remains unverified unless the owner confirms it through the NVIDIA dashboard.
 
 The browser extension's GitHub fine-grained token is a separate local credential. The intended minimum scope is repository metadata read and Issues read/write only. It should not receive Actions, Secrets, Administration or Contents write permissions unless a separately reviewed feature truly requires them.
 
@@ -227,24 +227,24 @@ The trusted runtime and workflows enforce a separation between model inference a
 
 **Repository:** [dual-ai-autonomous-engine](https://github.com/manish91082-coder/dual-ai-autonomous-engine)  
 **Visibility:** Public  
-**Default branch:** \`main\`  
-**Repository owner:** \`manish91082-coder\`  
-**Live main HEAD at this baseline:** \`667dc6961f51440b9fc1889a38e0e2763415a17f\`
+**Default branch:** `main`  
+**Repository owner:** `manish91082-coder`  
+**Live main HEAD at this baseline:** `667dc6961f51440b9fc1889a38e0e2763415a17f`
 
 Core tracked paths in main:
-- \`.github/workflows/auto-agent.yml\`
-- \`.github/workflows/ci.yml\`
-- \`.github/workflows/production-deploy.yml\`
-- \`.github/ISSUE_TEMPLATE/auto-eng.md\`
-- \`.auto-agent/policy.json\`
-- \`.auto-agent/runtime-v4x.part00.b64\` through \`.auto-agent/runtime-v4x.part11.b64\`
-- \`engine_tests/test_engine_helpers.py\`
-- \`README.md\`, \`ACTIONS-SETUP.md\`, \`SECURITY.md\`, \`PUBLIC-REPO-NOTES.md\`
+- `.github/workflows/auto-agent.yml`
+- `.github/workflows/ci.yml`
+- `.github/workflows/production-deploy.yml`
+- `.github/ISSUE_TEMPLATE/auto-eng.md`
+- `.auto-agent/policy.json`
+- `.auto-agent/runtime-v4x.part00.b64` through `.auto-agent/runtime-v4x.part11.b64`
+- `engine_tests/test_engine_helpers.py`
+- `README.md`, `ACTIONS-SETUP.md`, `SECURITY.md`, `PUBLIC-REPO-NOTES.md`
 
 Pinned runtime v4x SHA-256:
-\`35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e\`
+`35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e`
 
-The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable \`engine/\` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
+The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable `engine/` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
 
 ### 6.1 Existing pull requests
 
@@ -253,21 +253,21 @@ The runtime is reconstructed and checksum-verified in GitHub Actions. The curren
 | [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission: documentation lifecycle proof | Open, Draft, unmerged |
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged |
 
-PR #4's branch is \`auto-agent/goal-3\`. It contains the more current README and \`docs/DUAL-AI-COORDINATION-MODEL.md\`. Those changes are not in main because PR #4 is still Draft and unmerged. Do not treat its README/documentation as merged main state.
+PR #4's branch is `auto-agent/goal-3`. It contains the more current README and `docs/DUAL-AI-COORDINATION-MODEL.md`. Those changes are not in main because PR #4 is still Draft and unmerged. Do not treat its README/documentation as merged main state.
 
 ### 6.2 Documentation drift to preserve visibly
 
 At this baseline:
-- Main \`README.md\` and \`ACTIONS-SETUP.md\` still show the earlier 23/23 test baseline and old validation run.
+- Main `README.md` and `ACTIONS-SETUP.md` still show the earlier 23/23 test baseline and old validation run.
 - PR #4's branch records a later trusted CI run **#47665418734**, which completed successfully and reports **30/30 trusted engine tests** plus bundle checksum and credential-pattern validation.
-- Run #47665418734 was live-checked as completed/success on 6 December 2026 with main HEAD \`667dc6961f51440b9fc1889a38e0e2763415a17f\`.
+- Run #47665418734 was live-checked as completed/success on 6 December 2026 with main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`.
 - Do not silently rewrite the main README or ACTIONS-SETUP while PR #4 is awaiting human review. Reconcile after owner review and a deliberate documentation update.
 
 ## 7. Mission ledger and current engineering checkpoint
 
 ### Mission #1 — First autonomous smoke mission
 
-- Issue #1; task branch \`auto-agent/goal-1\`.
+- Issue #1; task branch `auto-agent/goal-1`.
 - GitHub Actions run #47665475448 is recorded in the PR #2 evidence.
 - Nemotron implementation, secret-free verification, allowlist and independent Nemotron Ultra review were reported successful.
 - Draft PR #2 was created through authorized tooling after the initial workflow PR-creation permission issue.
@@ -275,11 +275,11 @@ At this baseline:
 
 ### Mission #2 — Dual-AI coordination contract
 
-- Issue #3; task branch \`auto-agent/goal-3\`.
+- Issue #3; task branch `auto-agent/goal-3`.
 - GitHub Actions run #47670025391.
 - Nemotron implementation and secret-free verification passed.
 - Independent Nemotron Ultra review verified all six acceptance criteria.
-- After the owner enabled GitHub Actions PR-creation permission, \`github-actions[bot]\` automatically created Draft PR #4.
+- After the owner enabled GitHub Actions PR-creation permission, `github-actions[bot]` automatically created Draft PR #4.
 - Automatic Draft PR creation is verified. PR #4 remains Open/Draft/unmerged.
 - This establishes staged ChatGPT Go + Nemotron collaboration, not two simultaneous unattended model workers.
 
@@ -287,29 +287,29 @@ At this baseline:
 
 - Issue #5: [Read-only mission state and evidence auditor](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/5).
 - Goal: a deterministic, read-only, Python standard-library CLI to audit mission-state JSON, budgets, completion evidence and contradictions between later handoff facts and earlier review evidence.
-- Key regression: Mission #2 state contains older \`last_review\` wording saying automatic PR creation was not yet verified, while later \`post_review_handoff\` records \`DRAFT_PR_CREATED_AUTOMATICALLY\` for PR #4 by \`github-actions[bot]\`.
+- Key regression: Mission #2 state contains older `last_review` wording saying automatic PR creation was not yet verified, while later `post_review_handoff` records `DRAFT_PR_CREATED_AUTOMATICALLY` for PR #4 by `github-actions[bot]`.
 - Exact project allowlist (unchanged):
-  1. \`tools/mission_state_audit.py\`
-  2. \`tests/__init__.py\`
-  3. \`tests/test_mission_state_audit.py\`
+  1. `tools/mission_state_audit.py`
+  2. `tests/__init__.py`
+  3. `tests/test_mission_state_audit.py`
 - Do not modify engine/runtime/workflows/policy, prior mission state files, README/setup docs, PR #2 or PR #4 under this mission.
 - Four implementation attempts consumed: iterations 1–4 of a six-iteration mission.
 - Runs #12, #13, #14 and #15 all failed at model-response JSON parsing before accepting any project file.
-- Run #15 exact failure: \`JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\`.
+- Run #15 exact failure: `JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)`.
 - Trusted runtime checksum passed in those runs; verification and review jobs were skipped.
-- No auditor source or test file has been accepted. \`last_test_status\` remains \`NOT_RUN\`.
-- Mission state status is \`PATCH_REJECTED_OR_FAILED\`, iteration 4, model_calls 4. No new Draft PR exists for Issue #5.
+- No auditor source or test file has been accepted. `last_test_status` remains `NOT_RUN`.
+- Mission state status is `PATCH_REJECTED_OR_FAILED`, iteration 4, model_calls 4. No new Draft PR exists for Issue #5.
 - Do not spend remaining iterations on another prompt-only retry until the response-format compatibility blocker is understood.
 
 ### Maintenance investigation — Issue #6
 
 - Issue #6: [Trusted runtime JSON-schema response compatibility](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/6).
-- This is a maintenance investigation record, not an AUTO-ENG mission. Its title deliberately lacks the \`[AUTO-ENG]\` prefix; the creation-triggered run #17 was skipped.
+- This is a maintenance investigation record, not an AUTO-ENG mission. Its title deliberately lacks the `[AUTO-ENG]` prefix; the creation-triggered run #17 was skipped.
 - Investigation question: can the configured Nemotron endpoint return strictly schema-constrained JSON in a form accepted by the pinned runtime?
-- The current runtime uses function tools, \`tool_choice=required\`, \`parallel_tool_calls=false\`, and strict \`json.loads()\` parsing of tool-call arguments, with a strict JSON content fallback. It does not currently include a \`response_format\` JSON-schema constraint in the request.
+- The current runtime uses function tools, `tool_choice=required`, `parallel_tool_calls=false`, and strict `json.loads()` parsing of tool-call arguments, with a strict JSON content fallback. It does not currently include a `response_format` JSON-schema constraint in the request.
 - NVIDIA's current Super VL API reference documents JSON-schema structured output. Whether this mode is compatible with the runtime's function-tool request path is **not yet proven**.
 - Required before any runtime patch: reproduce a no-side-effect conformance test; compare supported response modes; test parseability, schema compliance, truncation and error handling; then separately review the smallest trusted-runtime change, engine tests, regenerated bundle and checksum.
-- Do not change \`engine/\`, \`engine_tests/\`, runtime chunks, \`.github/\`, workflow permissions, policy, secrets or deployed runtime from Issue #6 without a distinct reviewed change.
+- Do not change `engine/`, `engine_tests/`, runtime chunks, `.github/`, workflow permissions, policy, secrets or deployed runtime from Issue #6 without a distinct reviewed change.
 - Do not change Issue #5's goal or three-file allowlist.
 
 ## 8. Roadmap — keep the sequence goal-aligned
@@ -355,22 +355,22 @@ Do not:
 
 Use this instruction when continuing in a new chat:
 
-\`\`\`text
+```text
 Resume Dual AI Studio from the canonical GitHub continuity file:
 docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md
 Repository: manish91082-coder/dual-ai-autonomous-engine
 Branch: docs/dual-ai-studio-master-continuity (until this PR is merged; afterwards use main).
 
 Read the complete file first. Verify the live repository, issues, PRs, latest Actions runs, mission state JSON and branch diffs. Do not use another project's repository or files. Preserve the North Star, zero-additional-OpenAI-API-spend configuration, public-repository security boundary, owner approval gates and exact mission contracts. Continue from the recorded immediate sequence. After every substantial response/action, update this same file's Current checkpoint and append to its Update log. Never create a competing continuity document and never put secrets in GitHub.
-\`\`\`
+```
 
 ## 11. Current checkpoint — 2026-12-06
 
 - The full “dual ai studio 1” export contains 82 messages. It has been reviewed as the source baseline for this master record.
 - Latest screenshot shows the user working in the new “dual ai studio 2” conversation inside the “dual ai studio 1” project folder and explicitly requesting that the full goal and ongoing updates be stored in GitHub.
-- Canonical repository verified: \`manish91082-coder/dual-ai-autonomous-engine\`, public, default branch main, admin/write access.
-- Main HEAD: \`667dc6961f51440b9fc1889a38e0e2763415a17f\`.
-- This master file is being added on branch \`docs/dual-ai-studio-master-continuity\` so it can be reviewed without changing main or disturbing PR #2 / PR #4.
+- Canonical repository verified: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch main, admin/write access.
+- Main HEAD: `667dc6961f51440b9fc1889a38e0e2763415a17f`.
+- This master file is committed on branch `docs/dual-ai-studio-master-continuity`; Draft PR #7 is open for human review: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7. The branch changes only this one new document; main and PR #2 / PR #4 remain untouched.
 - PR #2 and PR #4 are both Open/Draft/unmerged.
 - Mission #3 / Issue #5 is blocked after four malformed-response attempts. No auditor implementation patch is accepted and no tests have run.
 - Maintenance Issue #6 is open; no trusted runtime changes have been authorized.
@@ -382,7 +382,8 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 
 | Date | Update | Evidence / decision |
 |---|---|---|
-| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD \`667dc6961f51440b9fc1889a38e0e2763415a17f\`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
+| 2026-12-06 | v1.0.0 master continuity baseline created from the full 82-message export, current screenshot and live repository audit. | Main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`; Issue #5 and #6; PR #2 and #4; Actions runs #12–#17 and trusted CI #47665418734. |
+| 2026-12-06 | Canonical file committed as a single-file documentation branch and Draft PR #7 opened. Verified branch diff contains only this new file; Markdown delimiters normalized and file checked for credential patterns. | PR #7 open/draft/unmerged; initial commit `3e5e42293ea953cd4a156f4b4ce586d07fb55872`; latest branch commit recorded by GitHub. |
 
 ---
 
