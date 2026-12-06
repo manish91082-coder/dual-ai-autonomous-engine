@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "issue_number": 3,
+  "goal_hash": "48c3523c7225aa338f82391f4afe66bfdd26e79ab3e2e816e4e6b4ce8be0a2d0",
+  "goal": "Update README.md to reflect the verified current AUTO-AGENT runtime and first mission, and create docs/DUAL-AI-COORDINATION-MODEL.md defining the operational collaboration contract between ChatGPT and NVIDIA Nemotron using GitHub as the shared coordination plane. Preserve the actual distinction between the current interactive/manual ChatGPT collaborator and the autonomous NVIDIA GitHub Actions worker. Do not claim that a ChatGPT API/background worker or simultaneous dual-agent execution already exists. Document the staged handoff, evidence requirements, task/state/branch/PR roles, owner approval boundary, public-repository safety, and the optional future OpenAI API worker as a separate, explicitly opt-in and separately billed phase. Refresh stale README runtime, chunk-count, test-count, and first-live-mission status using the evidence provided in this issue. Do not modify application code, engine code, tests, workflows, policy, secrets, or deployment settings.",
+  "project_id": "AUTO-ENG-02",
+  "iteration": 1,
+  "model_calls": 1,
+  "status": "IMPLEMENTATION_ATTEMPTED",
+  "acceptance_criteria": [
+    "docs/DUAL-AI-COORDINATION-MODEL.md exists and precisely documents current ChatGPT and NVIDIA roles without implying ChatGPT Go is an API or background agent.",
+    "The document explains GitHub as shared coordination plane and the staged issue → specification → NVIDIA execution → isolated verification → independent review → draft PR → ChatGPT/human review handoff.",
+    "The document distinguishes current staged/sequential collaboration from future truly autonomous parallel ChatGPT API worker and states future worker requires a separately configured OPENAI_API_KEY and separate API billing.",
+    "README.md has no stale claims about an 8-chunk runtime, 23-test validation, or no live NVIDIA mission. It accurately references 12-part runtime v4x checksum, 30/30 CI tests, successful first live mission, and open unmerged Draft PR #2.",
+    "Only README.md and docs/DUAL-AI-COORDINATION-MODEL.md are user-facing project deliverables; no code, engine, tests, workflow, policy, secret, or deployment configuration changes; no credential/private data.",
+    "Separate secret-free verification reports PASS, independent Nemotron Ultra verifies every criterion with evidence, and workflow automatically creates a Draft PR using the now-enabled Actions permission. If GitHub still blocks creation, report exact failure and do not claim automatic handoff success."
+  ],
+  "allowed_paths": [
+    "README.md",
+    "docs/DUAL-AI-COORDINATION-MODEL.md"
+  ],
+  "last_summary": "",
+  "last_test_status": "NOT_RUN",
+  "last_test_report": "",
+  "review_feedback": "",
+  "history": [
+    {
+      "iteration": 1,
+      "phase": "implementation_attempt_started",
+      "allowed_paths": [
+        "README.md",
+        "docs/DUAL-AI-COORDINATION-MODEL.md"
+      ]
+    }
+  ]
+}
