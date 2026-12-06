@@ -34,7 +34,8 @@ STATUS_URL = "https://integrate.api.nvidia.com/v1/status/{request_id}"
 MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 PROBE_ID = "dual-ai-studio-response-contract-v1"
 MAX_TOKENS = 2048
-REQUEST_TIMEOUT_SECONDS = 30
+REQUEST_TIMEOUT_SECONDS = 90
+POLL_TIMEOUT_SECONDS = 15
 POLL_ATTEMPTS = 4
 POLL_INTERVAL_SECONDS = 3
 USER_AGENT = "Dual-AI-Studio-Response-Contract-Probe/1.0"
@@ -425,7 +426,7 @@ def _poll_pending(request_id: str, api_key: str) -> tuple[dict[str, Any] | None,
             },
         )
         try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            with urllib.request.urlopen(request, timeout=POLL_TIMEOUT_SECONDS) as response:
                 if response.status == 200:
                     return _decode_json_response(response.read()), 200, None
                 if response.status != 202:
