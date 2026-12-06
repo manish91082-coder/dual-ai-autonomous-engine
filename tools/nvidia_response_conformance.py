@@ -34,9 +34,9 @@ STATUS_URL = "https://integrate.api.nvidia.com/v1/status/{request_id}"
 MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 PROBE_ID = "dual-ai-studio-response-contract-v1"
 MAX_TOKENS = 2048
-REQUEST_TIMEOUT_SECONDS = 90
-POLL_ATTEMPTS = 12
-POLL_INTERVAL_SECONDS = 5
+REQUEST_TIMEOUT_SECONDS = 30
+POLL_ATTEMPTS = 4
+POLL_INTERVAL_SECONDS = 3
 USER_AGENT = "Dual-AI-Studio-Response-Contract-Probe/1.0"
 
 PROBE_SCHEMA: dict[str, Any] = {
