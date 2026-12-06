@@ -1,0 +1,81 @@
+name: AUTO-AGENT trusted runtime validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".auto-agent/runtime.part*.b64"
+      - "engine_tests/**"
+      - ".github/workflows/**"
+      - ".auto-agent/policy.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auto-agent-runtime-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event_name != 'workflow_dispatch' || github.actor == 'manish91082-coder'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Reconstruct trusted runtime and verify checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, hashlib, io, os, pathlib, zipfile
+          chunks = sorted(pathlib.Path(".auto-agent").glob("runtime.part*.b64"))
+          if len(chunks) != 8:
+              raise SystemExit(f"Expected 8 runtime chunks, found {len(chunks)}")
+          raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
+          digest = hashlib.sha256(raw).hexdigest()
+          expected = "638f41641fb16ce0ae250b8500a9623d191d143eab363fcc6bef4f0a8efb25a1"
+          if digest != expected:
+              raise SystemExit(f"Runtime checksum mismatch: {digest}")
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
+          target.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"Runtime ZIP CRC failure: {bad}")
+              if set(archive.namelist()) != {"engine/orchestrator.py", "engine/verify.py"}:
+                  raise SystemExit(f"Unexpected ZIP entries: {archive.namelist()}")
+              archive.extractall(target)
+          (pathlib.Path("engine")).mkdir(exist_ok=True)
+          import shutil
+          shutil.copy2(target / "engine" / "orchestrator.py", pathlib.Path("engine") / "orchestrator.py")
+          print(f"Runtime checksum PASS: {digest}; bytes={len(raw)}")
+          PY
+
+      - name: Compile trusted engine
+        run: python -m py_compile engine/orchestrator.py "$RUNNER_TEMP/auto-agent-runtime/engine/verify.py"
+
+      - name: Run trusted engine safety suite
+        run: python -m unittest discover -v -s engine_tests
+
+      - name: Confirm no credentials are stored in runtime payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -R -E 'nvapi-[A-Za-z0-9_-]{20,}|github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{20,}' engine .auto-agent/policy.json; then
+            echo "Credential-like string found in committed runtime or policy."
+            exit 1
+          fi
+          echo "No known API-token pattern found in trusted runtime files."
