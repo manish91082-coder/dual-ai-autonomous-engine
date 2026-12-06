@@ -11,6 +11,7 @@ from engine.orchestrator import (
     is_protected_path,
     is_system_state_path,
     parse_goal,
+    select_allowlisted_changes,
     stable_goal_hash,
     tool_result,
     review_meets_completion_gate,
@@ -250,6 +251,37 @@ class CompletionGateTests(unittest.TestCase):
         }
         self.assertFalse(review_meets_completion_gate(review, ["A"]))
         self.assertFalse(review_meets_completion_gate(review, []))
+
+
+
+class AllowlistFilterTests(unittest.TestCase):
+    def test_select_allowlist_discards_unapproved_paths(self):
+        proposed = [
+            {"path": "README.md", "content": "not allowed", "reason": "extra"},
+            {"path": "docs/one.md", "content": "approved", "reason": "requested"},
+            {"path": "src/other.py", "content": "not allowed", "reason": "extra"},
+        ]
+        selected, discarded = select_allowlisted_changes(proposed, ["docs/one.md"])
+        self.assertEqual([item["path"] for item in selected], ["docs/one.md"])
+        self.assertEqual(discarded, 2)
+
+    def test_select_allowlist_keeps_last_duplicate_for_same_allowed_path(self):
+        proposed = [
+            {"path": "docs/one.md", "content": "first", "reason": "old"},
+            {"path": "docs/one.md", "content": "last", "reason": "latest"},
+        ]
+        selected, discarded = select_allowlisted_changes(proposed, ["docs/one.md"])
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["content"], "last")
+        self.assertEqual(discarded, 1)
+
+    def test_select_allowlist_returns_empty_when_no_approved_path_proposed(self):
+        selected, discarded = select_allowlisted_changes(
+            [{"path": "README.md", "content": "not allowed", "reason": "extra"}],
+            ["docs/one.md"],
+        )
+        self.assertEqual(selected, [])
+        self.assertEqual(discarded, 1)
 
 
 if __name__ == "__main__":
