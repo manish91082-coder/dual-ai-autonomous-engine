@@ -558,8 +558,6 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 
 ---
 
-**End of canonical master continuity record.**
-
 | 2026-12-07 | Revalidated main HEAD, PRs #2/#4/#7/#8, Issues #5/#6, Mission #5 state and both PR #8 CI job records. Confirmed PR #8 has no submitted review or inline review thread; clarified the stale earlier comment about unrun tests. | PR #8 clarification comment #7462753282; main HEAD remains 667dc6961f51440b9fc1889a38e0e2763415a17f; runs #47686060499 and #47686157061 successful; no authenticated NVIDIA inference. |
 | 2026-12-07 | Published Master Continuity v1.0.8: repaired the malformed extension checkpoint/update-log boundary, restored Markdown inline-code formatting and recorded live verification. | Canonical file on docs/dual-ai-studio-master-continuity; PR #7 remains Draft/unmerged; no runtime or mission changes. |
 
