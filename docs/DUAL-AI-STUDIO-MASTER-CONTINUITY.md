@@ -427,7 +427,8 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-06 | Added the NVIDIA API-reference distinction between `finish_reason=stop` and `finish_reason=length`; added truncation classification as a required diagnostic and documented that no existing run has proven truncation. | Issue #6 comment 7462113929; official NVIDIA API reference; no authenticated request or runtime change. |
 | 2026-12-06 | Rechecked canonical PR #7 and recent Actions events. PR #7 remains Draft/open/unmerged; its six-commit branch diff contains only the master continuity file. Issue #6 events #17–#20 were skipped. Attempted only a read-only secret-metadata check; the available GitHub connector does not expose that endpoint, so key rotation remains unconfirmed. | PR #7 head `6355e69477cfd6213f09961217ed1e907c3919bb`; `compare main...docs/dual-ai-studio-master-continuity` reports one file, 431 additions, zero deletions; no secret value read. |
 
+| 2026-12-06 | Refreshed the current checkpoint after six synthetic parser fixtures, official NVIDIA response-contract review and the latest GitHub run checks. Re-verified the master file's new-chat resume protocol and the PR #7 one-file-only diff. | PR #7 remains Draft/open/unmerged; diff contains only the master continuity file and zero deletions. Issue #5 remains paused at iteration 4/6; Issue #6 remains an investigation. No authenticated NVIDIA request was made. |
+
 ---
 
 **End of canonical master continuity record.**
-| 2026-12-06 | Refreshed the current checkpoint after six synthetic parser fixtures, official NVIDIA response-contract review and the latest GitHub run checks. Re-verified the master file's new-chat resume protocol and the PR #7 one-file-only diff. | PR #7 remains Draft/open/unmerged; diff is one file (432 additions, zero deletions). Issue #5 remains paused at iteration 4/6; Issue #6 remains an investigation. No authenticated NVIDIA request was made. |
