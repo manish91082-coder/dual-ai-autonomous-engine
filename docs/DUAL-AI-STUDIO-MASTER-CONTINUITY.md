@@ -6,8 +6,8 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.6
-> **Last updated:** 2026-12-06  
+> **Version:** 1.0.7
+> **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
 ---
@@ -191,7 +191,7 @@ These are historical UI/diagnostic observations, not proof that every current br
 
 A real NVIDIA key was previously pasted/uploaded in the original chat/export. Treat that older credential as **compromised**. Never quote, reuse, log, copy or place it in GitHub. Revoke it and use a fresh replacement only through the NVIDIA dashboard and the GitHub Actions secret UI.
 
-The repository secret name `NVIDIA_API_KEY` was present and successful NVIDIA-powered missions ran. GitHub masks secret values, so a successful run does not prove that the originally exposed key was revoked. Rotation status remains unverified unless the owner confirms it through the NVIDIA dashboard.
+The owner explicitly confirmed on 2026-12-06 that the previously exposed NVIDIA key was revoked/rotated and the GitHub Actions `NVIDIA_API_KEY` secret replaced. This is an owner attestation; the connected GitHub integration cannot independently read secret values or update timestamps. Never request or publish the key value.
 
 The browser extension's GitHub fine-grained token is a separate local credential. The intended minimum scope is repository metadata read and Issues read/write only. It should not receive Actions, Secrets, Administration or Contents write permissions unless a separately reviewed feature truly requires them.
 
@@ -252,6 +252,8 @@ The runtime is reconstructed and checksum-verified in GitHub Actions. The curren
 |---|---|---|
 | [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission: documentation lifecycle proof | Open, Draft, unmerged |
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged |
+| [#7](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/7) | Canonical Master Project Continuity | Open, Draft, unmerged |
+| [#8](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/8) | NVIDIA response conformance probe + offline CI tests | Open, Ready for review, unmerged |
 
 PR #4's branch is `auto-agent/goal-3`. It contains the more current README and `docs/DUAL-AI-COORDINATION-MODEL.md`. Those changes are not in main because PR #4 is still Draft and unmerged. Do not treat its README/documentation as merged main state.
 
