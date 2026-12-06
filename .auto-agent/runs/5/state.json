@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "issue_number": 5,
+  "goal_hash": "be601c6fea1e44c92349183fea2b73486b7e13425b9754692e03eea463d994ba",
+  "goal": "Implement a deterministic, read-only, standard-library-only Python CLI that audits AUTO-AGENT mission state JSON records for schema defects, invalid or out-of-budget fields, incomplete completion evidence, and contradictions between later post_review_handoff facts and earlier last_review evidence. Provide text and JSON output, optional single-issue filtering, stable exit codes, and comprehensive unittest coverage. The auditor must never modify any input file, make network requests, execute shell commands, load secrets, or print raw goal/context/model-report/review-feedback text. Its key regression must detect the Mission #2 inconsistency where last_review evidence says automatic Draft PR creation was not yet verified, while post_review_handoff records DRAFT_PR_CREATED_AUTOMATICALLY for PR #4 by github-actions[bot].",
+  "project_id": "AUTO-ENG-03",
+  "iteration": 1,
+  "model_calls": 1,
+  "status": "IMPLEMENTATION_ATTEMPTED",
+  "acceptance_criteria": [
+    "tools/mission_state_audit.py exists and uses only the Python standard library; it reads mission state JSON without modifying inputs, network access, subprocesses, or shell execution.",
+    "The CLI scans a configurable runs directory, supports filtering one issue and deterministic human-readable and JSON output, and documents stable exit-code behavior in its module help/docstring.",
+    "The auditor validates schema version and core field types, issue-number versus directory consistency, 64-character hexadecimal goal hash, allowed-path safety, iteration/model-call budgets (8 and 18), and completed-review evidence integrity without printing raw goal, context, model report, or review-feedback text.",
+    "When post_review_handoff records DRAFT_PR_CREATED_AUTOMATICALLY, the auditor validates required PR/creator/permission fields and flags stale contradictory last_review evidence such as 'not yet verified', 'will test', or 'not verified until' for the automatic Draft PR criterion.",
+    "Unit tests cover valid state, malformed JSON, directory/issue mismatch, invalid hash and budgets, missing or unverified completion evidence, malformed handoff metadata, the exact Mission #2 stale-evidence regression, output redaction, and read-only behavior.",
+    "Only the three allowlisted project files are changed; no engine, workflow, policy, secret, deployment, README, setup guide, existing mission state, or prior PR is modified.",
+    "The separate secret-free verification reports PASS, the new unittest suite is executed with its test count recorded, and independent Nemotron Ultra review verifies every acceptance criterion with concrete evidence before a Draft PR is opened."
+  ],
+  "allowed_paths": [
+    "tools/mission_state_audit.py",
+    "tests/__init__.py",
+    "tests/test_mission_state_audit.py"
+  ],
+  "last_summary": "",
+  "last_test_status": "NOT_RUN",
+  "last_test_report": "",
+  "review_feedback": "",
+  "history": [
+    {
+      "iteration": 1,
+      "phase": "implementation_attempt_started",
+      "allowed_paths": [
+        "tools/mission_state_audit.py",
+        "tests/__init__.py",
+        "tests/test_mission_state_audit.py"
+      ]
+    }
+  ]
+}
