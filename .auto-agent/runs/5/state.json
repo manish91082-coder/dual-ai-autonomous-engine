@@ -6,7 +6,7 @@
   "project_id": "AUTO-ENG-03",
   "iteration": 2,
   "model_calls": 2,
-  "status": "IMPLEMENTATION_ATTEMPTED",
+  "status": "PATCH_REJECTED_OR_FAILED",
   "acceptance_criteria": [
     "tools/mission_state_audit.py exists and uses only the Python standard library; it reads mission state JSON without modifying inputs, network access, subprocesses, or shell execution.",
     "The CLI scans a configurable runs directory, supports filtering one issue and deterministic human-readable and JSON output, and documents stable exit-code behavior in its module help/docstring.",
@@ -48,9 +48,15 @@
         "tests/__init__.py",
         "tests/test_mission_state_audit.py"
       ]
+    },
+    {
+      "iteration": 2,
+      "phase": "implementation_attempt_rejected",
+      "reason": "JSONDecodeError: Expecting value: line 13 column 35 (char 294)"
     }
   ],
   "blockers": [
-    "Iteration 1 failed safely: JSONDecodeError: Expecting property name enclosed in double quotes: line 6 column 19 (char 100)"
+    "Iteration 1 failed safely: JSONDecodeError: Expecting property name enclosed in double quotes: line 6 column 19 (char 100)",
+    "Iteration 2 failed safely: JSONDecodeError: Expecting value: line 13 column 35 (char 294)"
   ]
 }
