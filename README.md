@@ -1,11 +1,11 @@
-# AUTO-AGENT — Nemotron-first autonomous engineering
+# AUTO-AGENT — Dual-AI collaborative engineering (Nemotron-first execution)
 
 A bounded, GitHub-hosted autonomous engineering workflow. It is designed for a browser-first operator and does not require a local Python, Docker, Node, or model runtime on the laptop.
 
 ## Operating model
 
 - NVIDIA Nemotron is the autonomous planning, implementation, and independent-review engine in GitHub Actions.
-- ChatGPT Go is a visible, manual reviewer and specification partner in active ChatGPT sessions only. No OpenAI API calls, no ChatGPT API worker, and no unattended ChatGPT background automation are used.
+- ChatGPT in the active session is the interactive architecture/specification partner and second reviewer. Through the connected GitHub actions, it can inspect, draft, edit, and review repository artifacts during active turns. It is not a continuous/background worker. No OpenAI API calls or ChatGPT API worker are currently used.
 - ChatGPT and NVIDIA Nemotron collaborate through GitHub as the shared coordination plane: Issues, issue comments, branches, commits, and pull requests. Collaboration is staged and sequential, not two agents writing to the same workspace concurrently.
 - Submit one GitHub Issue using the **AUTO-ENG Mission** template and the `[AUTO-ENG]` title prefix.
 - The workflow performs bounded plan → patch → secret-free isolated verification → independent review → automatic continuation or safe stop.
@@ -41,7 +41,7 @@ GitHub Actions run **#47665475448**: Nemotron implementation succeeded on iterat
 - Independent Nemotron Ultra review marked all four criteria verified with no critical findings.
 - Result: draft pull request **#2** opened and unmerged: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2
 
-Draft PR #2 remains open and awaiting ChatGPT/human review and owner approval. Automatic draft-PR creation is not yet verified as an automatic handoff: the prior attempt returned HTTP 403 because GitHub Actions was not allowed to create PRs; PR #2 was created through authorized GitHub tooling. The repository owner reports enabling the repository-level Actions permission; Mission #2 will test whether automatic PR creation now works. Do not treat automatic PR creation as verified until Mission #2 reports it.
+Draft PR #2 remains open and unmerged. The first automatic PR-creation attempt returned HTTP 403 because GitHub Actions was not allowed to create PRs; PR #2 was then created through authorized GitHub tooling. The owner enabled the repository-level Actions permission. Mission #2 verified the change: GitHub Actions run **#47670025391** completed successfully, its secret-free verification and independent Nemotron Ultra review passed, and `github-actions[bot]` automatically created Draft PR **#4**. PR #4 is open and unmerged: https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4. This is the first confirmed automatic Draft PR handoff after the permission change. Neither PR #2 nor PR #4 has been merged, and no production deployment occurred.
 
 ## Public repository and GitHub Actions
 
@@ -55,11 +55,11 @@ Never commit secrets to Git. Configure the rotated NVIDIA Build key as the repos
 
 - `NVIDIA_API_KEY`
 
-A key was previously uploaded in a chat attachment. Treat that credential as compromised: revoke it and replace the repository secret with a newly generated key before the first live agent run. Do not upload the replacement to ChatGPT or place it in a public Issue.
+A key was previously uploaded in a chat attachment. Treat that older credential as compromised and revoke it if this has not already been done. Keep only a freshly rotated key in the GitHub Actions repository secret. The successful first and second missions prove that Actions had a working NVIDIA secret, but do not prove that the previously exposed key was revoked. Verify that separately. Never upload the replacement to ChatGPT or place it in a public Issue.
 
 The workflow exposes the key only to the owner-gated Nemotron build/review jobs. The secret-free verification job receives no NVIDIA key and no write-capable GitHub token.
 
-No OpenAI API key is used. ChatGPT Go review is manual through the user's signed-in ChatGPT session.
+No OpenAI API key is used. ChatGPT participates interactively through the user's signed-in session and connected GitHub actions; it does not run as a continuously active GitHub Actions worker.
 
 ## Model routing
 
@@ -83,7 +83,7 @@ All use `https://integrate.api.nvidia.com/v1` and one NVIDIA Build API key, subj
 
 ## Start a mission
 
-1. Confirm the repository secret `NVIDIA_API_KEY` contains a newly rotated key.
+1. Confirm `NVIDIA_API_KEY` is a currently valid, freshly rotated GitHub Actions secret, and revoke any older key exposed through chat if that has not already been done.
 2. Open Issues → New issue → **AUTO-ENG Mission**.
 3. Use a clear goal, context, and testable acceptance criteria in the JSON contract.
 4. Keep all submitted context public-safe.
