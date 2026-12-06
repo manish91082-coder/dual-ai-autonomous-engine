@@ -4,8 +4,12 @@ This document is a concise smoke-test record for the AUTO-AGENT autonomous engin
 
 ## Status
 
-- Mission lifecycle documented: pending first live run.
-- Live NVIDIA inference call: not yet evidenced.
+- Mission lifecycle documented: pending first live run completion.
+- CI validation run #47665418734 passed: runtime bundle checksum verified, trusted engine compiled, 30/30 unit tests passed, credential-pattern scan passed. This validates the bundle and CI workflow; it does not prove a live NVIDIA inference call or a completed autonomous mission.
+- Iterations 1 and 2: successful NVIDIA planning and implementation calls, each followed by a PASS result from the separate secret-free verification job.
+- Scope enforcement: previous oversized patch proposals were rejected before any project patch was applied; rejected output consumed the bounded iteration and model-call budget.
+- Current iteration: 4, continuing within existing iteration and model-call budgets.
+- Live NVIDIA inference call for this mission: not yet evidenced.
 - Completed autonomous mission: not yet evidenced.
 - Production deployment: not performed; requires human approval.
 
