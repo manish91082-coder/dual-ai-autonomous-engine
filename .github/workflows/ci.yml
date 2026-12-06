@@ -8,6 +8,8 @@ on:
       - "engine_tests/**"
       - ".github/workflows/**"
       - ".auto-agent/policy.json"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,13 @@ concurrency:
 
 jobs:
   validate:
-    if: github.event_name != 'workflow_dispatch' || github.actor == 'manish91082-coder'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.actor == 'manish91082-coder') ||
+      (github.event_name == 'pull_request' &&
+       github.actor == 'manish91082-coder' &&
+       github.event.pull_request.user.login == 'manish91082-coder' &&
+       github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -68,6 +76,20 @@ jobs:
 
       - name: Run trusted engine safety suite
         run: python -m unittest discover -v -s engine_tests
+
+      - name: Compile NVIDIA response conformance probe
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.actor == 'manish91082-coder' &&
+          github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract'
+        run: python -m py_compile tools/nvidia_response_conformance.py tools/test_nvidia_response_conformance.py
+
+      - name: Run NVIDIA response conformance unit tests
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.actor == 'manish91082-coder' &&
+          github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract'
+        run: python -m unittest discover -v -s tools -p 'test_nvidia_response_conformance.py'
 
       - name: Confirm no credentials are stored in trusted runtime
         shell: bash
