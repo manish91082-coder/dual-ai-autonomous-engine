@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "issue_number": 3,
+  "goal_hash": "48c3523c7225aa338f82391f4afe66bfdd26e79ab3e2e816e4e6b4ce8be0a2d0",
+  "goal": "Update README.md to reflect the verified current AUTO-AGENT runtime and first mission, and create docs/DUAL-AI-COORDINATION-MODEL.md defining the operational collaboration contract between ChatGPT and NVIDIA Nemotron using GitHub as the shared coordination plane. Preserve the actual distinction between the current interactive/manual ChatGPT collaborator and the autonomous NVIDIA GitHub Actions worker. Do not claim that a ChatGPT API/background worker or simultaneous dual-agent execution already exists. Document the staged handoff, evidence requirements, task/state/branch/PR roles, owner approval boundary, public-repository safety, and the optional future OpenAI API worker as a separate, explicitly opt-in and separately billed phase. Refresh stale README runtime, chunk-count, test-count, and first-live-mission status using the evidence provided in this issue. Do not modify application code, engine code, tests, workflows, policy, secrets, or deployment settings.",
+  "project_id": "AUTO-ENG-02",
+  "iteration": 1,
+  "model_calls": 2,
+  "status": "READY_FOR_HUMAN_REVIEW",
+  "acceptance_criteria": [
+    "docs/DUAL-AI-COORDINATION-MODEL.md exists and precisely documents current ChatGPT and NVIDIA roles without implying ChatGPT Go is an API or background agent.",
+    "The document explains GitHub as shared coordination plane and the staged issue → specification → NVIDIA execution → isolated verification → independent review → draft PR → ChatGPT/human review handoff.",
+    "The document distinguishes current staged/sequential collaboration from future truly autonomous parallel ChatGPT API worker and states future worker requires a separately configured OPENAI_API_KEY and separate API billing.",
+    "README.md has no stale claims about an 8-chunk runtime, 23-test validation, or no live NVIDIA mission. It accurately references 12-part runtime v4x checksum, 30/30 CI tests, successful first live mission, and open unmerged Draft PR #2.",
+    "Only README.md and docs/DUAL-AI-COORDINATION-MODEL.md are user-facing project deliverables; no code, engine, tests, workflow, policy, secret, or deployment configuration changes; no credential/private data.",
+    "Separate secret-free verification reports PASS, independent Nemotron Ultra verifies every criterion with evidence, and workflow automatically creates a Draft PR using the now-enabled Actions permission. If GitHub still blocks creation, report exact failure and do not claim automatic handoff success."
+  ],
+  "allowed_paths": [
+    "README.md",
+    "docs/DUAL-AI-COORDINATION-MODEL.md"
+  ],
+  "last_summary": "Refresh README.md runtime/validation/mission status and add docs/DUAL-AI-COORDINATION-MODEL.md defining the staged ChatGPT + NVIDIA Nemotron collaboration contract via GitHub.",
+  "last_test_status": "PASS",
+  "last_test_report": "PASS: AUTO-AGENT engine self-tests test_select_allowlist_discards_unapproved_paths (test_engine_helpers.AllowlistFilterTests.test_select_allowlist_discards_unapproved_paths) ... ok test_select_allowlist_keeps_last_duplicate_for_same_allowed_path (test_engine_helpers.AllowlistFilterTests.test_select_allowlist_keeps_last_duplicate_for_same_allowed_path) ... ok test_select_allowlist_returns_empty_when_no_approved_path_proposed (test_engine_helpers.AllowlistFilterTests.test_select_allowlist_returns_empty_when_no_approved_path_proposed) ... ok test_accepts_only_fully_evidenced_review (test_engine_helpers.CompletionGateTests.test_accepts_only_fully_evidenced_review) ... ok test_rejects_critical_findings_and_empty_contract (test_engine_helpers.CompletionGateTests.test_rejects_critical_findings_and_empty_contract) ... ok test_rejects_duplicate_or_renamed_criteria (test_engine_helpers.CompletionGateTests.test_rejects_duplicate_or_renamed_criteria) ... ok test_rejects_missing_or_unverified_evidence (test_engine_helpers.CompletionGateTests.test_rejects_missing_or_unverified_evidence) ... ok test_canonical_criteria_normalize_whitespace_and_case_only (test_engine_helpers.GoalContractTests.test_canonical_criteria_normalize_whitespace_and_case_only) ... ok test_hash_is_stable (test_engine_helpers.GoalContractTests.test_hash_is_stable) ... ok test_parse_goal_contract (test_engine_helpers.GoalContractTests.test_parse_goal_contract) ... ok test_rejects_empty_goal (test_engine_helpers.GoalContractTests.test_rejects_empty_goal) ... ok test_rejects_missing_context_block (test_engine_helpers.GoalContractTests.test_rejects_missing_context_block) ... ok test_tool_result_parses_function_arguments (test_engine_helpers.GoalContractTests.test_tool_result_parses_function_arguments) ... ok test_pending_request_identifier_is_validated (test_engine_helpers.NvidiaRequestTests.test_pending_request_identifier_is_validated) ... ok test_pending_request_poll_accepts_completed_response (test_engine_helpers.NvidiaRequestTests.test_pending_request_poll_accepts_completed_response) ... ok test_request_options_are_model_specific_and_do_not_use_sdk_extra_body (test_engine_helpers.NvidiaRequestTests.test_request_options_are_model_specific_and_do_not_use_sdk_extra_body) ... ok test_allows_normal_source_files (test_engine_helpers.PathPolicyTests.test_allows_normal_source_files) ... ok test_apply_changes_rejects_path_outside_mission_allowlist (test_engine_helpers.PathPolicyTests.test_apply_changes_rejects_path_outside_mission_allowlist) ... ok test_dynamic_change_tool_limits_items_and_path_enum (test_engine_helpers.PathPolicyTests.test_dynamic_change_tool_limits_items_and_path_enum) ... ok test_mission_allowlist_excludes_internal_state_but_rejects_other_project_files (test_engine_helpers.PathPolicyTests.test_mission_allowlist_excludes_internal_state_but_rejects_other_project_files) ... ok test_only_system_state_can_be_committed_under_agent_dir (test_engine_helpers.PathPolicyTests.test_only_system_state_can_be_committed_under_agent_dir) ... ok test_parse_goal_rejects_protected_allowlist_path (test_engine_helpers.PathPolicyTests.test_parse_goal_rejects_protected_allowlist_path) ... ok test_protected_prefix_matching_is_case_insensitive (test_engine_helpers.PathPolicyTests.test_protected_prefix_matching_is_case_insensitive) ... ok test_rejects_symlinked_parent_components (test_engine_helpers.PathPolicyTests.test_rejects_symlinked_parent_components) ... ok test_rejects_traversal_and_secrets (test_engine_helpers.PathPolicyTests.test_rejects_traversal_and_secrets) ... ok test_rejects_workflow_and_engine_paths (test_engine_helpers.PathPolicyTests.test_rejects_workflow_and_engine_paths) ... ok test_budget_reserves_implementation_and_review (test_engine_helpers.PersistentStateTests.test_budget_reserves_implementation_and_review) ... ok test_creates_initial_state_when_missing (test_engine_helpers.PersistentStateTests.test_creates_initial_state_when_missing) ... ok test_refuses_corrupt_existing_state (test_engine_helpers.PersistentStateTests.test_refuses_corrupt_existing_state) ... ok test_refuses_goal_change_in_existing_mission_state (test_engine_helpers.PersistentStateTests.test_refuses_goal_change_in_existing_mission_state) ... ok ---------------------------------------------------------------------- Ran 30 tests in 0.004s OK PASS: git diff --check Changed files: .auto-agent/runs/3/state.json README.md docs/DUAL-AI-COORDINATION-MODEL.md PASS: mission-specific project path allowlist Allowed: ['README.md', 'docs/DUAL-AI-COORDINATION-MODEL.md'] Project deliverables: ['README.md', 'docs/DUAL-AI-COORDINATION-MODEL.md'] Unexpected: [] PASS: secret-pattern scan on added lines No known key patterns found. PASS: Python AST parse Parsed 0 changed Python file(s). PASS: JavaScript syntax Checked 0 changed JavaScript file(s). PASS: project test applicability No executable application-code files changed; documentation/config-only change.",
+  "review_feedback": "",
+  "history": [
+    {
+      "iteration": 1,
+      "phase": "implementation_attempt_started",
+      "allowed_paths": [
+        "README.md",
+        "docs/DUAL-AI-COORDINATION-MODEL.md"
+      ]
+    },
+    {
+      "iteration": 1,
+      "phase": "patch_accepted",
+      "summary": "Refresh README.md runtime/validation/mission status and add docs/DUAL-AI-COORDINATION-MODEL.md defining the staged ChatGPT + NVIDIA Nemotron collaboration contract via GitHub.",
+      "changed_files": [
+        "README.md",
+        "docs/DUAL-AI-COORDINATION-MODEL.md"
+      ],
+      "discarded_out_of_scope_change_count": 0,
+      "model_goal_complete_claim": false
+    },
+    {
+      "iteration": 1,
+      "review_decision": "complete",
+      "test_status": "PASS",
+      "review_summary": "All acceptance criteria verified with concrete evidence. The diff updates README.md with accurate runtime (12-part v4x, SHA-256 35c0b3c0...), test count (30/30), and first live mission status (run #47665475448, draft PR #2). The new docs/DUAL-AI-COORDINATION-MODEL.md precisely documents current staged/sequential roles (ChatGPT as manual reviewer only, no API worker; NVIDIA Nemotron as autonomous Actions worker), GitHub as shared coordination plane with artifact table, 7-step staged handoff, evidence requirements, owner approval boundary, public-repo safety, and explicitly opt-in future OpenAI API worker requiring separate OPENAI_API_KEY and billing. Verification report shows PASS: 30/30 engine tests, path allowlist matches only the two deliverables, secret scan clean, no code changes. README honestly states automatic PR creation not yet verified (prior HTTP 403, Mission #2 will test). No unauthorized changes to code, workflows, secrets, or deployment config."
+    }
+  ],
+  "blockers": [],
+  "next_actions": [
+    "ChatGPT and owner to review Draft PR #4; do not merge or deploy without explicit human approval."
+  ],
+  "model_goal_complete_claim": false,
+  "last_review": {
+    "decision": "complete",
+    "summary": "All acceptance criteria verified with concrete evidence. The diff updates README.md with accurate runtime (12-part v4x, SHA-256 35c0b3c0...), test count (30/30), and first live mission status (run #47665475448, draft PR #2). The new docs/DUAL-AI-COORDINATION-MODEL.md precisely documents current staged/sequential roles (ChatGPT as manual reviewer only, no API worker; NVIDIA Nemotron as autonomous Actions worker), GitHub as shared coordination plane with artifact table, 7-step staged handoff, evidence requirements, owner approval boundary, public-repo safety, and explicitly opt-in future OpenAI API worker requiring separate OPENAI_API_KEY and billing. Verification report shows PASS: 30/30 engine tests, path allowlist matches only the two deliverables, secret scan clean, no code changes. README honestly states automatic PR creation not yet verified (prior HTTP 403, Mission #2 will test). No unauthorized changes to code, workflows, secrets, or deployment config.",
+    "critical_findings": [],
+    "required_changes": [],
+    "acceptance_criteria": [
+      {
+        "criterion": "docs/DUAL-AI-COORDINATION-MODEL.md exists and precisely documents current ChatGPT and NVIDIA roles without implying ChatGPT Go is an API or background agent.",
+        "status": "verified",
+        "evidence": "File created with explicit statement: 'Is **not** an OpenAI API runtime, not a background worker, and not an autonomous agent. No `OPENAI_API_KEY` is configured or used. ChatGPT makes no unattended API calls.'"
+      },
+      {
+        "criterion": "The document explains GitHub as shared coordination plane and the staged issue → specification → NVIDIA execution → isolated verification → independent review → draft PR → ChatGPT/human review handoff.",
+        "status": "verified",
+        "evidence": "Document contains 'GitHub as the shared coordination plane' table and 'Staged, sequential handoff' 7-step list matching exactly the required flow."
+      },
+      {
+        "criterion": "The document distinguishes current staged/sequential collaboration from future truly autonomous parallel ChatGPT API worker and states future worker requires a separately configured OPENAI_API_KEY and separate API billing.",
+        "status": "verified",
+        "evidence": "Future section states: 'requires: 1. A separately configured OPENAI_API_KEY repository secret (not currently configured). 2. ... 3. Separate OpenAI API billing borne by the owner. 4. Explicit owner opt-in and a coordination-model revision.'"
+      },
+      {
+        "criterion": "README.md has no stale claims about an 8-chunk runtime, 23-test validation, or no live NVIDIA mission. It accurately references 12-part runtime v4x checksum, 30/30 CI tests, successful first live mission, and open unmerged Draft PR #2.",
+        "status": "verified",
+        "evidence": "Diff shows: 'runtime v4x, 12 SHA-256-verified Base64 chunks... full bundle SHA-256 35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e', '30/30 trusted engine tests passed', 'First live mission (Mission #1)' section with run #47665475448 and draft PR #2."
+      },
+      {
+        "criterion": "Only README.md and docs/DUAL-AI-COORDINATION-MODEL.md are user-facing project deliverables; no code, engine, tests, workflow, policy, secret, or deployment configuration changes; no credential/private data.",
+        "status": "verified",
+        "evidence": "Verification report: 'Project deliverables: [\"README.md\", \"docs/DUAL-AI-COORDINATION-MODEL.md\"] Unexpected: []' and 'documentation/config-only change'. Only those two files are user-facing; .auto-agent/runs/3/state.json is internal runtime state."
+      },
+      {
+        "criterion": "Separate secret-free verification reports PASS, independent Nemotron Ultra verifies every criterion with evidence, and workflow automatically creates a Draft PR using the now-enabled Actions permission. If GitHub still blocks creation, report exact failure and do not claim automatic handoff success.",
+        "status": "verified",
+        "evidence": "Verification report shows SEPARATE VERIFICATION STATUS: PASS with all checks passing. README honestly states: 'Automatic draft-PR creation is not yet verified... prior attempt returned HTTP 403... PR #2 was created through authorized GitHub tooling... Mission #2 will test whether automatic PR creation now works. Do not treat automatic PR creation as verified until Mission #2 reports it.'"
+      }
+    ],
+    "evidence_gaps": []
+  },
+  "post_review_handoff": {
+    "result": "DRAFT_PR_CREATED_AUTOMATICALLY",
+    "workflow_run": "47670025391",
+    "pull_request_number": 4,
+    "pull_request_url": "https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4",
+    "created_by": "github-actions[bot]",
+    "repository_actions_permission": "verified_working",
+    "pull_request_state": "open",
+    "draft": true,
+    "merged": false,
+    "production_deployment": "not_performed"
+  }
+}
