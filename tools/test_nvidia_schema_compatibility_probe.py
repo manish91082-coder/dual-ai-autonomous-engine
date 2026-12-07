@@ -16,6 +16,7 @@ from nvidia_schema_compatibility_probe import (
     build_probe_cases,
     run_probe,
     safe_error_class,
+    schema_shape_signature,
 )
 
 
@@ -182,6 +183,73 @@ class LocalExecutionSafetyTests(unittest.TestCase):
         run.assert_not_called()
         self.assertIn("missing_NVIDIA_API_KEY", output.call_args.args[0])
         self.assertNotIn("test-key", output.call_args.args[0])
+
+
+class SchemaShapeSignatureTests(unittest.TestCase):
+    def test_valid_production_object_has_all_shape_flags_true(self):
+        args = json.dumps(valid_arguments())
+        payload = {
+            "choices": [{
+                "message": {"tool_calls": [{
+                    "function": {"name": EXPECTED_NAME, "arguments": args}
+                }]}
+            }]
+        }
+        signature = schema_shape_signature(payload)
+        self.assertEqual(signature["tool_argument_object_parse_status"], "valid_object")
+        self.assertEqual(signature["required_field_presence_mask"], "111111")
+        for key in (
+            "summary_is_string",
+            "changes_is_list",
+            "change_items_are_objects",
+            "change_items_have_exact_keys",
+            "change_paths_are_allowlisted",
+            "change_contents_are_strings",
+            "change_reasons_are_strings",
+            "acceptance_criteria_is_list",
+            "acceptance_criteria_items_are_valid",
+            "goal_complete_is_boolean",
+            "blockers_are_string_list",
+            "next_actions_are_string_list",
+        ):
+            self.assertTrue(signature[key], key)
+        self.assertNotIn(args, repr(signature))
+        self.assertNotIn(valid_arguments()["changes"][0]["content"], repr(signature))
+
+    def test_missing_changes_is_detected_without_echoing_arguments(self):
+        value = valid_arguments()
+        value.pop("changes")
+        args = json.dumps(value)
+        payload = {
+            "choices": [{
+                "message": {"tool_calls": [{
+                    "function": {"name": EXPECTED_NAME, "arguments": args}
+                }]}
+            }]
+        }
+        signature = schema_shape_signature(payload)
+        self.assertEqual(signature["required_field_presence_mask"], "101111")
+        self.assertFalse(signature["changes_is_list"])
+        self.assertIsNone(signature["change_count"])
+        self.assertNotIn(args, repr(signature))
+
+    def test_nested_change_path_and_field_shape_are_only_boolean_signatures(self):
+        value = valid_arguments()
+        value["changes"][0]["path"] = "README.md"
+        value["changes"][0]["extra"] = "do not reveal"
+        args = json.dumps(value)
+        payload = {
+            "choices": [{
+                "message": {"tool_calls": [{
+                    "function": {"name": EXPECTED_NAME, "arguments": args}
+                }]}
+            }]
+        }
+        signature = schema_shape_signature(payload)
+        self.assertFalse(signature["change_items_have_exact_keys"])
+        self.assertFalse(signature["change_paths_are_allowlisted"])
+        self.assertNotIn("README.md", repr(signature))
+        self.assertNotIn("do not reveal", repr(signature))
 
 
 if __name__ == "__main__":
