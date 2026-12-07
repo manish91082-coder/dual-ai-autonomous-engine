@@ -1,0 +1,78 @@
+name: GitHub Autopilot Dispatch Smoke Test
+
+run-name: AUTOPILOT_DISPATCH_${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'receiver' && 'RECEIVER' || 'SENDER' }}_${{ inputs.correlation_id || github.run_id }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/autopilot-dispatch-smoke.yml"
+      - "tools/autopilot_dispatch_smoke.py"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Receiver-only mode, invoked by the sender workflow with GITHUB_TOKEN
+        required: true
+        type: choice
+        options: [receiver]
+      correlation_id:
+        description: Numeric sender workflow run ID used to correlate the receiver
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sender:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      DEFAULT_BRANCH: main
+      GITHUB_WORKFLOW_FILE: autopilot-dispatch-smoke.yml
+      GITHUB_RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Checkout smoke verifier
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Dispatch receiver with the built-in GITHUB_TOKEN and verify completion
+        run: python tools/autopilot_dispatch_smoke.py
+
+  receiver:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'receiver'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Validate receiver correlation and report success
+        env:
+          CORRELATION_ID: ${{ inputs.correlation_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$CORRELATION_ID" =~ ^[0-9]{6,20}$ ]]; then
+            echo "Receiver rejected an invalid correlation ID." >&2
+            exit 1
+          fi
+          {
+            echo "## Internal dispatch receiver"
+            echo
+            echo "PASS: receiver run started through the workflow_dispatch event."
+            echo "Sender run ID: $CORRELATION_ID"
+            echo "No NVIDIA inference, repository write, issue mutation, or deployment was performed."
+          } >> "$GITHUB_STEP_SUMMARY"
