@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.46
+> **Version:** 1.0.47
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -877,7 +877,7 @@ The intended complete loop is:
 ### Verified repository and automation state
 
 - Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
-- Latest verified `main` HEAD before this v1.0.46 continuity commit: `8eb635403890e03040789f493761d7563ffffa0d` (PR #21/#22/#24/#25/#26 are merged; Issue #23 is closed).
+- Latest verified `main` HEAD before this v1.0.47 continuity commit: `8c49657d49930dd869ac7a3ce1ea355bd99a33a8` (PR #21/#22/#24/#25/#26 are merged; Issue #23 is closed).
 - Foundation PRs #7, #8, #10, #12, #14 and #15–#22 are merged into `main`. PR #22 resolved the empty-body response observed in the first live dispatch attempt; the second live sender/receiver verification passed.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
@@ -1048,6 +1048,7 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Refreshed PR #26 review evidence and canonical project checkpoint to v1.0.44. | PR #26 latest head `5d0177ea6f228de82f87da977c06f5cd7351c34e`; Run #47842003712 PASS: 20/20 auditor tests, actual v2.2.5 archive PASS, trusted engine 30/30, response 23/23, parser 16/16, context 4/4, five allowlists, runtime checksum and credential scan PASS. PR #26 Ready/mergeable; owner merge pending. Issue #23's AI mission remains exhausted at 4/4 with no fifth retry. |
 | 2026-12-07 | Downloaded and inspected the official v2.3.0 extension artifact, ran its unpacked regression suite, created a flat same-folder update ZIP, and refreshed this canonical record to v1.0.45. | PR #24 validation Run #47834744668 artifact #16066531997: 18 root-level files, Manifest V3/version 2.3.0, scoped permissions/hosts, original archive ZIP integrity PASS and Node tests 32/32. Artifact SHA-256 `2d6ece44b07f28a7930d8b6bc18e69e2aed4c6e48a2d10ec2cc5d4a8f9b198ab`; same-folder ZIP 73,354 bytes, SHA-256 `7dd2d710f2cda9c5b0e8a8df4f20fd2004ad879323a5e71aaa2ca58b8c20e888`. PR #26 remains open and owner review pending; Issue #23 remains exhausted at 4/4. Browser metadata shows the workspace/Extensions tabs and established ID, but special-protocol content is blocked, so installed version, loaded path, service worker and local data backup are not verified. No local Chrome/profile change, reload, control-channel opt-in or auto-send/merge/deploy occurred. |
 | 2026-12-07 | Merged PR #26 and closed the Chrome source-audit delivery issue; refreshed canonical Master Continuity to v1.0.46 and prepared a local backup-only PowerShell utility for the final Chrome installation gate. | PR #26 merge `8eb635403890e03040789f493761d7563ffffa0d`; Issue #23 auto-closed; post-merge main CI #47875911830 PASS (auditor-specific step is currently PR-event scoped; PR head #47842003712 passed 20/20 focused tests and actual archive audit). Backup-only script SHA-256 `f0678f4b729a7045cb74a49febc0db5f9153811df7e5252b2c01046174de0d3c`; update package SHA-256 `7dd2d710f2cda9c5b0e8a8df4f20fd2004ad879323a5e71aaa2ca58b8c20e888`. Script has not been run on the user's PC; no local Chrome/profile files changed, no extension reload/update performed, and the GitHub control channel remains OFF. Next: export workspace, confirm Loaded from and Profile Path, run backup script, then inspect its success report before any in-place update. |
+| 2026-12-07 | Hardened the local Chrome backup-only PowerShell utility and refreshed canonical continuity to v1.0.47. | Current script SHA-256 `bc2a3abb8784e6de55671f7111e34de3f474472c44a9b78e125238dc1b6e2370`; it now verifies SHA-256 for the copied extension folder, ID-scoped extension storage/IndexedDB directories and Preferences metadata, and rejects backup destinations that contain or sit inside the source extension/profile. The earlier v1.0.46 row preserves the previous script checksum as historical evidence. No script execution on the user's PC, no Chrome/profile change, no extension update/reload, no control-channel opt-in. |
 ---
 
 **End of canonical master continuity record.**
