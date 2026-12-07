@@ -27,7 +27,7 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.actor == 'manish91082-coder' &&
        github.event.pull_request.user.login == 'manish91082-coder' &&
-       github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract')
+       contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract"]'), github.event.pull_request.head.ref))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -81,14 +81,14 @@ jobs:
         if: >-
           github.event_name == 'pull_request' &&
           github.actor == 'manish91082-coder' &&
-          github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract'
+          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract"]'), github.event.pull_request.head.ref)
         run: python -m py_compile tools/nvidia_response_conformance.py tools/test_nvidia_response_conformance.py
 
       - name: Run NVIDIA response conformance unit tests
         if: >-
           github.event_name == 'pull_request' &&
           github.actor == 'manish91082-coder' &&
-          github.event.pull_request.head.ref == 'diagnostics/nvidia-response-contract'
+          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract"]'), github.event.pull_request.head.ref)
         run: python -m unittest discover -v -s tools -p 'test_nvidia_response_conformance.py'
 
       - name: Confirm no credentials are stored in trusted runtime
