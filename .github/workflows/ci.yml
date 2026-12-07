@@ -27,7 +27,7 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.actor == 'manish91082-coder' &&
        github.event.pull_request.user.login == 'manish91082-coder' &&
-       contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay"]'), github.event.pull_request.head.ref))
+       contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay","automation/one-time-autopilot-controller"]'), github.event.pull_request.head.ref))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -72,7 +72,7 @@ jobs:
           PY
 
       - name: Compile trusted engine
-        run: python -m py_compile engine/orchestrator.py "$RUNNER_TEMP/auto-agent-runtime/engine/verify.py" tools/apply_primary_reasoning_overlay.py tools/test_apply_primary_reasoning_overlay.py
+        run: python -m py_compile engine/orchestrator.py "$RUNNER_TEMP/auto-agent-runtime/engine/verify.py" tools/apply_primary_reasoning_overlay.py tools/test_apply_primary_reasoning_overlay.py tools/auto_agent_autocontinue.py tools/test_auto_agent_autocontinue.py
 
       - name: Run trusted engine safety suite
         run: python -m unittest discover -v -s engine_tests
@@ -81,18 +81,22 @@ jobs:
         if: github.event_name == 'pull_request' && github.actor == 'manish91082-coder' && github.event.pull_request.head.ref == 'maintenance/primary-low-reasoning-overlay'
         run: python -m unittest discover -v -s tools -p 'test_apply_primary_reasoning_overlay.py'
 
+      - name: Run bounded AUTO-AGENT continuation controller tests
+        if: github.event_name == 'pull_request' && github.actor == 'manish91082-coder' && github.event.pull_request.head.ref == 'automation/one-time-autopilot-controller'
+        run: python -m unittest discover -v -s tools -p 'test_auto_agent_autocontinue.py'
+
       - name: Compile NVIDIA response conformance probe
         if: >-
           github.event_name == 'pull_request' &&
           github.actor == 'manish91082-coder' &&
-          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay"]'), github.event.pull_request.head.ref)
+          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay","automation/one-time-autopilot-controller"]'), github.event.pull_request.head.ref)
         run: python -m py_compile tools/nvidia_response_conformance.py tools/test_nvidia_response_conformance.py tools/nvidia_production_tool_contract.py tools/test_nvidia_production_tool_contract.py tools/nvidia_issue5_context_probe.py tools/test_nvidia_issue5_context_probe.py
 
       - name: Run NVIDIA response conformance unit tests
         if: >-
           github.event_name == 'pull_request' &&
           github.actor == 'manish91082-coder' &&
-          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay"]'), github.event.pull_request.head.ref)
+          contains(fromJSON('["diagnostics/nvidia-response-contract","diagnostics/production-issue5-tool-contract","diagnostics/production-issue5-runtime-parity","diagnostics/issue5-context-stress","maintenance/primary-low-reasoning-overlay","automation/one-time-autopilot-controller"]'), github.event.pull_request.head.ref)
         run: python -m unittest discover -v -s tools -p 'test_nvidia_response_conformance.py' && python -m unittest discover -v -s tools -p 'test_nvidia_production_tool_contract.py' && python -m unittest discover -v -s tools -p 'test_nvidia_issue5_context_probe.py'
 
       - name: Confirm no credentials are stored in trusted runtime
