@@ -96,8 +96,14 @@ def should_continue(
         return False, "test_status_not_retryable", None
     history = state.get("history") if isinstance(state.get("history"), list) else []
     last = history[-1] if history and isinstance(history[-1], dict) else {}
+    if current_iteration != before_iteration + 1:
+        return False, "iteration_counter_not_single_step", None
     if last.get("phase") != "implementation_attempt_rejected" or last.get("iteration") != current_iteration:
         return False, "latest_attempt_not_a_response_rejection", None
+    prefixes = config.get("continue_after_reason_prefixes", ["JSONDecodeError:"])
+    rejection_reason = str(last.get("reason", ""))
+    if not prefixes or not any(rejection_reason.startswith(prefix) for prefix in prefixes):
+        return False, "rejection_reason_not_allowlisted", None
     try:
         contract = parse_goal_contract(str(issue.get("body", "")))
     except (ValueError, TypeError, json.JSONDecodeError):
@@ -142,7 +148,7 @@ def snapshot() -> int:
     if not output:
         raise SystemExit("GITHUB_OUTPUT unavailable.")
     with open(output, "a", encoding="utf-8") as stream:
-        stream.write(f"iteration={iteration}\nmodel_calls={calls}\nsha={sha}\n")
+        stream.write(f"iteration={iteration}\nmodel_calls={calls}\nsha={sha}\nready=true\n")
     print("Autopilot pre-attempt checkpoint captured.")
     return 0
 
@@ -152,6 +158,9 @@ def continue_once() -> int:
     config = json.loads(config_path.read_text("utf-8"))
     issue_number = int(os.environ.get("ISSUE_NUMBER", "0"))
     actor = os.environ.get("GITHUB_ACTOR", "")
+    if os.environ.get("BEFORE_SNAPSHOT_READY") != "true":
+        print("Autopilot stopped safely: pre-attempt checkpoint is unavailable.")
+        return 0
     before = {
         "iteration": int(os.environ.get("BEFORE_ITERATION", "-1")),
         "model_calls": int(os.environ.get("BEFORE_MODEL_CALLS", "0")),
@@ -181,7 +190,6 @@ def continue_once() -> int:
         "ref": os.environ.get("DEFAULT_BRANCH", "main"),
         "inputs": {"issue_number": str(issue_number)},
     })
-    remaining = max(0, int(parse_goal_contract(str(issue.get("body", ""))["max_iterations"]) if False else 0))
     comment = (
         f"**DUAL AI STUDIO AUTOPILOT:** Automatically queued the next bounded run for Issue #{issue_number}. "
         f"The preceding response was safely rejected; persisted mission iteration is {state['iteration']}, "
