@@ -68,6 +68,9 @@ jobs:
       - name: Run offline production-shape tests (no credentials, no network)
         run: python -m unittest discover -s tools -p 'test_nvidia_production_tool_contract.py' -v
 
+      - name: Run offline Issue #5 context stress tests (no credentials, no network)
+        run: python -m unittest discover -s tools -p 'test_nvidia_issue5_context_probe.py' -v
+
       - name: Run bounded NVIDIA conformance matrix
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -77,3 +80,8 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python tools/nvidia_production_tool_contract.py
+
+      - name: Run Issue #5 high-vs-low context stress probe
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/nvidia_issue5_context_probe.py
