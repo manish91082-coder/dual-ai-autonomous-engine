@@ -209,14 +209,82 @@ class DispatchSmokeTests(unittest.TestCase):
             )
         self.assertEqual(called, [])
 
-    def test_rejects_missing_workflow_run_id_in_dispatch_response(self):
+    def test_falls_back_to_exact_correlation_when_dispatch_response_is_empty(self):
         calls = []
 
-        def requester(*_args, **_kwargs):
-            calls.append(True)
-            return {}
+        def requester(method, url, _token, payload=None):
+            calls.append((method, url, payload))
+            if method == "POST":
+                return {}
+            if "/actions/workflows/" in url and "/runs?" in url:
+                return {"workflow_runs": [
+                    receiver_run(display_title="unrelated-run"),
+                    receiver_run(),
+                ]}
+            return receiver_run()
 
-        with self.assertRaisesRegex(ValueError, "dispatch_response_missing_workflow_run_id"):
+        result = dispatch_and_wait(
+            repository=REPOSITORY,
+            workflow_file=WORKFLOW,
+            branch=BRANCH,
+            sender_run_id=SENDER_ID,
+            token=TOKEN,
+            requester=requester,
+            monotonic=lambda: 0.0,
+            sleeper=lambda _seconds: None,
+        )
+
+        self.assertEqual(result.run_id, RECEIVER_ID)
+        self.assertEqual(result.conclusion, "success")
+        self.assertEqual(sum(call[0] == "POST" for call in calls), 1)
+        list_url = next(call[1] for call in calls if "/runs?" in call[1])
+        self.assertIn("event=workflow_dispatch", list_url)
+        self.assertIn("branch=main", list_url)
+        self.assertIn("per_page=100", list_url)
+        direct_url = next(
+            call[1] for call in calls
+            if call[0] == "GET" and call[1].endswith(f"/actions/runs/{RECEIVER_ID}")
+        )
+        self.assertTrue(direct_url.endswith(f"/actions/runs/{RECEIVER_ID}"))
+
+    def test_fallback_waits_for_unique_correlated_receiver_to_appear(self):
+        calls = []
+        listings = [
+            {"workflow_runs": [receiver_run(display_title="unrelated")]},
+            {"workflow_runs": [receiver_run()]},
+        ]
+
+        def requester(method, url, _token, _payload=None):
+            calls.append((method, url))
+            if method == "POST":
+                return {}
+            if "/runs?" in url:
+                return listings.pop(0)
+            return receiver_run()
+
+        result = dispatch_and_wait(
+            repository=REPOSITORY,
+            workflow_file=WORKFLOW,
+            branch=BRANCH,
+            sender_run_id=SENDER_ID,
+            token=TOKEN,
+            requester=requester,
+            monotonic=lambda: 0.0,
+            sleeper=lambda _seconds: None,
+        )
+        self.assertEqual(result.run_id, RECEIVER_ID)
+        self.assertEqual(sum("/runs?" in url for _, url in calls), 2)
+
+    def test_fallback_rejects_ambiguous_correlated_receiver_runs(self):
+        def requester(method, url, _token, _payload=None):
+            if method == "POST":
+                return {}
+            if "/runs?" in url:
+                second = receiver_run(id=RECEIVER_ID + 1)
+                return {"workflow_runs": [receiver_run(), second]}
+            self.fail("Ambiguous results must fail before direct polling")
+
+        with self.assertRaisesRegex(SmokeError, "ambiguous_receiver_run_match"):
             dispatch_and_wait(
                 repository=REPOSITORY,
                 workflow_file=WORKFLOW,
@@ -224,8 +292,52 @@ class DispatchSmokeTests(unittest.TestCase):
                 sender_run_id=SENDER_ID,
                 token=TOKEN,
                 requester=requester,
+                monotonic=lambda: 0.0,
+                sleeper=lambda _seconds: None,
             )
-        self.assertEqual(len(calls), 1)
+
+    def test_fallback_rejects_invalid_workflow_runs_response(self):
+        def requester(method, _url, _token, _payload=None):
+            if method == "POST":
+                return {}
+            return {"workflow_runs": "not-a-list"}
+
+        with self.assertRaisesRegex(SmokeError, "github_workflow_runs_invalid_response"):
+            dispatch_and_wait(
+                repository=REPOSITORY,
+                workflow_file=WORKFLOW,
+                branch=BRANCH,
+                sender_run_id=SENDER_ID,
+                token=TOKEN,
+                requester=requester,
+                monotonic=lambda: 0.0,
+                sleeper=lambda _seconds: None,
+            )
+
+    def test_fallback_times_out_when_exact_receiver_never_appears(self):
+        calls = []
+
+        def requester(method, url, _token, _payload=None):
+            calls.append((method, url))
+            if method == "POST":
+                return {}
+            return {"workflow_runs": [receiver_run(display_title="different-sender")]}
+
+        ticks = iter([0.0, 0.0, 2.0])
+        with self.assertRaisesRegex(TimeoutError, "receiver_run_timeout"):
+            dispatch_and_wait(
+                repository=REPOSITORY,
+                workflow_file=WORKFLOW,
+                branch=BRANCH,
+                sender_run_id=SENDER_ID,
+                token=TOKEN,
+                timeout_seconds=1,
+                poll_interval_seconds=0,
+                requester=requester,
+                monotonic=lambda: next(ticks),
+                sleeper=lambda _seconds: None,
+            )
+        self.assertEqual(sum("/runs?" in url for _, url in calls), 2)
 
     def test_rejects_invalid_dispatch_run_id_before_polling(self):
         calls = []
