@@ -55,7 +55,14 @@ def parse_goal_contract(body: str) -> dict[str, Any]:
     if start < 0 or end < 0:
         raise ValueError("machine_readable_goal_contract_missing")
     raw = body[start + len("<!-- AUTO-AGENT:BEGIN -->"):end].strip()
-    raw = re.sub(r"^\x60{3}(?:json)?\s*|\s*\x60{3}$", "", raw, flags=re.IGNORECASE).strip()
+    if raw.startswith("```"):
+        first_newline = raw.find("\n")
+        if first_newline < 0:
+            raise ValueError("machine_readable_goal_contract_fence_invalid")
+        raw = raw[first_newline + 1:]
+    raw = raw.strip()
+    if raw.endswith("```"):
+        raw = raw[:-3].strip()
     contract = json.loads(raw)
     if not isinstance(contract, dict):
         raise ValueError("machine_readable_goal_contract_not_object")
