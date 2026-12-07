@@ -100,6 +100,9 @@ jobs:
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
+      - name: Apply evidence-based low reasoning profile to implementation only
+        run: python tools/apply_primary_reasoning_overlay.py "$AUTO_AGENT_RUNTIME/engine/orchestrator.py"
+
       - name: Run one bounded Nemotron implementation iteration
         id: agent
         shell: bash
