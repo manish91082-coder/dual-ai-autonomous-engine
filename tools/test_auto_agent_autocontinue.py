@@ -1,0 +1,139 @@
+import json
+import unittest
+
+from auto_agent_autocontinue import dispatch_lock_marker, parse_goal_contract, should_continue
+
+
+OWNER = "manish91082-coder"
+CONFIG = {
+    "schema_version": 1,
+    "enabled": True,
+    "owner_login": OWNER,
+    "max_iterations_ceiling": 8,
+    "max_model_calls": 18,
+    "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
+    "required_last_test_status": "NOT_RUN",
+    "continue_after_reason_prefixes": ["JSONDecodeError:"],
+    "max_one_dispatch_per_completed_run": True,
+    "auto_send": False,
+    "auto_merge": False,
+    "auto_deploy": False,
+}
+
+
+def issue(body=None):
+    return {
+        "number": 5,
+        "title": "[AUTO-ENG] Example bounded mission",
+        "state": "open",
+        "user": {"login": OWNER},
+        "body": body or '<!-- AUTO-AGENT:BEGIN -->\n{"goal":"test","max_iterations":6}\n<!-- AUTO-AGENT:END -->',
+    }
+
+
+def state(iteration=5, calls=5, status="PATCH_REJECTED_OR_FAILED"):
+    return {
+        "issue_number": 5,
+        "iteration": iteration,
+        "model_calls": calls,
+        "status": status,
+        "last_test_status": "NOT_RUN",
+        "_blob_sha": "new-sha",
+        "history": [{"iteration": iteration, "phase": "implementation_attempt_rejected", "reason": "JSONDecodeError: malformed native arguments"}],
+    }
+
+
+class AutocontinuePolicyTests(unittest.TestCase):
+    def test_dispatches_one_next_iteration_after_new_persisted_rejection(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertEqual(should_continue(CONFIG, issue(), state(), before, OWNER),
+                         (True, "bounded_continuation_approved", 6))
+
+    def test_stops_if_policy_allows_automatic_send_merge_or_deploy(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        for flag in ("auto_send", "auto_merge", "auto_deploy"):
+            config = dict(CONFIG)
+            config[flag] = True
+            self.assertFalse(should_continue(config, issue(), state(), before, OWNER)[0])
+
+    def test_stops_if_dispatch_lock_policy_is_disabled(self):
+        config = dict(CONFIG, max_one_dispatch_per_completed_run=False)
+        self.assertFalse(should_continue(
+            config, issue(), state(),
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
+
+    def test_parses_issue_machine_contract_wrapped_in_json_fence(self):
+        body = (
+            "intro\n<!-- AUTO-AGENT:BEGIN -->\n```json\n"
+            + json.dumps({"goal": "safe", "max_iterations": 6})
+            + "\n```\n<!-- AUTO-AGENT:END -->\n"
+        )
+        self.assertEqual(parse_goal_contract(body)["max_iterations"], 6)
+    def test_stops_when_disabled(self):
+        config = dict(CONFIG, enabled=False)
+        ok, reason, next_iteration = should_continue(config, issue(), state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "autopilot_disabled")
+        self.assertIsNone(next_iteration)
+
+    def test_stops_for_non_owner_actor_or_non_owner_issue(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(), before, "random-user")[0])
+        other = issue()
+        other["user"] = {"login": "random-user"}
+        self.assertFalse(should_continue(CONFIG, other, state(), before, OWNER)[0])
+
+    def test_stops_for_non_auto_eng_closed_or_mismatched_issue(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        other = issue()
+        other["title"] = "Ordinary issue"
+        self.assertFalse(should_continue(CONFIG, other, state(), before, OWNER)[0])
+        closed = issue()
+        closed["state"] = "closed"
+        self.assertFalse(should_continue(CONFIG, closed, state(), before, OWNER)[0])
+        self.assertFalse(should_continue(CONFIG, issue(), dict(state(), issue_number=9), before, OWNER)[0])
+
+    def test_stops_when_state_not_new_or_status_not_retryable(self):
+        before = {"iteration": 5, "model_calls": 5, "sha": "new-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(), before, OWNER)[0])
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(status="VERIFYING"), before, OWNER)[0])
+
+    def test_stops_at_issue_iteration_or_model_call_budget(self):
+        before = {"iteration": 5, "model_calls": 5, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(iteration=6), before, OWNER)[0])
+        self.assertFalse(should_continue(CONFIG, issue(), state(calls=18), before, OWNER)[0])
+
+    def test_stops_if_rejection_is_not_json_serialization_failure(self):
+        bad = state()
+        bad["history"][-1]["reason"] = "HTTP 429 provider rate limit"
+        self.assertFalse(should_continue(
+            CONFIG, issue(), bad,
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
+
+    def test_stops_if_iteration_was_not_incremented_by_exactly_one(self):
+        self.assertFalse(should_continue(
+            CONFIG, issue(), state(iteration=6),
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
+
+    def test_stops_if_latest_attempt_not_a_rejected_implementation(self):
+        bad = state()
+        bad["history"] = [{"iteration": 5, "phase": "implementation_attempt_started"}]
+        self.assertFalse(should_continue(CONFIG, issue(), bad, {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
+
+    def test_dispatch_lock_marker_is_unique_and_validated(self):
+        self.assertEqual(dispatch_lock_marker("47810000000"),
+                         "<!-- DUAL-AI-AUTOPILOT-DISPATCH:47810000000 -->")
+        with self.assertRaisesRegex(ValueError, "invalid_workflow_run_id"):
+            dispatch_lock_marker("not-a-run-id")
+
+    def test_stops_if_goal_contract_is_missing_or_unparseable(self):
+        bad_issue = issue("no machine contract")
+        self.assertFalse(should_continue(CONFIG, bad_issue, state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

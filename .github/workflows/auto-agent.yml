@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
+      actions: write
       contents: write
       issues: write
     outputs:
@@ -54,7 +55,6 @@ jobs:
       iteration: ${{ steps.agent.outputs.iteration }}
       status: ${{ steps.agent.outputs.status }}
     env:
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
@@ -100,6 +100,15 @@ jobs:
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
+      - name: Capture pre-attempt mission checkpoint for bounded autopilot
+        id: autopilot_snapshot
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+        run: python tools/auto_agent_autocontinue.py snapshot
+
       - name: Apply evidence-based low reasoning profile to implementation only
         run: python tools/apply_primary_reasoning_overlay.py "$AUTO_AGENT_RUNTIME/engine/orchestrator.py"
 
@@ -113,6 +122,23 @@ jobs:
             exit 1
           fi
           python "$AUTO_AGENT_RUNTIME/engine/orchestrator.py" build --issue "$ISSUE_NUMBER" --iteration "$ITERATION"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+
+      - name: Dispatch one bounded continuation after JSON response rejection
+        if: always() && steps.agent.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          BEFORE_SNAPSHOT_READY: ${{ steps.autopilot_snapshot.outputs.ready || 'false' }}
+          BEFORE_ITERATION: ${{ steps.autopilot_snapshot.outputs.iteration || '-1' }}
+          BEFORE_MODEL_CALLS: ${{ steps.autopilot_snapshot.outputs.model_calls || '0' }}
+          BEFORE_STATE_SHA: ${{ steps.autopilot_snapshot.outputs.sha || '' }}
+        run: python tools/auto_agent_autocontinue.py continue
 
   verify:
     needs: build
@@ -187,7 +213,6 @@ jobs:
       pull-requests: write
       actions: write
     env:
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
@@ -245,3 +270,5 @@ jobs:
             --branch "$BRANCH_NAME" \
             --test-status "$TEST_STATUS" \
             --test-report "$TEST_REPORT"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
