@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "issue_number": 23,
+  "goal_hash": "fb3ffa40827807df14603ca72ebb4d785933993c156e5e8db8f92299e2abdca8",
+  "goal": "Create a deterministic, read-only, standard-library-only Python CLI that verifies the immutable Dual AI Studio v2.2.5 Chrome extension source archive stored in this repository. It must load extension/package-manifest.json, safely validate and concatenate the ordered Base64 shard files listed by the manifest, strictly decode the archive in memory, verify its SHA-256 and ZIP integrity, and compare ZIP entry count, regular-file count, expanded byte count and source-root safety against the manifest. It must never extract files, modify any repository input, access the network, execute subprocesses or shell commands, load secrets, or mark the user's live Chrome installation as verified.",
+  "project_id": "DUAL-AI-STUDIO-EXTENSION-SOURCE-AUDIT",
+  "iteration": 1,
+  "model_calls": 1,
+  "status": "IMPLEMENTATION_ATTEMPTED",
+  "acceptance_criteria": [
+    "tools/extension_source_audit.py is a Python standard-library-only CLI. It reads the manifest and archive shards under a configurable repository root, resolves all paths beneath that root, rejects path traversal, validates the manifest schema and exact ordered shard inventory, and never writes or extracts any files.",
+    "The CLI strictly Base64-decodes the concatenated shards in memory and verifies the reconstructed archive SHA-256 against archive_sha256 in the manifest. It opens the ZIP from memory, checks CRC integrity, rejects duplicate/unsafe member paths and compares archive entry count, regular-file count, total expanded bytes and source-root prefix to manifest metadata.",
+    "The CLI supports deterministic human-readable output and --json machine-readable output, plus --root for test fixtures. It documents stable exit codes: 0 for integrity PASS, 1 for detected integrity/manifest findings, and 2 for invalid CLI/input or unreadable repository data. It must not print archive content, credentials, private data or absolute local paths.",
+    "tests/test_extension_source_audit.py covers a valid reconstructed archive, missing/reordered shards, invalid Base64, SHA mismatch, corrupt ZIP/CRC, duplicate or unsafe ZIP entries, manifest metadata mismatch, stable JSON output and proof that source inputs remain byte-for-byte unchanged.",
+    "The focused test suite runs with `python -m unittest discover -v -s tests -p 'test_extension_source_audit.py'`; all tests pass. The CLI's JSON and human output are deterministic for the same inputs.",
+    "Only the three allowlisted project files are changed. No extension archive shard, package manifest, materializer, overlay, validator, browser profile, Chrome installation, GitHub workflow, engine, policy, issue history, credential, or deployment setting is changed."
+  ],
+  "allowed_paths": [
+    "tools/extension_source_audit.py",
+    "tests/__init__.py",
+    "tests/test_extension_source_audit.py"
+  ],
+  "last_summary": "",
+  "last_test_status": "NOT_RUN",
+  "last_test_report": "",
+  "review_feedback": "",
+  "history": [
+    {
+      "iteration": 1,
+      "phase": "implementation_attempt_started",
+      "allowed_paths": [
+        "tools/extension_source_audit.py",
+        "tests/__init__.py",
+        "tests/test_extension_source_audit.py"
+      ]
+    }
+  ]
+}
