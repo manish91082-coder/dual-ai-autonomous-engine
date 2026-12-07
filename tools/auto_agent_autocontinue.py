@@ -179,6 +179,9 @@ def continue_once() -> int:
 
     runs = gh_api("GET", "actions/runs?branch=main&per_page=100")
     current_run = os.environ.get("GITHUB_RUN_ID", "")
+    if not current_run:
+        print("Autopilot stopped safely: workflow run ID is unavailable.")
+        return 0
     for run in runs.get("workflow_runs", []):
         if str(run.get("id")) == current_run:
             continue
@@ -186,17 +189,32 @@ def continue_once() -> int:
             print("Autopilot stopped: another AUTO-AGENT run is active.")
             return 0
 
+    marker = f"<!-- DUAL-AI-AUTOPILOT-DISPATCH:{current_run} -->"
+    comments = gh_api("GET", f"issues/{issue_number}/comments?per_page=100")
+    if any(marker in str(item.get("body", "")) for item in comments if isinstance(item, dict)):
+        print("Autopilot stopped safely: this workflow run already owns a dispatch lock.")
+        return 0
+
+    lock_body = (
+        marker + "\\n"
+        + f"**DUAL AI STUDIO AUTOPILOT:** A one-dispatch lock is set for workflow run {current_run}. "
+        + "The controller is submitting one bounded continuation; duplicate dispatch from this run is blocked."
+    )
+    lock = gh_api("POST", f"issues/{issue_number}/comments", {"body": lock_body})
+    lock_id = lock.get("id")
     gh_api("POST", "actions/workflows/auto-agent.yml/dispatches", {
         "ref": os.environ.get("DEFAULT_BRANCH", "main"),
         "inputs": {"issue_number": str(issue_number)},
     })
-    comment = (
-        f"**DUAL AI STUDIO AUTOPILOT:** Automatically queued the next bounded run for Issue #{issue_number}. "
-        f"The preceding response was safely rejected; persisted mission iteration is {state['iteration']}, "
-        f"and the next run will continue the same goal. The controller stops at the issue iteration/model-call "
-        f"budget, and never merges or deploys."
+    accepted_body = (
+        marker + "\\n"
+        + f"**DUAL AI STUDIO AUTOPILOT:** GitHub accepted one continuation dispatch for Issue #{issue_number}. "
+        + f"The preceding response was rejected with an allowlisted JSON parser error; persisted iteration is "
+        + f"{state['iteration']}. The next run remains within the issue iteration/model-call budget. "
+        + "Automatic merge and deployment are disabled."
     )
-    gh_api("POST", f"issues/{issue_number}/comments", {"body": comment})
+    if type(lock_id) is int:
+        gh_api("PATCH", f"issues/comments/{lock_id}", {"body": accepted_body})
     print(f"Autopilot dispatched one continuation for Issue #{issue_number}; next mission iteration {next_iteration}.")
     return 0
 
