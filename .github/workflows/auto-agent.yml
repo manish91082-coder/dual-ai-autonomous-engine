@@ -55,7 +55,6 @@ jobs:
       iteration: ${{ steps.agent.outputs.iteration }}
       status: ${{ steps.agent.outputs.status }}
     env:
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
@@ -123,6 +122,8 @@ jobs:
             exit 1
           fi
           python "$AUTO_AGENT_RUNTIME/engine/orchestrator.py" build --issue "$ISSUE_NUMBER" --iteration "$ITERATION"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
 
       - name: Dispatch one bounded continuation after JSON response rejection
         if: always() && steps.agent.outcome == 'failure'
