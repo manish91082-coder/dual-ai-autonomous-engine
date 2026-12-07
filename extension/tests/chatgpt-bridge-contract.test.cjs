@@ -29,10 +29,10 @@ function createElement({ text = '', ariaLabel = '', href = '', visible = true, d
   };
 }
 
-function buildBridge({ composerVisible = true, loginUi = false } = {}) {
+function buildBridge({ composerPresent = true, composerVisible = true, loginUi = false } = {}) {
   let messageListener;
   const consoleCalls = [];
-  const composer = composerVisible ? createElement({ text: 'Synthetic composer' }) : null;
+  const composer = composerPresent ? createElement({ text: 'Synthetic composer', visible: composerVisible }) : null;
   const loginControl = loginUi
     ? createElement({ text: 'Log in', ariaLabel: 'Log in', href: '/auth/login' })
     : null;
@@ -49,7 +49,18 @@ function buildBridge({ composerVisible = true, loginUi = false } = {}) {
     },
     querySelectorAll(selector) {
       if (selector === 'a,button') return loginControl ? [loginControl] : [];
-      return composer ? [composer] : [];
+      const composerSelectors = [
+        'form[data-chatgpt-composer] [contenteditable="true"][role="textbox"]',
+        'form[data-chatgpt-composer] [data-composer-markdown][contenteditable="true"]',
+        '[data-composer-markdown][contenteditable="true"][role="textbox"]',
+        '[data-testid="prompt-textarea"]',
+        '#prompt-textarea',
+        'div[contenteditable="true"][data-placeholder]',
+        'div[contenteditable="true"][role="textbox"]',
+        'div[contenteditable="true"]',
+        'textarea'
+      ];
+      return composer && composerSelectors.includes(selector) ? [composer] : [];
     },
   };
   const context = {
@@ -129,6 +140,16 @@ test('CHECK_STATUS fails closed when no visible composer exists', () => {
   assert.equal(result.response.ok, true, 'Status request may complete while disconnected');
   assert.equal(result.response.composerReady, false, 'Missing composer must be explicit');
   assert.equal(result.response.signedInLikely, false, 'Missing composer must never report connected');
+  assert.deepEqual(harness.consoleCalls, [], 'No page content should be logged');
+});
+
+test('CHECK_STATUS fails closed for a composer element that is present but hidden', () => {
+  const harness = buildBridge({ composerPresent: true, composerVisible: false, loginUi: false });
+  const result = harness.send({ type: 'DUAL_AI_CHECK_STATUS' });
+
+  assert.equal(result.responseCount, 1, 'Bridge should answer status request');
+  assert.equal(result.response.composerReady, false, 'A zero-sized composer is not visible');
+  assert.equal(result.response.signedInLikely, false, 'A hidden composer must never report connected');
   assert.deepEqual(harness.consoleCalls, [], 'No page content should be logged');
 });
 
