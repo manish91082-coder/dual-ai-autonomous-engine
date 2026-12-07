@@ -11,6 +11,7 @@ CONFIG = {
     "max_model_calls": 18,
     "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
     "required_last_test_status": "NOT_RUN",
+    "continue_after_reason_prefixes": ["JSONDecodeError:"],
 }
 
 
@@ -32,7 +33,7 @@ def state(iteration=5, calls=5, status="PATCH_REJECTED_OR_FAILED"):
         "status": status,
         "last_test_status": "NOT_RUN",
         "_blob_sha": "new-sha",
-        "history": [{"iteration": iteration, "phase": "implementation_attempt_rejected"}],
+        "history": [{"iteration": iteration, "phase": "implementation_attempt_rejected", "reason": "JSONDecodeError: malformed native arguments"}],
     }
 
 
@@ -76,6 +77,20 @@ class AutocontinuePolicyTests(unittest.TestCase):
         before = {"iteration": 5, "model_calls": 5, "sha": "old-sha"}
         self.assertFalse(should_continue(CONFIG, issue(), state(iteration=6), before, OWNER)[0])
         self.assertFalse(should_continue(CONFIG, issue(), state(calls=18), before, OWNER)[0])
+
+    def test_stops_if_rejection_is_not_json_serialization_failure(self):
+        bad = state()
+        bad["history"][-1]["reason"] = "HTTP 429 provider rate limit"
+        self.assertFalse(should_continue(
+            CONFIG, issue(), bad,
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
+
+    def test_stops_if_iteration_was_not_incremented_by_exactly_one(self):
+        self.assertFalse(should_continue(
+            CONFIG, issue(), state(iteration=6),
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
 
     def test_stops_if_latest_attempt_not_a_rejected_implementation(self):
         bad = state()
