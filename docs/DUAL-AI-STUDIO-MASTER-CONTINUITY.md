@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.12
+> **Version:** 1.0.13
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -503,21 +503,55 @@ Four additional offline regression tests cover: an empty-body 202 with a valid `
 
 The fix and its evidence are recorded in PR #8 comment #7472323467 and maintenance Issue #6 comment #7472323969. PR #8 remains Open, Ready for review, mergeable and unmerged. The authenticated workflow remains separate and manual-only. **No authenticated NVIDIA inference has been performed and no NVIDIA secret was exposed to these PR CI runs.** Mission #5 remains unchanged and paused at iteration 4/6.
 
+### 7.8 Product-goal revalidation and browser-to-agent integration milestone — 2026-12-07
+
+The North Star was rechecked against the live repository and the original project conversation. The project is **not** a response-conformance test harness. The diagnostic in PR #8 is one reliability prerequisite. The actual product is the complete browser-first Dual AI Studio user journey:
+
+**One user goal → ChatGPT Go specification/review → NVIDIA Nemotron bounded execution → GitHub durable state/evidence → isolated verification → Nemotron Ultra independent review → Draft PR → ChatGPT Go critique/controlled resume → visible completion state.**
+
+Recent work became too concentrated on diagnostic details and continuity formatting. Those tasks were useful prerequisites, but they do not constitute the finished product. The next execution phase is therefore explicitly reset toward product-level end-to-end integration.
+
+#### Live product and source-availability audit
+
+- Main contains the AUTO-AGENT runtime/workflows, policy, issue template, tests and operational documents. Its complete file tree contains no Chrome extension source, manifest, popup/options UI, service worker or ChatGPT bridge source.
+- All six current branches were checked: main, auto-agent/goal-1, auto-agent/goal-3, auto-agent/goal-5, diagnostics/nvidia-response-contract and docs/dual-ai-studio-master-continuity. None contains the editable extension source tree.
+- The user Library search found the Dual AI Studio conversation export, v2.2.5 Hindi update notes and a v2.2.5 package validation report, but not the actual extension ZIP/source. The validation report explicitly says it was not tested in the user's live Chrome session and that a real mission submission/Actions run had not yet been demonstrated by those screenshots.
+- Dropbox searches for the Dual AI Studio source/package returned no matching files. The current working container contains the conversation export only, not the extension ZIP or source package.
+- Consequently, the exact installed version, loaded folder, extension ID, source files and actual current Chrome runtime are not directly verifiable in this session. **Do not reconstruct or replace the working extension from memory.** The exact existing source/package must be recovered before consolidation or overwrite.
+
+#### Product milestone opened
+
+[Issue #9 — Complete Dual AI Studio browser-to-agent end-to-end integration](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9) is now the canonical product-level acceptance tracker. It is deliberately titled [PRODUCT], not [AUTO-ENG], so it cannot start a model implementation run merely by being opened.
+
+Issue #9 defines the end-to-end acceptance sequence:
+1. Recover and baseline the actual installed extension source/package, preserving extension identity and workspace/history storage.
+2. Inspect and safely consolidate the source into this same repository in a separate reviewed PR.
+3. Verify the real Chrome tab bridge, message-history import, composer, Nemotron response display, GitHub access and connection/error states.
+4. Submit a public-safe bounded mission from the extension, then verify Actions execution, persisted state, isolated verification, independent review and Draft PR creation.
+5. Review the Draft PR through ChatGPT Go and test controlled feedback/resume.
+6. Verify the user-visible dashboard/state and explicit no-auto-send/no-auto-merge/no-deploy boundaries.
+
+The issue-open event was live-checked: AUTO-AGENT run #47758922442 completed with conclusion skipped; no NVIDIA inference or autonomous mission was started by Issue #9.
+
+#### Directional decision
+
+PR #8 remains a prerequisite, not the product destination. Complete its owner-approved live response-contract diagnostic, then move directly into exact extension source recovery and the end-to-end browser integration acceptance criteria in Issue #9. Do not open more diagnostic-only work unless live evidence reveals a new blocker. Do not create a competing dashboard/product surface before the actual extension source has been recovered and assessed.
+
 ## 8. Roadmap — keep the sequence goal-aligned
 
 | Phase | Outcome | Status |
 |---|---|---|
 | M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Foundations and owner-gated CI are operational; canonical master continuity is in Draft PR #7 pending owner merge |
-| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Offline verification is green: 30/30 trusted-engine and 23/23 response-conformance tests pass in three successful PR CI runs; NVIDIA async HTTP 202 polling now handles NVCF-REQID and empty bodies; live model response compatibility remains untested; Mission #5 is paused pending that evidence |
-| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | Mission history/state plus Master Continuity v1.0.12 are stored on the canonical documentation branch in PR #7; PR #7 awaits owner merge; dedicated semantic memory not yet implemented |
+| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Core autonomous missions #1/#2 have completed through GitHub Actions, secret-free verification, Nemotron Ultra review and Draft PR creation. Offline verification now has 30/30 trusted-engine and 23/23 response-conformance tests across three successful PR CI runs; live model response compatibility remains untested; Mission #5 is paused pending that evidence |
+| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | Mission history/state plus Master Continuity v1.0.13 are stored on the canonical documentation branch in PR #7; PR #7 awaits owner merge; dedicated semantic memory not yet implemented |
 | M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | Staged/sequential handoffs partly implemented; response contract must be verified before expanding autonomy; full unattended ChatGPT worker intentionally excluded |
-| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Read-only owner/branch-gated PR CI and manual-only secret-bearing diagnostic are in PR #8; no merge/deploy without human approval |
+| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Read-only owner/branch-gated PR CI and manual-only secret-bearing diagnostic are in PR #8; three CI runs passed; Issue #9 requires live browser and user-to-deliverable evidence; no merge/deploy without human approval |
 | M5 — Intelligence evaluation | Repeatable ChatGPT vs Nemotron vs combined benchmark with tests and known outcomes | Planned, not implemented |
 
 ### 8.1 Immediate sequence
 
 1. Owner has confirmed that the exposed NVIDIA key was rotated and the GitHub Actions secret updated. Do not request or write the value into chat/GitHub.
-2. PR #8 is Open and Ready for review at head `711673deea3f972a1fd541f7471c19d5d5b5be2b`. Three successful PR CI runs now verify 30/30 trusted-engine tests and 23/23 conformance tests, including the async HTTP 202 polling fix. Human review and approve/merge PR #8.
+2. PR #8 is Open and Ready for review at head 711673deea3f972a1fd541f7471c19d5d5b5be2b. Three successful PR CI runs verify 30/30 trusted-engine tests and 23/23 conformance tests, including the async HTTP 202 polling fix. Human review and approve/merge PR #8.
 3. After owner-approved merge, manually run the NVIDIA response-conformance workflow from `main`. The workflow repeats offline tests before exposing the NVIDIA secret to the bounded probe.
 4. Examine sanitized finish reason, reasoning-token counts, response parser path, strict-schema channel results and HTTP rejections. Decide which request mode is compatible; do not infer compatibility from workflow success alone.
 5. If evidence justifies a runtime compatibility patch, create a separate trusted-maintenance PR with regression tests, protected bundle rebuild, checksum update and secret-free CI. Do not change Mission #5's three-file allowlist.
@@ -558,22 +592,23 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 
 ## 11. Current checkpoint — 2026-12-07
 
-- The full original `dual ai studio 1` export contains 82 messages and remains the source baseline for this curated, secret-free project record.
-- North Star remains unchanged: browser-first Dual AI Studio, ChatGPT Go as interactive architect/reviewer, NVIDIA Nemotron as bounded GitHub Actions engineering worker, and GitHub as the durable shared coordination plane. No paid OpenAI API, unattended ChatGPT worker, always-on local server, auto-merge or auto-deployment.
-- Canonical repository: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch `main`; live main HEAD remains `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- PR #2 and PR #4 remain Open/Draft/unmerged. PR #7 remains Open/Draft/unmerged and contains only this canonical continuity file; Master Continuity v1.0.12 is recorded on its documentation branch.
-- PR #8 remains Open/Ready for review/mergeable/unmerged at head `711673deea3f972a1fd541f7471c19d5d5b5be2b`. Its five-file diff has 1,021 additions and one deletion. Human review/approval is still pending.
-- PR #8 CI Runs #7 (`47686060499`), #8 (`47686157061`) and #10 (`47753280676`) completed successfully. Final Run #10 verifies the pinned runtime checksum, 30/30 trusted-engine tests, probe compilation, 23/23 conformance tests and credential-pattern check.
-- A source audit found and fixed the asynchronous HTTP 202 request-ID handling: `NVCF-REQID` header first; optional UUID body fallback; strict UUID validation before polling; graceful handling of empty 202 bodies. Four new offline tests cover these cases.
-- The fix is documented in PR #8 comment #7472323467 and maintenance Issue #6 comment #7472323969. PR description records three successful CI runs and 23/23 tests.
-- **No authenticated NVIDIA inference has been performed.** No NVIDIA secret was exposed to PR CI. The manual-only diagnostic is still gated on owner-approved merge and manual dispatch from `main`.
-- The owner attested that the previously exposed NVIDIA key was rotated and the GitHub Actions secret replaced. No key value was requested, read or stored.
-- Mission #3 / Issue #5 remains Open and paused at iteration 4/6, model_calls 4, status `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`. Four malformed JSON response attempts are recorded. No auditor source or test patch was accepted. The original goal, seven acceptance criteria, budgets and exact three-file allowlist are unchanged.
-- Maintenance Issue #6 remains Open with nine comments. The async 202 transport defect is fixed; actual model response compatibility remains untested.
-- Main `README.md` and `ACTIONS-SETUP.md` still carry the earlier 23/23 baseline; reconcile only after PR #4 receives owner review.
-- Extension v2.2.5 package history is recorded, but the installed Chrome version, exact current package/source and end-to-end browser workflow remain unverified. The exact source must be recovered before consolidation into this repository.
-- Continuity integrity repair in v1.0.8 restored the cut extension checkpoint sentence, the standalone update-log heading and Markdown inline-code formatting.
-- No trusted runtime, runtime bundle/checksum, main workflow, policy, mission state, deployment setting, PR #2, PR #4 or other project was changed during this step. No merge, deployment or live NVIDIA request was performed.
+- The full original dual ai studio 1 export contains 82 messages and remains the source baseline for this curated, secret-free project record.
+- **North Star:** browser-first Dual AI Studio in which ChatGPT Go is the interactive architect/specifier/reviewer; NVIDIA Nemotron is the bounded autonomous engineering worker; GitHub is the durable coordination plane; and the Chrome extension is the user-facing bridge for goal submission, context handoff, mission status and ChatGPT review/resume.
+- Strict cost/governance constraints remain frozen: zero additional OpenAI API spend, no unattended ChatGPT worker, no paid fallback, no always-on local server, no auto-merge or automatic deployment.
+- Canonical repository: manish91082-coder/dual-ai-autonomous-engine, public, default branch main; main HEAD remains 667dc6961f51440b9fc1889a38e0e2763415a17f.
+- Core autonomous lifecycle has been demonstrated by missions #1 and #2: GitHub Actions execution, separate secret-free verification, independent Nemotron Ultra review and automatic Draft PR creation. PR #2 and PR #4 remain Open/Draft/unmerged.
+- PR #8 remains Open/Ready for review/mergeable/unmerged at head 711673deea3f972a1fd541f7471c19d5d5b5be2b. Its five-file diff has 1,021 additions and one deletion. Formal owner review/approval is pending.
+- PR #8 CI Runs #7 (47686060499), #8 (47686157061) and #10 (47753280676) succeeded. Final Run #10 verifies the pinned runtime checksum, 30/30 trusted-engine tests, probe compilation, 23/23 response-conformance tests and credential-pattern check.
+- The async HTTP 202 request-ID defect in the diagnostic is fixed: use NVCF-REQID first, allow an optional UUID body fallback, handle empty 202 bodies and validate UUIDs before polling. **No authenticated NVIDIA inference has been performed.**
+- Product-level Issue #9 — Complete Dual AI Studio browser-to-agent end-to-end integration — is Open as a non-AUTO-ENG tracker. Its issue-open Actions run #47758922442 was skipped, so no model run was started. It covers source recovery, extension bridge, browser functions, mission submission, Actions execution, review handoff and visible state.
+- Exact v2.2.5 extension source/package was not found in main or any of the six current branches. The user Library contains the conversation export, update notes and a static package validation report, but not the ZIP/source. Dropbox searches returned no match. The active container contains the conversation export only, not the extension package.
+- Therefore installed Chrome version, extension ID, actual loaded source, live service-worker state and end-to-end browser behavior are **not directly verified** here. Do not reconstruct or overwrite the user's existing extension from memory. The exact loaded source/package must be recovered before safe consolidation.
+- Mission #3 / Issue #5 remains Open and paused at iteration 4/6, model_calls 4, status PATCH_REJECTED_OR_FAILED, last_test_status=NOT_RUN. Four malformed JSON response attempts are recorded. No auditor source or test patch was accepted. The original goal, seven acceptance criteria, budgets and exact three-file allowlist are unchanged.
+- Maintenance Issue #6 remains Open with nine comments. The live response-format/tool-call compatibility question is still pending the owner-approved diagnostic run.
+- Continuity direction reset: PR #8 is a prerequisite, not the end product. After the live response matrix, prioritize exact extension source recovery and Issue #9's end-to-end product acceptance. Do not spend further cycles on diagnostic-only refinements unless the live test proves another blocker.
+- Main README.md and ACTIONS-SETUP.md still carry the older 23/23 baseline; reconcile only after PR #4 owner review.
+- Master Continuity v1.0.13 is recorded on PR #7's documentation branch. PR #7 remains Open/Draft/unmerged and contains only the canonical continuity file.
+- No main branch, runtime bundle/checksum, production workflow, policy, Mission #5 state, deployment setting, PR #2, PR #4 or extension installation was modified in this product-direction review. No live NVIDIA request or deployment was performed.
 
 ## 12. Update log
 
@@ -600,6 +635,9 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-07 | Published Master Continuity v1.0.11 after rebuilding the entire update log as one continuous Markdown table. | Historical and new entries are contiguous; one final divider and one footer remain; no escaped inline-code delimiters or malformed checkpoint boundary. |
 | 2026-12-07 | Audited and fixed PR #8 NVIDIA async HTTP 202 polling: use NVCF-REQID first, tolerate empty response body, validate UUID request IDs and retain JSON-body fallback. | PR #8 head `711673deea3f972a1fd541f7471c19d5d5b5be2b`; Run #10 `47753280676` success; 30/30 trusted-engine and 23/23 conformance tests PASS; PR comment #7472323467; Issue #6 comment #7472323969; no live NVIDIA inference. |
 | 2026-12-07 | Published Master Continuity v1.0.12 with the async 202 response-polling correction and final PR #8 CI evidence. | Canonical file on `docs/dual-ai-studio-master-continuity`; PR #7 remains Draft/unmerged; no live inference or merge. |
+| 2026-12-07 | Revalidated the North Star against main, all six branches, the Library, Dropbox search and the prior conversation export; confirmed the exact extension package/source is not available in accessible project assets. | Main tree has no extension files; no branch contains extension source; Library has update notes/test report/transcript only; Dropbox and current container have no package. Do not reconstruct from memory. |
+| 2026-12-07 | Opened product-level Issue #9 for the complete browser-to-agent-to-review user journey and explicitly reset the next phase away from diagnostic-only work. | Issue #9 is [PRODUCT], not [AUTO-ENG]; opening run #47758922442 concluded skipped; no model execution. Acceptance criteria cover extension recovery, browser bridge, GitHub mission, evidence, ChatGPT review/resume and visible status. |
+| 2026-12-07 | Published Master Continuity v1.0.13 with the product-goal revalidation, source-recovery blocker and Issue #9 execution sequence. | Canonical file on docs/dual-ai-studio-master-continuity; PR #7 remains Draft/unmerged; main unchanged; no runtime, secret or mission-state change. |
 
 ---
 
