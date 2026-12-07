@@ -72,7 +72,7 @@ Never send prompts, conversation text, ChatGPT tab URLs/titles, browsing history
 
 This project uses an unpacked developer-mode extension. There is no Chrome Web Store update channel or enterprise managed update URL configured.
 
-A prior screenshot recorded v2.2.5 and an extension ID, but the current live Chrome profile has not been inspected in this session. Before any update, re-check the actual version, ID, profile and exact **Loaded from** directory in chrome://extensions. The repository package manifest intentionally records live_chrome_verified=false.
+Owner-supplied Chrome screenshots dated 2026-12-07 confirmed that v2.3.0 is now installed and enabled as an unpacked extension under the existing ID `bblogjmaoligcidaldejplhjnodplnmm`, using the previously recorded Loaded from folder. This verifies the version/identity snapshot only. It does not prove service-worker health, successful ChatGPT/NVIDIA connections, workspace/IndexedDB backup or full browser E2E. The package manifest intentionally remains `live_chrome_verified=false` until all product acceptance checks pass.
 
 ### Required owner-controlled update sequence
 
