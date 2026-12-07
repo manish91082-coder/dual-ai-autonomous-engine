@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `docs/dual-ai-studio-master-continuity`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.11
+> **Version:** 1.0.12
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -468,13 +468,48 @@ Mission #5 remains paused at iteration 4/6. Its original goal, seven acceptance 
 - Maintenance Issue #6 remains Open with eight investigation/verification comments. Its compatibility question is still unresolved pending the live response-contract matrix.
 - The continuity file itself had one malformed checkpoint line that joined the extension-source caveat to the update-log heading, plus 30 escaped inline-code delimiters in its later sections. This v1.0.8 revision repairs the cut sentence, restores the standalone update-log heading, and normalizes those Markdown delimiters. No project runtime or mission code was changed.
 
+### 7.7 NVIDIA async HTTP 202 polling correction — 2026-12-07
+
+A deeper source audit of PR #8 found a diagnostic defect in the asynchronous invocation path. The original probe attempted to decode the HTTP 202 response body first and only then looked for `requestId` / `request_id` JSON fields. It did not read NVIDIA's `NVCF-REQID` response header, and an empty 202 body would fail JSON decoding before the request ID could be used.
+
+The external documentation checks established:
+- The current Nemotron 3.5 Super VL API reference documents HTTP 202 as a pending invocation and directs clients to poll by request ID.
+- NVIDIA's integrate status-poll reference uses `GET https://integrate.api.nvidia.com/v1/status/{requestId}` and specifies a UUID path parameter of at most 36 characters.
+- NVIDIA's documented asynchronous invocation example reads `response.headers.get("NVCF-REQID")` and then polls the status URL.
+
+References:
+- https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/apireference
+- https://docs.api.nvidia.com/nim/reference/meta-llama-guard-4-12b-statuspolling
+- https://developer.nvidia.com/blog/generate-code-answer-queries-and-translate-text-with-leading-generative-ai-models/
+
+Correction committed to the existing PR #8 branch:
+- For HTTP 202, read `NVCF-REQID` first.
+- Treat the body as optional; decode it only as a backward-compatible fallback for a UUID `requestId` / `request_id` field.
+- Validate the request ID against the UUID shape before constructing a status-poll URL.
+- Return a sanitized missing/invalid-ID classification without sending a poll request when the ID is absent or malformed.
+- Preserve strict JSON response decoding for a fulfilled HTTP 200 inference response.
+
+Four additional offline regression tests cover: an empty-body 202 with a valid `NVCF-REQID`, JSON-body UUID fallback, malformed header ID rejection without polling, and status-poll UUID validation before network access.
+
+**Final PR #8 CI verification after the change:**
+- Run #10: https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47753280676
+- Commit: `711673deea3f972a1fd541f7471c19d5d5b5be2b`
+- Pinned runtime checksum: PASS.
+- Trusted-engine tests: **30/30 PASS**.
+- Probe compilation: PASS.
+- Response-conformance tests: **23/23 PASS**.
+- Credential-pattern check: PASS.
+- Overall workflow: `success`.
+
+The fix and its evidence are recorded in PR #8 comment #7472323467 and maintenance Issue #6 comment #7472323969. PR #8 remains Open, Ready for review, mergeable and unmerged. The authenticated workflow remains separate and manual-only. **No authenticated NVIDIA inference has been performed and no NVIDIA secret was exposed to these PR CI runs.** Mission #5 remains unchanged and paused at iteration 4/6.
+
 ## 8. Roadmap — keep the sequence goal-aligned
 
 | Phase | Outcome | Status |
 |---|---|---|
 | M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Foundations and owner-gated CI are operational; canonical master continuity is in Draft PR #7 pending owner merge |
-| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Offline verification is green: 30/30 trusted-engine and 19/19 response-probe tests pass in two PR CI runs; live NVIDIA response contract remains untested; Mission #5 is paused pending that evidence |
-| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | Mission history/state plus master continuity v1.0.7 are stored in GitHub; PR #7 awaits owner merge; dedicated semantic memory not yet implemented |
+| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Offline verification is green: 30/30 trusted-engine and 23/23 response-conformance tests pass in three successful PR CI runs; NVIDIA async HTTP 202 polling now handles NVCF-REQID and empty bodies; live model response compatibility remains untested; Mission #5 is paused pending that evidence |
+| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | Mission history/state plus Master Continuity v1.0.12 are stored on the canonical documentation branch in PR #7; PR #7 awaits owner merge; dedicated semantic memory not yet implemented |
 | M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | Staged/sequential handoffs partly implemented; response contract must be verified before expanding autonomy; full unattended ChatGPT worker intentionally excluded |
 | M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | Read-only owner/branch-gated PR CI and manual-only secret-bearing diagnostic are in PR #8; no merge/deploy without human approval |
 | M5 — Intelligence evaluation | Repeatable ChatGPT vs Nemotron vs combined benchmark with tests and known outcomes | Planned, not implemented |
@@ -482,7 +517,7 @@ Mission #5 remains paused at iteration 4/6. Its original goal, seven acceptance 
 ### 8.1 Immediate sequence
 
 1. Owner has confirmed that the exposed NVIDIA key was rotated and the GitHub Actions secret updated. Do not request or write the value into chat/GitHub.
-2. PR #8 is Open and Ready for review; its offline GitHub Actions run passed 30/30 trusted-engine tests and 19/19 conformance tests. Human-review and approve/merge PR #8.
+2. PR #8 is Open and Ready for review at head `711673deea3f972a1fd541f7471c19d5d5b5be2b`. Three successful PR CI runs now verify 30/30 trusted-engine tests and 23/23 conformance tests, including the async HTTP 202 polling fix. Human review and approve/merge PR #8.
 3. After owner-approved merge, manually run the NVIDIA response-conformance workflow from `main`. The workflow repeats offline tests before exposing the NVIDIA secret to the bounded probe.
 4. Examine sanitized finish reason, reasoning-token counts, response parser path, strict-schema channel results and HTTP rejections. Decide which request mode is compatible; do not infer compatibility from workflow success alone.
 5. If evidence justifies a runtime compatibility patch, create a separate trusted-maintenance PR with regression tests, protected bundle rebuild, checksum update and secret-free CI. Do not change Mission #5's three-file allowlist.
@@ -525,18 +560,20 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 
 - The full original `dual ai studio 1` export contains 82 messages and remains the source baseline for this curated, secret-free project record.
 - North Star remains unchanged: browser-first Dual AI Studio, ChatGPT Go as interactive architect/reviewer, NVIDIA Nemotron as bounded GitHub Actions engineering worker, and GitHub as the durable shared coordination plane. No paid OpenAI API, unattended ChatGPT worker, always-on local server, auto-merge or auto-deployment.
-- Canonical repository: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch `main`; live main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- PR #2 and PR #4 remain Open/Draft/unmerged. PR #7 remains Open/Draft/unmerged and contains only this canonical continuity file.
-- PR #8 remains Open/Ready for review/unmerged at head `74c45f3de15b9f9d333ff7bb74b13d1f5f8237d3`. Its five-file diff has 921 additions and one deletion. Live review queries found no submitted reviews or inline review threads.
-- PR #8 CI Run #7 (`47686060499`) and Run #8 (`47686157061`) both completed successfully. Each job passed the pinned runtime checksum, 30/30 trusted-engine tests, probe compilation, 19/19 conformance tests, and credential-pattern check. No authenticated NVIDIA inference was performed.
-- A PR #8 clarification comment (#7462753282) explicitly supersedes the earlier comment saying the 19 tests had not yet run; the two later CI runs provide the successful test evidence.
+- Canonical repository: `manish91082-coder/dual-ai-autonomous-engine`, public, default branch `main`; live main HEAD remains `667dc6961f51440b9fc1889a38e0e2763415a17f`.
+- PR #2 and PR #4 remain Open/Draft/unmerged. PR #7 remains Open/Draft/unmerged and contains only this canonical continuity file; Master Continuity v1.0.12 is recorded on its documentation branch.
+- PR #8 remains Open/Ready for review/mergeable/unmerged at head `711673deea3f972a1fd541f7471c19d5d5b5be2b`. Its five-file diff has 1,021 additions and one deletion. Human review/approval is still pending.
+- PR #8 CI Runs #7 (`47686060499`), #8 (`47686157061`) and #10 (`47753280676`) completed successfully. Final Run #10 verifies the pinned runtime checksum, 30/30 trusted-engine tests, probe compilation, 23/23 conformance tests and credential-pattern check.
+- A source audit found and fixed the asynchronous HTTP 202 request-ID handling: `NVCF-REQID` header first; optional UUID body fallback; strict UUID validation before polling; graceful handling of empty 202 bodies. Four new offline tests cover these cases.
+- The fix is documented in PR #8 comment #7472323467 and maintenance Issue #6 comment #7472323969. PR description records three successful CI runs and 23/23 tests.
+- **No authenticated NVIDIA inference has been performed.** No NVIDIA secret was exposed to PR CI. The manual-only diagnostic is still gated on owner-approved merge and manual dispatch from `main`.
 - The owner attested that the previously exposed NVIDIA key was rotated and the GitHub Actions secret replaced. No key value was requested, read or stored.
 - Mission #3 / Issue #5 remains Open and paused at iteration 4/6, model_calls 4, status `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`. Four malformed JSON response attempts are recorded. No auditor source or test patch was accepted. The original goal, seven acceptance criteria, budgets and exact three-file allowlist are unchanged.
-- Maintenance Issue #6 remains Open with eight comments. The response-format/tool-call compatibility question is not resolved until the owner-approved live diagnostic is executed and its sanitized report is reviewed.
+- Maintenance Issue #6 remains Open with nine comments. The async 202 transport defect is fixed; actual model response compatibility remains untested.
 - Main `README.md` and `ACTIONS-SETUP.md` still carry the earlier 23/23 baseline; reconcile only after PR #4 receives owner review.
 - Extension v2.2.5 package history is recorded, but the installed Chrome version, exact current package/source and end-to-end browser workflow remain unverified. The exact source must be recovered before consolidation into this repository.
-- Continuity integrity repair in v1.0.8: restored the cut extension-source checkpoint sentence, separated the update-log heading, and corrected 30 escaped inline-code delimiters in the later sections.
-- No project runtime, workflow, policy, secret, mission state, deployment setting or other PR was modified during this revalidation. No merge, deployment or authenticated inference was performed.
+- Continuity integrity repair in v1.0.8 restored the cut extension checkpoint sentence, the standalone update-log heading and Markdown inline-code formatting.
+- No trusted runtime, runtime bundle/checksum, main workflow, policy, mission state, deployment setting, PR #2, PR #4 or other project was changed during this step. No merge, deployment or live NVIDIA request was performed.
 
 ## 12. Update log
 
@@ -561,6 +598,8 @@ Read the complete file first. Verify the live repository, issues, PRs, latest Ac
 | 2026-12-07 | Published Master Continuity v1.0.9 with the direct GitHub PR #7 mergeability check recorded. | The direct PR resource reported `mergeable=true`, `mergeable_state=clean`; PR #7 remained Draft/unmerged and no owner approval was performed. |
 | 2026-12-07 | Published Master Continuity v1.0.10 after final structural validation of the update log and footer. | All new log entries are inside the single update-log table; one canonical footer; no escaped inline-code delimiters or malformed checkpoint boundary. |
 | 2026-12-07 | Published Master Continuity v1.0.11 after rebuilding the entire update log as one continuous Markdown table. | Historical and new entries are contiguous; one final divider and one footer remain; no escaped inline-code delimiters or malformed checkpoint boundary. |
+| 2026-12-07 | Audited and fixed PR #8 NVIDIA async HTTP 202 polling: use NVCF-REQID first, tolerate empty response body, validate UUID request IDs and retain JSON-body fallback. | PR #8 head `711673deea3f972a1fd541f7471c19d5d5b5be2b`; Run #10 `47753280676` success; 30/30 trusted-engine and 23/23 conformance tests PASS; PR comment #7472323467; Issue #6 comment #7472323969; no live NVIDIA inference. |
+| 2026-12-07 | Published Master Continuity v1.0.12 with the async 202 response-polling correction and final PR #8 CI evidence. | Canonical file on `docs/dual-ai-studio-master-continuity`; PR #7 remains Draft/unmerged; no live inference or merge. |
 
 ---
 
