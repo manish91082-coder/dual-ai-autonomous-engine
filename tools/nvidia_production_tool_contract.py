@@ -238,13 +238,14 @@ def analyze_response(
     changes = parsed.get("changes") if isinstance(parsed, dict) else None
     first_content = changes[0].get("content") if isinstance(changes, list) and changes and isinstance(changes[0], dict) else None
     if isinstance(raw_arguments, str):
-        if raw_arguments.startswith("{\\\""):
+        prefix = raw_arguments[:3]
+        if prefix[:1] == "{" and prefix[1:2] == '"':
             prefix_shape = "json_object_prefix"
-        elif raw_arguments.startswith("{\'") or raw_arguments.startswith("{ \'"):
+        elif prefix[:1] == "{" and prefix[1:2] == "'":
             prefix_shape = "python_dict_like_prefix"
-        elif raw_arguments.startswith("```"):
+        elif len(prefix) >= 3 and all(ord(char) == 96 for char in prefix[:3]):
             prefix_shape = "markdown_fence_prefix"
-        elif raw_arguments.startswith("\\ufeff"):
+        elif raw_arguments and ord(raw_arguments[0]) == 0xFEFF:
             prefix_shape = "bom_prefix"
         elif raw_arguments[:1].isspace():
             prefix_shape = "leading_whitespace"
