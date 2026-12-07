@@ -1,6 +1,11 @@
 import json
 import unittest
 
+try:
+    from engine import orchestrator as pinned_runtime
+except ImportError:
+    pinned_runtime = None
+
 from nvidia_production_tool_contract import (
     ALLOWED_PATHS,
     EXPECTED_NAME,
@@ -28,6 +33,30 @@ def valid_arguments():
         "blockers": [],
         "next_actions": ["Review sanitized protocol telemetry."],
     }
+
+
+class PinnedRuntimeParityTests(unittest.TestCase):
+    def test_exact_propose_tool_schema_matches_pinned_runtime_builder(self):
+        if pinned_runtime is None:
+            self.skipTest("Pinned runtime is loaded by the trusted CI reconstruction step.")
+        runtime_tools = pinned_runtime.changes_tool(ALLOWED_PATHS)
+        self.assertEqual(len(runtime_tools), 1)
+        function = runtime_tools[0]["function"]
+        self.assertEqual(function["name"], EXPECTED_NAME)
+        self.assertEqual(function["parameters"], TOOL_SCHEMA)
+
+    def test_primary_model_request_controls_match_pinned_runtime(self):
+        if pinned_runtime is None:
+            self.skipTest("Pinned runtime is loaded by the trusted CI reconstruction step.")
+        options = pinned_runtime.model_request_options(MODEL)
+        self.assertEqual(options["temperature"], 1.0)
+        self.assertEqual(options["top_p"], 0.95)
+        self.assertIs(options["stream"], False)
+        self.assertEqual(
+            options["chat_template_kwargs"],
+            {"enable_thinking": True, "force_nonempty_content": True},
+        )
+        self.assertEqual(options["reasoning_effort"], "high")
 
 
 class ProductionRequestTests(unittest.TestCase):
