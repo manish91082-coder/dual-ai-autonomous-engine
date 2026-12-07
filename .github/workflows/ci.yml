@@ -43,6 +43,26 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate workflow JSON allowlists
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib, re
+          path = pathlib.Path(".github/workflows/ci.yml")
+          source = path.read_text(encoding="utf-8")
+          matches = re.findall(r"fromJSON\\('([^']*)'\\)", source)
+          if not matches:
+              raise SystemExit("Expected at least one JSON allowlist in ci.yml")
+          for index, payload in enumerate(matches, start=1):
+              parsed = json.loads(payload)
+              if not isinstance(parsed, list) or not parsed or not all(isinstance(item, str) for item in parsed):
+                  raise SystemExit(f"Invalid branch allowlist #{index}")
+              if len(parsed) != len(set(parsed)):
+                  raise SystemExit(f"Duplicate branch in allowlist #{index}")
+          print(f"PASS: {len(matches)} workflow JSON allowlists parse and contain unique string entries.")
+          PY
+
       - name: Reconstruct pinned trusted runtime and verify checksum
         shell: bash
         run: |
