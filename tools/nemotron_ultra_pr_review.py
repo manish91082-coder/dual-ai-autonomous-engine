@@ -817,3 +817,104 @@ def run_review(
     if not isinstance(issue, dict):
         raise GateError("task_contract_unavailable")
     pr_body = _safe_text(pr_before.get("body", ""))
+    issue_body = _safe_text(issue.get("body", ""))
+    diff = github.get_text(f"/pulls/{pr_number}", "application/vnd.github.v3.diff")
+    if len(diff.encode("utf-8")) > MAX_DIFF_BYTES:
+        raise GateError("diff_exceeds_limit")
+    diff_hash = sha256_text(diff)
+    user_prompt = build_user_prompt(pr_number, expected_head, pr_body, issue_body, diff, ci_run)
+    payload = nvidia_call(nvidia_api_key, build_nvidia_request(user_prompt))
+    review = extract_review(payload)
+    # Pin check after inference; stale output is discarded and never posted.
+    pr_after = github.get_json(f"/pulls/{pr_number}")
+    validate_pr(pr_after, expected_head)
+    ci_run_after = _get_run_record(github, expected_head)
+    if ci_run_after["id"] != ci_run["id"]:
+        raise GateError("validation_evidence_changed_during_review")
+    report = {
+        "schema_version": 1,
+        "status": "completed",
+        "pr_number": pr_number,
+        "head_sha": expected_head,
+        "diff_sha256": diff_hash,
+        "ci_run": ci_run,
+        "workflow_run_id": int(run_id) if str(run_id).isdigit() else None,
+        "trigger_comment_id": trigger_comment_id,
+        "model": MODEL,
+        "review": review,
+        "publication": "issue_comment_only",
+        "human_decision_required": True,
+        "pr_code_executed": False,
+    }
+    github.post_comment(pr_number, render_comment(report))
+    return report
+
+
+def write_report(path: str, report: dict[str, Any]) -> None:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+
+def write_summary(report: dict[str, Any]) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+    lines = [
+        "## Read-only Nemotron Ultra PR review",
+        "",
+        f"- Status: {report.get('status')}",
+        f"- Reason: {report.get('reason', 'none')}",
+        f"- PR: {report.get('pr_number', 'n/a')}",
+        f"- Head SHA: {report.get('head_sha', 'n/a')}",
+        f"- Diff SHA-256: {report.get('diff_sha256', 'n/a')}",
+        f"- Validation run: {report.get('ci_run', {}).get('id', 'n/a')}",
+        f"- Model: {MODEL}",
+        "- Publication mode: issue_comment only; no review-state, source, merge or deployment mutation.",
+    ]
+    with open(summary_path, "a", encoding="utf-8") as summary:
+        summary.write("\n".join(lines) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--event", required=True, help="GitHub event payload JSON path")
+    parser.add_argument("--report", required=True, help="Sanitized JSON report output path")
+    args = parser.parse_args(argv)
+    report: dict[str, Any]
+    try:
+        event_text = Path(args.event).read_text(encoding="utf-8")
+        event = json.loads(event_text)
+        repository = os.environ.get("GITHUB_REPOSITORY", "")
+        run_id = os.environ.get("GITHUB_RUN_ID", "")
+        github_token = os.environ.get("GITHUB_TOKEN", "")
+        nvidia_api_key = os.environ.get("NVIDIA_API_KEY", "")
+        if not nvidia_api_key:
+            raise GateError("nvidia_credential_unavailable")
+        github = GitHubClient(github_token, repository)
+        report = run_review(event, repository, run_id, github, nvidia_api_key)
+        exit_code = 0
+    except GateError as exc:
+        report = {"schema_version": 1, "status": "blocked", "reason": str(exc), "human_decision_required": True}
+        exit_code = 2
+    except ProtocolError as exc:
+        report = {"schema_version": 1, "status": "incomplete", "reason": str(exc), "human_decision_required": True}
+        exit_code = 2
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        report = {"schema_version": 1, "status": "incomplete", "reason": "local_input_or_output_error", "human_decision_required": True}
+        exit_code = 2
+    except Exception:
+        report = {"schema_version": 1, "status": "incomplete", "reason": "unexpected_internal_error", "human_decision_required": True}
+        exit_code = 2
+    try:
+        write_report(args.report, report)
+        write_summary(report)
+    except OSError:
+        print("Review report could not be written.", file=sys.stderr)
+        return 2
+    print(json.dumps({"status": report.get("status"), "reason": report.get("reason", "none"), "report_written": True}, sort_keys=True))
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
