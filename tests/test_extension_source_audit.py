@@ -160,6 +160,32 @@ class ExtensionSourceAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "archive_base64_invalid"):
             audit_repository(self.root)
 
+    def test_malformed_manifest_json_is_an_integrity_finding(self):
+        path = self.root / "extension/package-manifest.json"
+        path.write_text("{not-json", encoding="utf-8")
+        with self.assertRaisesRegex(Exception, "manifest_json_invalid"):
+            audit_repository(self.root)
+
+    def test_corrupt_deflated_stream_is_rejected(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(SOURCE_ROOT, b"")
+            archive.writestr(SOURCE_ROOT + "manifest.json", b"A" * 4096)
+            archive.writestr(SOURCE_ROOT + "README.md", b"B" * 4096)
+        payload = buffer.getvalue()
+        with zipfile.ZipFile(io.BytesIO(payload), "r") as archive:
+            info = archive.getinfo(SOURCE_ROOT + "manifest.json")
+        changed = bytearray(payload)
+        name_length, extra_length = struct.unpack_from("<HH", changed, info.header_offset + 26)
+        data_start = info.header_offset + 30 + name_length + extra_length
+        changed[data_start] ^= 0xFF
+        _make_repo(self.root, bytes(changed), {
+            "archive_entries": 3,
+            "expanded_bytes": 8192,
+        })
+        with self.assertRaisesRegex(Exception, "zip_crc_check_failed"):
+            audit_repository(self.root)
+
     def test_archive_sha256_mismatch_is_rejected(self):
         path = self.root / "extension/package-manifest.json"
         manifest = json.loads(path.read_text("utf-8"))
