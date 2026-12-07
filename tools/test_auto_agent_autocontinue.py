@@ -1,6 +1,6 @@
 import unittest
 
-from auto_agent_autocontinue import should_continue
+from auto_agent_autocontinue import dispatch_lock_marker, should_continue
 
 
 OWNER = "manish91082-coder"
@@ -96,6 +96,12 @@ class AutocontinuePolicyTests(unittest.TestCase):
         bad = state()
         bad["history"] = [{"iteration": 5, "phase": "implementation_attempt_started"}]
         self.assertFalse(should_continue(CONFIG, issue(), bad, {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
+
+    def test_dispatch_lock_marker_is_unique_and_validated(self):
+        self.assertEqual(dispatch_lock_marker("47810000000"),
+                         "<!-- DUAL-AI-AUTOPILOT-DISPATCH:47810000000 -->")
+        with self.assertRaisesRegex(ValueError, "invalid_workflow_run_id"):
+            dispatch_lock_marker("not-a-run-id")
 
     def test_stops_if_goal_contract_is_missing_or_unparseable(self):
         bad_issue = issue("no machine contract")
