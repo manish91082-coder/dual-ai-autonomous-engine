@@ -346,7 +346,7 @@ class DispatchSmokeTests(unittest.TestCase):
             calls.append(True)
             return dispatch_response(workflow_run_id=True)
 
-        with self.assertRaisesRegex(ValueError, "dispatch_response_missing_workflow_run_id"):
+        with self.assertRaisesRegex(ValueError, "dispatch_response_invalid_workflow_run_id"):
             dispatch_and_wait(
                 repository=REPOSITORY,
                 workflow_file=WORKFLOW,
