@@ -163,6 +163,67 @@ class ProductionResponseTests(unittest.TestCase):
         self.assertEqual(result["case_result"], "truncated")
         self.assertFalse(result["native_tool_contract_valid"])
 
+    def test_prompt_override_and_reasoning_effort_preserve_runtime_envelope(self):
+        body = build_request_body(
+            system_prompt="synthetic system",
+            user_prompt="synthetic user",
+            reasoning_effort="low",
+        )
+        self.assertEqual(body["messages"][0]["content"], "synthetic system")
+        self.assertEqual(body["messages"][1]["content"], "synthetic user")
+        self.assertEqual(body["reasoning_effort"], "low")
+        self.assertEqual(body["temperature"], 1.0)
+        self.assertEqual(body["top_p"], 0.95)
+        self.assertEqual(body["max_tokens"], 12000)
+        self.assertEqual(body["tools"][0]["function"]["parameters"], TOOL_SCHEMA)
+
+    def test_analyzer_records_safe_json_error_signature(self):
+        malformed = "{ 'summary': 'not strict JSON' }"
+        payload = {
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {"tool_calls": [{
+                    "function": {"name": EXPECTED_NAME, "arguments": malformed}
+                }]},
+            }]
+        }
+        result = analyze_response(payload)
+        self.assertEqual(result["tool_arguments_parse_status"], "invalid_json")
+        self.assertEqual(result["tool_arguments_prefix_shape"], "python_dict_like_prefix")
+        self.assertIsInstance(result["json_error_position"], int)
+        self.assertIsInstance(result["json_error_line"], int)
+        self.assertIsInstance(result["json_error_column"], int)
+        self.assertNotIn(malformed, repr(result))
+
+    def test_analyzer_reports_valid_message_content_fallback_separately(self):
+        content = "prefix " + json.dumps(valid_arguments()) + " suffix"
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": content, "tool_calls": []},
+            }]
+        }
+        result = analyze_response(payload)
+        self.assertEqual(result["message_content_chars"], len(content))
+        self.assertEqual(result["content_fallback_parse_status"], "valid_object")
+        self.assertTrue(result["content_fallback_schema_valid"])
+        self.assertEqual(result["content_fallback_prefix_shape"], "json_object_prefix")
+        self.assertNotIn(content, repr(result))
+
+    def test_analyzer_records_malformed_content_fallback_signature(self):
+        content = "{ 'summary': 'not strict JSON' }"
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": content, "tool_calls": []},
+            }]
+        }
+        result = analyze_response(payload)
+        self.assertEqual(result["content_fallback_parse_status"], "invalid_json")
+        self.assertEqual(result["content_fallback_prefix_shape"], "python_dict_like_prefix")
+        self.assertIsInstance(result["content_fallback_error_position"], int)
+        self.assertNotIn(content, repr(result))
+
     def test_analyzer_detects_invalid_json_without_echoing_it(self):
         secretish = "{'not': 'valid json'}"
         payload = {
