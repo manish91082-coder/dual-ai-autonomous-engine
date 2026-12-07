@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "owner_login": "manish91082-coder",
+  "max_iterations_ceiling": 8,
+  "max_model_calls": 18,
+  "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
+  "required_last_test_status": "NOT_RUN",
+  "max_one_dispatch_per_completed_run": true,
+  "auto_send": false,
+  "auto_merge": false,
+  "auto_deploy": false,
+  "human_approval_required_for_merge_and_deploy": true
+}
