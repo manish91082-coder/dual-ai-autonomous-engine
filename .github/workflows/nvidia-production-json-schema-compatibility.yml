@@ -1,0 +1,54 @@
+name: NVIDIA production JSON-schema compatibility probe
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nvidia-production-json-schema-compatibility
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: >-
+      (
+        github.event_name == 'workflow_dispatch' &&
+        github.actor == 'manish91082-coder' &&
+        github.ref == 'refs/heads/main'
+      ) ||
+      (
+        github.event_name == 'issue_comment' &&
+        github.event.issue.number == 6 &&
+        github.event.issue.pull_request == null &&
+        github.event.comment.user.login == 'manish91082-coder' &&
+        github.event.comment.user.id == 283637475 &&
+        contains(github.event.comment.body, '<!-- DUAL-AI-JSON-SCHEMA-PROBE:RUN v1 -->')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout canonical main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run offline compatibility tests (no credentials, no network)
+        run: python -m unittest discover -s tools -p 'test_nvidia_schema_compatibility_probe.py' -v
+
+      - name: Compare exact production tool schema with strict JSON-schema mode
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/nvidia_schema_compatibility_probe.py
