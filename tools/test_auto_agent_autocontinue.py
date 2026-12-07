@@ -1,0 +1,91 @@
+import unittest
+
+from auto_agent_autocontinue import should_continue
+
+
+OWNER = "manish91082-coder"
+CONFIG = {
+    "enabled": True,
+    "owner_login": OWNER,
+    "max_iterations_ceiling": 8,
+    "max_model_calls": 18,
+    "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
+    "required_last_test_status": "NOT_RUN",
+}
+
+
+def issue(body=None):
+    return {
+        "number": 5,
+        "title": "[AUTO-ENG] Example bounded mission",
+        "state": "open",
+        "user": {"login": OWNER},
+        "body": body or '<!-- AUTO-AGENT:BEGIN -->\n{"goal":"test","max_iterations":6}\n<!-- AUTO-AGENT:END -->',
+    }
+
+
+def state(iteration=5, calls=5, status="PATCH_REJECTED_OR_FAILED"):
+    return {
+        "issue_number": 5,
+        "iteration": iteration,
+        "model_calls": calls,
+        "status": status,
+        "last_test_status": "NOT_RUN",
+        "_blob_sha": "new-sha",
+        "history": [{"iteration": iteration, "phase": "implementation_attempt_rejected"}],
+    }
+
+
+class AutocontinuePolicyTests(unittest.TestCase):
+    def test_dispatches_one_next_iteration_after_new_persisted_rejection(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertEqual(should_continue(CONFIG, issue(), state(), before, OWNER),
+                         (True, "bounded_continuation_approved", 6))
+
+    def test_stops_when_disabled(self):
+        config = dict(CONFIG, enabled=False)
+        ok, reason, next_iteration = should_continue(config, issue(), state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)
+        self.assertFalse(ok)
+        self.assertEqual(reason, "autopilot_disabled")
+        self.assertIsNone(next_iteration)
+
+    def test_stops_for_non_owner_actor_or_non_owner_issue(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(), before, "random-user")[0])
+        other = issue()
+        other["user"] = {"login": "random-user"}
+        self.assertFalse(should_continue(CONFIG, other, state(), before, OWNER)[0])
+
+    def test_stops_for_non_auto_eng_closed_or_mismatched_issue(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        other = issue()
+        other["title"] = "Ordinary issue"
+        self.assertFalse(should_continue(CONFIG, other, state(), before, OWNER)[0])
+        closed = issue()
+        closed["state"] = "closed"
+        self.assertFalse(should_continue(CONFIG, closed, state(), before, OWNER)[0])
+        self.assertFalse(should_continue(CONFIG, issue(), dict(state(), issue_number=9), before, OWNER)[0])
+
+    def test_stops_when_state_not_new_or_status_not_retryable(self):
+        before = {"iteration": 5, "model_calls": 5, "sha": "new-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(), before, OWNER)[0])
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(status="VERIFYING"), before, OWNER)[0])
+
+    def test_stops_at_issue_iteration_or_model_call_budget(self):
+        before = {"iteration": 5, "model_calls": 5, "sha": "old-sha"}
+        self.assertFalse(should_continue(CONFIG, issue(), state(iteration=6), before, OWNER)[0])
+        self.assertFalse(should_continue(CONFIG, issue(), state(calls=18), before, OWNER)[0])
+
+    def test_stops_if_latest_attempt_not_a_rejected_implementation(self):
+        bad = state()
+        bad["history"] = [{"iteration": 5, "phase": "implementation_attempt_started"}]
+        self.assertFalse(should_continue(CONFIG, issue(), bad, {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
+
+    def test_stops_if_goal_contract_is_missing_or_unparseable(self):
+        bad_issue = issue("no machine contract")
+        self.assertFalse(should_continue(CONFIG, bad_issue, state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
