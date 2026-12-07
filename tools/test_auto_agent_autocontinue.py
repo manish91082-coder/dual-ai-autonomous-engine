@@ -1,7 +1,11 @@
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from auto_agent_autocontinue import dispatch_lock_marker, parse_goal_contract, should_continue
+from auto_agent_autocontinue import dispatch_lock_marker, load_policy, parse_goal_contract, should_continue
 
 
 OWNER = "manish91082-coder"
@@ -44,6 +48,13 @@ def state(iteration=5, calls=5, status="PATCH_REJECTED_OR_FAILED"):
 
 
 class AutocontinuePolicyTests(unittest.TestCase):
+    def test_policy_can_be_loaded_from_staged_runner_temp_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "autopilot-policy.json"
+            path.write_text(json.dumps(CONFIG), encoding="utf-8")
+            with patch.dict(os.environ, {"AUTOPILOT_POLICY_PATH": str(path)}):
+                self.assertEqual(load_policy()["owner_login"], OWNER)
+
     def test_dispatches_one_next_iteration_after_new_persisted_rejection(self):
         before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
         self.assertEqual(should_continue(CONFIG, issue(), state(), before, OWNER),
