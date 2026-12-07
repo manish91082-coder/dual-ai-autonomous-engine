@@ -195,6 +195,35 @@ class ProductionResponseTests(unittest.TestCase):
         self.assertIsInstance(result["json_error_column"], int)
         self.assertNotIn(malformed, repr(result))
 
+    def test_analyzer_reports_valid_message_content_fallback_separately(self):
+        content = "prefix " + json.dumps(valid_arguments()) + " suffix"
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": content, "tool_calls": []},
+            }]
+        }
+        result = analyze_response(payload)
+        self.assertEqual(result["message_content_chars"], len(content))
+        self.assertEqual(result["content_fallback_parse_status"], "valid_object")
+        self.assertTrue(result["content_fallback_schema_valid"])
+        self.assertEqual(result["content_fallback_prefix_shape"], "json_object_prefix")
+        self.assertNotIn(content, repr(result))
+
+    def test_analyzer_records_malformed_content_fallback_signature(self):
+        content = "{ 'summary': 'not strict JSON' }"
+        payload = {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"content": content, "tool_calls": []},
+            }]
+        }
+        result = analyze_response(payload)
+        self.assertEqual(result["content_fallback_parse_status"], "invalid_json")
+        self.assertEqual(result["content_fallback_prefix_shape"], "python_dict_like_prefix")
+        self.assertIsInstance(result["content_fallback_error_position"], int)
+        self.assertNotIn(content, repr(result))
+
     def test_analyzer_detects_invalid_json_without_echoing_it(self):
         secretish = "{'not': 'valid json'}"
         payload = {
