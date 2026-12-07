@@ -177,6 +177,25 @@ def _safe_nonnegative_int(value: Any) -> int | None:
     return value if type(value) is int and value >= 0 else None
 
 
+def _classify_prefix(value: Any) -> str:
+    if not isinstance(value, str):
+        return "not_string"
+    prefix = value[:3]
+    if prefix[:1] == "{" and prefix[1:2] == '"':
+        return "json_object_prefix"
+    if prefix[:1] == "{" and (
+        prefix[1:2] == "'" or (prefix[1:2] == " " and prefix[2:3] == "'")
+    ):
+        return "python_dict_like_prefix"
+    if len(prefix) >= 3 and all(ord(char) == 96 for char in prefix[:3]):
+        return "markdown_fence_prefix"
+    if value and ord(value[0]) == 0xFEFF:
+        return "bom_prefix"
+    if value[:1].isspace():
+        return "leading_whitespace"
+    return "other"
+
+
 def analyze_response(
     payload: dict[str, Any],
     http_status: int = 200,
@@ -190,6 +209,33 @@ def analyze_response(
     message = choice.get("message")
     if not isinstance(message, dict):
         message = {}
+    raw_content = message.get("content")
+    message_content_chars = len(raw_content) if isinstance(raw_content, str) else None
+    content_candidate = None
+    content_fallback_status = "missing_payload"
+    content_fallback_error_position = None
+    content_fallback_error_line = None
+    content_fallback_error_column = None
+    content_parsed = None
+    if isinstance(raw_content, str):
+        start = raw_content.find("{")
+        end = raw_content.rfind("}")
+        content_candidate = (
+            raw_content[start:end + 1]
+            if start >= 0 and end >= start
+            else raw_content
+        )
+        try:
+            content_parsed = json.loads(content_candidate)
+            content_fallback_status = (
+                "valid_object" if isinstance(content_parsed, dict) else "non_object_json"
+            )
+        except json.JSONDecodeError as exc:
+            content_fallback_status = "invalid_json"
+            content_fallback_error_position = exc.pos
+            content_fallback_error_line = exc.lineno
+            content_fallback_error_column = exc.colno
+    content_schema_valid = validate_arguments(content_parsed)
     raw_calls = message.get("tool_calls")
     calls = raw_calls if isinstance(raw_calls, list) else []
     matching = []
@@ -237,24 +283,8 @@ def analyze_response(
         usage = {}
     changes = parsed.get("changes") if isinstance(parsed, dict) else None
     first_content = changes[0].get("content") if isinstance(changes, list) and changes and isinstance(changes[0], dict) else None
-    if isinstance(raw_arguments, str):
-        prefix = raw_arguments[:3]
-        if prefix[:1] == "{" and prefix[1:2] == '"':
-            prefix_shape = "json_object_prefix"
-        elif prefix[:1] == "{" and (
-            prefix[1:2] == "'" or (prefix[1:2] == " " and prefix[2:3] == "'")
-        ):
-            prefix_shape = "python_dict_like_prefix"
-        elif len(prefix) >= 3 and all(ord(char) == 96 for char in prefix[:3]):
-            prefix_shape = "markdown_fence_prefix"
-        elif raw_arguments and ord(raw_arguments[0]) == 0xFEFF:
-            prefix_shape = "bom_prefix"
-        elif raw_arguments[:1].isspace():
-            prefix_shape = "leading_whitespace"
-        else:
-            prefix_shape = "other"
-    else:
-        prefix_shape = "not_string"
+    prefix_shape = _classify_prefix(raw_arguments)
+    content_prefix_shape = _classify_prefix(content_candidate)
     return {
         "case": case_name,
         "case_result": case_result,
@@ -264,6 +294,13 @@ def analyze_response(
         "expected_tool_count": len(matching),
         "tool_arguments_parse_status": parse_status,
         "tool_arguments_prefix_shape": prefix_shape,
+        "message_content_chars": message_content_chars,
+        "content_fallback_parse_status": content_fallback_status,
+        "content_fallback_prefix_shape": content_prefix_shape,
+        "content_fallback_error_position": content_fallback_error_position,
+        "content_fallback_error_line": content_fallback_error_line,
+        "content_fallback_error_column": content_fallback_error_column,
+        "content_fallback_schema_valid": content_schema_valid,
         "json_error_position": parse_error_position,
         "json_error_line": parse_error_line,
         "json_error_column": parse_error_column,
