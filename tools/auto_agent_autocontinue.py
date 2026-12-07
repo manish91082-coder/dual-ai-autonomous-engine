@@ -202,7 +202,7 @@ def continue_once() -> int:
         return 0
 
     lock_body = (
-        marker + "\\n"
+        marker + "\n"
         + f"**DUAL AI STUDIO AUTOPILOT:** A one-dispatch lock is set for workflow run {current_run}. "
         + "The controller is submitting one bounded continuation; duplicate dispatch from this run is blocked."
     )
@@ -213,7 +213,7 @@ def continue_once() -> int:
         "inputs": {"issue_number": str(issue_number)},
     })
     accepted_body = (
-        marker + "\\n"
+        marker + "\n"
         + f"**DUAL AI STUDIO AUTOPILOT:** GitHub accepted one continuation dispatch for Issue #{issue_number}. "
         + f"The preceding response was rejected with an allowlisted JSON parser error; persisted iteration is "
         + f"{state['iteration']}. The next run remains within the issue iteration/model-call budget. "
