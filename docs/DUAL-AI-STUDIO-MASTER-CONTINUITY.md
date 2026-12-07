@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.40
+> **Version:** 1.0.41
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -245,7 +245,7 @@ Pinned runtime v4x SHA-256:
 
 The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable `engine/` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
 
-### 6.1 Existing pull requests (live state at v1.0.40)
+### 6.1 Existing pull requests (live state at v1.0.41)
 
 | PR | Purpose | Current live status |
 |---|---|---|
@@ -253,6 +253,8 @@ The runtime is reconstructed and checksum-verified in GitHub Actions. The curren
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged; do not treat branch-only README as main |
 | [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Merged 2026-12-07; merge commit `1ef9d8f7f0feeb61f36a2b40db7183d2b8f0fcec`; bootstrap code active and proven |
 | [#22](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/22) | Handle successful workflow_dispatch with empty response body | Merged 2026-12-07; merge commit `2ad2638f97aa224bd06beeed2ca6de4e9ea5a4bd`; sender #47833013800 and receiver #47833040595 both PASS |
+| [#24](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/24) | Chrome-first README, extension release/update and owner setup guide | Open, Ready, mergeable; extension validation Run #47834744668 PASS; v2.2.6 and v2.3.0 inspection artifacts uploaded (30-day retention); main CI selector skipped this docs-only branch |
+| [#25](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/25) | First-mission empty-baseline continuation fix | Open, Ready, mergeable; Run #47835429006 PASS; controller tests 18/18, engine 30/30, response-contract 23/23, parser 16/16, context 4/4, 5 JSON allowlists PASS |
 
 Merged foundation PRs include #7, #8, #10, #12, #14, #15, #16, #17, #18, #19 and #20. PRs #10/#12/#14 provide the extension provenance, patch/materialization and v2.3.0 control-channel source now present in `main`.
 
@@ -837,7 +839,7 @@ The one-time bounded autopilot is now in place for future owner-created AUTO-ENG
 
 **ChatGPT Go constraint:** OpenAI's official Help Center states that ChatGPT Go does not include API usage and that API usage is billed independently: https://help.openai.com/en/articles/11989085-what-is-chatgpt-go. Therefore the ChatGPT Go UI cannot be invoked as a free GitHub Actions backend. Preserve manual ChatGPT Go review under the zero-extra-API-spend policy; use Nemotron Ultra as the automated independent reviewer. Final merge/deploy remains a human action.
 
-## 11. Current checkpoint — 2026-12-07 (v1.0.40)
+## 11. Current checkpoint — 2026-12-07 (v1.0.41)
 
 ### Project goal and definition of success
 
@@ -878,18 +880,20 @@ The intended complete loop is:
 - Foundation PRs #7, #8, #10, #12, #14 and #15–#22 are merged into `main`. PR #22 resolved the empty-body response observed in the first live dispatch attempt; the second live sender/receiver verification passed.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
-- Root `README.md` is a known product-positioning debt: it still foregrounds AUTO-AGENT rather than the Chrome-first Dual AI Studio ecosystem. Correct it in a separate, narrowly scoped documentation PR after the immediate bootstrap; do not let a README rewrite displace browser E2E work.
+- Root `README.md`, `extension/README.md` and `ACTIONS-SETUP.md` have a Chrome-first documentation proposal in PR #24. Do not treat those branch-only docs as merged until the owner merges PR #24; its extension validation and artifacts already pass.
 
-### Fresh AUTO-ENG mission #23 — Chrome extension source integrity
+### AUTO-ENG mission #23 — Chrome extension source integrity (first attempt blocked safely)
 
 [Issue #23: Build a read-only Chrome extension source archive auditor](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/23)
 
-- Owner-authored issue opened at 2026-12-07 13:44:03Z; workflow [Run #47833779499](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47833779499) triggered from the `issues` event on `main`.
-- Current observed phase: **Iteration 1/4, Nemotron implementation step in progress**. Preflight passed: trusted runtime checksum, controller/policy staging, pre-attempt mission checkpoint and implementation reasoning overlay.
-- Scope is only `tools/extension_source_audit.py`, `tests/__init__.py` and `tests/test_extension_source_audit.py`. It is a read-only CLI for the immutable v2.2.5 archive: strict 29-part Base64 inventory, SHA-256, ZIP CRC, entry/file/expanded-byte metadata and safe path checks.
-- Explicit prohibitions: no archive extraction/writes, network, subprocess, shell, secrets, package-manifest mutation, patch/materializer/validator changes, Chrome profile writes, extension reload, ID changes or IndexedDB/workspace access.
-- Contract budget: 4 iterations. This is a fresh mission; Mission #5 remains exhausted at 6/6 and is not reused.
-- No implementation, secret-free verification, independent Ultra review or Draft PR is claimed yet. Record the exact terminal run/PR evidence after workflow completion.
+- Owner-authored issue opened at 2026-12-07 13:44:03Z; first workflow [Run #47833779499](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47833779499) triggered from the `issues` event on `main`.
+- Trusted runtime checksum, controller/policy staging, pre-attempt checkpoint and low reasoning overlay all passed.
+- Nemotron iteration 1 made one model call and was rejected with `JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)`. The workflow durably persisted iteration 1 / model_calls 1 / `PATCH_REJECTED_OR_FAILED` / `last_test_status=NOT_RUN`; no source patch was accepted. No fresh-run verification or Ultra review ran.
+- The snapshot correctly recorded no pre-existing state: iteration `-1`, model calls `0`, empty state SHA. The continuation controller then stopped safely because its strict exact +1 test did not allow the legitimate first-run sentinel transition `-1 → 1`.
+- Issue #23 contract remains 4 iterations; one iteration is consumed and must not be reset or replayed. Remaining budget is three iterations subject to model-call/policy ceilings.
+- [PR #25](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/25) contains the narrow controller correction: only an exactly empty baseline (-1/0/empty SHA) may continue after a newly persisted iteration 1; it retains all other state, new SHA, model-call, status, test-state, phase, reason, issue, budget, lock and concurrency checks. Iteration 2 from an empty baseline remains rejected.
+- PR #25 CI [Run #47835429006](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47835429006) passed: 18/18 controller tests, 30/30 engine tests, 23/23 response-contract, 16/16 production/parser, 4/4 context; five workflow JSON allowlists, runtime checksum and credential scan PASS.
+- **Pending owner gate:** review/merge PR #25. After it is on `main`, resume Issue #23 once through the owner-authored `<!-- AUTO-AGENT-RESUME -->` path, preserving iteration 1 and targeting iteration 2. Do not reset state or invoke Mission #5.
 
 ### PR #21 — merged dispatch bootstrap and first live evidence
 
@@ -939,7 +943,7 @@ The intended complete loop is:
 | Dispatch sender/receiver smoke | Live round-trip proven | PR #22 merged; sender #47833013800 PASS; receiver #47833040595 PASS; main CI #47833013933 PASS |
 | Extension source recovery and reproducible validation | In main | v2.2.5 archive + v2.2.6/v2.3.0 materializers/validators |
 | User's installed Chrome extension and workspace preservation | Not verified | Need exact live version/ID/folder plus backup |
-| Chrome source archive audit mission | Running, iteration 1/4 | Issue #23; workflow Run #47833779499; preflight PASS, Nemotron implementation in progress |
+| Chrome source archive audit mission | Blocked safely after iteration 1/4; continuation fix under review | Issue #23 Run #47833779499: JSONDecodeError persisted, no patch accepted; PR #25 fixes first-run empty-baseline controller edge and CI Run #47835429006 PASS |
 | ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Not E2E verified | Need staged real-browser acceptance |
 | One complete extension-to-Draft-PR product mission | Not yet passed | Issue #9 acceptance gate |
 | Root README / setup documentation | Known debt | Separate docs PR after bootstrap |
@@ -947,13 +951,14 @@ The intended complete loop is:
 
 ### Ordered next steps (authoritative plan)
 
-1. **Exercise a fresh bounded AUTO-ENG mission** that strengthens the Chrome extension release path without touching the user's local profile. Initial scope: deterministic, read-only validation of the immutable v2.2.5 source archive, all 29 Base64 shards, SHA-256, ZIP integrity and manifest metadata. Use a fresh contract/budget; do not reuse/reset exhausted Mission #5.
-2. **Safely baseline the real Chrome installation:** loaded ID/version/path, complete folder backup and workspace/IndexedDB backup before touching files.
-3. **Validate and stage the in-place extension update** while preserving ID, settings and history; prepare a clear same-folder update package. Reload only with owner control after backup and compatibility checks.
-4. **Complete live extension acceptance tests:** service worker, ChatGPT tab/bridge, composer, context/history, model connection/status, response display/copy/insert, user-controlled send, GitHub repository/issues/status, errors and persistence.
-5. **Run one full public-safe browser-to-deliverable E2E mission** and retain exact issue, commit, run, test, review and Draft PR evidence; then exercise ChatGPT Go critique and controlled resume.
-6. **Update root README and ACTIONS-SETUP** through a separate documentation PR so the repository front page accurately describes Chrome-first Dual AI Studio. Keep this master continuity as the single canonical project record.
-7. **Only after the full E2E is proven**, expand to richer orchestration, dashboards and comparative evaluation.
+1. **Owner review/merge PR #25** to put the narrow fresh-mission continuation fix on `main`. It is CI-green; it does not reset or modify Issue #23 state.
+2. **Resume Issue #23 once after PR #25 is merged**, using the owner-authored resume marker. Require the workflow to continue from persisted iteration 1 to iteration 2 (never replay iteration 1), within the issue's 4-iteration contract. Then inspect the proposed diff before any further model call/iteration.
+3. **Owner review/merge PR #24** to bring the Chrome-first README, extension release guide and setup guide to `main`. Both extension inspection artifacts are ready; they are not a silent update.
+4. **Safely baseline the actual Chrome installation:** record live ID/version/Loaded from directory; back up the complete unpacked folder and Chrome profile workspace/IndexedDB before changing any files.
+5. **Validate and stage the in-place extension update** while preserving extension identity, settings and history; reload only after backup and owner review.
+6. **Complete live extension acceptance tests:** service worker, ChatGPT tab/bridge, composer, history/context, model connection/status, response display/copy/insert, user-controlled send, GitHub mission/status, errors and persistence.
+7. **Run one full public-safe browser-to-deliverable E2E mission** with exact issue, commit, run, test, independent-review and Draft PR evidence; then exercise ChatGPT Go critique and controlled resume.
+8. **Only after the full E2E is proven**, expand orchestration, dashboards and comparative evaluation.
 
 ### Product acceptance / definition of done
 
@@ -1026,6 +1031,7 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Refreshed Master Continuity to v1.0.38 with the latest PR #22 validation on the continuity snapshot. | PR #22 implementation snapshot `a0550b263c5af39695a6db27a082a3bf2d40c273` passed Run #47831751389; continuity snapshot `7127365e485f31668a6af4fdf8286c3b38c63988` passed Run #47832032687: 101/101 tests, five JSON allowlists, runtime checksum and credential scan PASS. PR #22 remains open/mergeable; live sender retry still awaits owner merge. |
 | 2026-12-07 | Verified PR #22 owner merge and successful live sender→receiver round trip; refreshed canonical Master Continuity to v1.0.39 on `main`. | Main HEAD `2ad2638f97aa224bd06beeed2ca6de4e9ea5a4bd`; PR #22 merge commit; main CI #47833013933 PASS; sender #47833013800 PASS; receiver #47833040595 PASS; exact correlation and receiver completion confirmed. Bootstrap acceptance PASS. Next: fresh extension source audit AUTO-ENG mission, then Chrome profile backup/in-place compatibility and browser E2E. |
 | 2026-12-07 | Updated Master Continuity to v1.0.40 after PR #22 live sender/receiver acceptance passed and launched fresh owner-authored Chrome source-audit mission #23. | Main head at start `f409bc0155325f607c71721d89607346c811b16c`; PR #21/#22 merged; sender #47833013800 PASS, receiver #47833040595 PASS, main CI #47833013933 PASS. Issue #23 triggered workflow Run #47833779499; iteration 1/4 preflight PASS and Nemotron implementation is in progress. No mission completion or Chrome install update claimed. |
+| 2026-12-07 | Updated Master Continuity to v1.0.41 with PR #24 extension artifact validation and the actual Issue #23 first-iteration failure plus PR #25 controller correction. | PR #24 extension validation Run #47834744668 PASS; artifacts `dual-ai-studio-v2.2.6-unpacked-inspection` (#16064699486) and `dual-ai-studio-v2.3.0-unpacked-inspection` (#16066531997), expire 2027-01-06; PR #25 CI Run #47835429006 PASS with controller 18/18 and all suites/checks. Issue #23 iteration 1 consumed, no patch; continuation halted safely at sentinel baseline edge. PR #24/#25 await owner merge; Chrome live install/E2E remain unverified. |
 ---
 
 **End of canonical master continuity record.**
