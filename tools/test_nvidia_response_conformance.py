@@ -1,4 +1,6 @@
 import unittest
+from email.message import Message
+from unittest.mock import patch
 
 from nvidia_response_conformance import (
     CASES,
@@ -6,6 +8,8 @@ from nvidia_response_conformance import (
     analyze_response,
     build_request,
     render_summary,
+    send_request,
+    _poll_pending,
 )
 
 
@@ -47,6 +51,70 @@ class ProbeRequestTests(unittest.TestCase):
             body["response_format"]["json_schema"]["schema"],
             body["tools"][0]["function"]["parameters"],
         )
+
+
+
+class _FakeHTTPResponse:
+    def __init__(self, status, body, headers=None):
+        self.status = status
+        self._body = body
+        self.headers = Message()
+        for key, value in (headers or {}).items():
+            self.headers[key] = value
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+
+class PendingRequestTests(unittest.TestCase):
+    def test_202_uses_nvcf_reqid_header_when_body_is_empty(self):
+        request_id = "12345678-1234-5678-9abc-1234567890ab"
+        response = _FakeHTTPResponse(202, b"{}", {"NVCF-REQID": request_id})
+        with patch("nvidia_response_conformance.urllib.request.urlopen", return_value=response), patch(
+            "nvidia_response_conformance._poll_pending",
+            return_value=({"choices": []}, 200, None),
+        ) as poll:
+            result = send_request(CASES[1], "test-key-not-used-for-network")
+
+        self.assertEqual(result[1:], (200, None))
+        poll.assert_called_once_with(request_id, "test-key-not-used-for-network")
+
+    def test_202_supports_uuid_body_fallback_when_header_is_absent(self):
+        request_id = "abcdefab-cdef-4abc-8def-abcdefabcdef"
+        response = _FakeHTTPResponse(
+            202, ('{"requestId":"' + request_id + '"}').encode("utf-8")
+        )
+        with patch("nvidia_response_conformance.urllib.request.urlopen", return_value=response), patch(
+            "nvidia_response_conformance._poll_pending",
+            return_value=({"choices": []}, 200, None),
+        ) as poll:
+            result = send_request(CASES[1], "test-key-not-used-for-network")
+
+        self.assertEqual(result[1:], (200, None))
+        poll.assert_called_once_with(request_id, "test-key-not-used-for-network")
+
+    def test_202_rejects_malformed_request_id_without_polling(self):
+        response = _FakeHTTPResponse(202, b"{}", {"NVCF-REQID": "../not-a-uuid"})
+        with patch("nvidia_response_conformance.urllib.request.urlopen", return_value=response), patch(
+            "nvidia_response_conformance._poll_pending"
+        ) as poll:
+            result = send_request(CASES[1], "test-key-not-used-for-network")
+
+        self.assertEqual(result, (None, 202, "invalid_pending_request_id"))
+        poll.assert_not_called()
+
+    def test_status_poll_rejects_non_uuid_before_network_access(self):
+        with patch("nvidia_response_conformance.urllib.request.urlopen") as urlopen:
+            result = _poll_pending("../not-a-uuid", "test-key-not-used-for-network")
+
+        self.assertEqual(result, (None, 202, "invalid_pending_request_id"))
+        urlopen.assert_not_called()
 
 
 class ResponseAnalysisTests(unittest.TestCase):
