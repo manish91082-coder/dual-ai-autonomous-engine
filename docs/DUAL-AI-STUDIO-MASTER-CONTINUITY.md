@@ -6,8 +6,8 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.52
-> **Last updated:** 2026-12-07  
+> **Version:** 1.0.53
+> **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
 ---
@@ -852,7 +852,23 @@ PR #28 added an owner-only, two-call, no-side-effect comparison using the exact 
 - **Decision:** do not modify the pinned runtime, strict parser, response fallback, model routes or mission policy yet. Keep Issue #6 open for a larger task-shaped, sanitized probe matching the original mission's prompt/response size. No AUTO-ENG mission was started; Issue #5 (6/6) and Issue #23 (4/4) remain exhausted and untouched.
 
 
-## 11. Current checkpoint — 2026-12-07 (v1.0.52)
+### 7.19 Live v2.3.0 heartbeat and PING acknowledgement — 2026-12-08
+
+The owner completed the pending Chrome Settings actions. The latest opt-in public control-channel records show:
+
+- Heartbeat comment [#7492191523](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/13#issuecomment-7492191523), timestamp `2026-12-07T18:35:11.693Z`: extension `2.3.0`, GitHub configured `true`, NVIDIA key configured `true`, ChatGPT tab detected `true`.
+- Matching PING acknowledgement [#7492191946](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/13#issuecomment-7492191946), timestamp `2026-12-07T18:35:12.511Z`: request `dual-ai-ping-20261207180901`, result `completed`, reason `null`.
+- Follow-up heartbeat [#7492215655](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/13#issuecomment-7492215655), timestamp `2026-12-07T18:36:05.650Z`, confirms the same three booleans.
+- Issue #13 documentation comment [#7492322939](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/13#issuecomment-7492322939) records the security/verification boundary; Issue #9 checkpoint [#7492327364](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9#issuecomment-7492327364) synchronizes the product tracker.
+
+**What this proves:** installed v2.3.0 is alive; the optional GitHub control channel can post a fresh heartbeat, receive an owner command, and persist a matching completion acknowledgement; local NVIDIA key presence is configured; a ChatGPT tab is detected.
+
+**What this does not prove:** `chatgpt_tab_detected` is not a content-script bridge handshake. It does not prove composer detection, visible-history import, response insertion or user-controlled send. NVIDIA key configured is not a successful inference result. Keep `live_chrome_verified=false` until those interactive checks and one complete browser-to-Draft-PR mission are recorded.
+
+**Local backup:** owner-reported complete; the backup manifest/hash report is not present in this chat or GitHub, so independent SHA-256 verification is not claimed. Do not rerun extension update/reinstall.
+
+
+## 11. Current checkpoint — 2026-12-08 (v1.0.53)
 
 ### Project goal and definition of success
 
@@ -889,7 +905,7 @@ The intended complete loop is:
 ### Verified repository and automation state
 
 - Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
-- Latest verified `main` HEAD before this v1.0.52 continuity commit: `1f7453c8483b087c11ef564f0928e89ec2a15233` (PRs #21/#22/#24–#29 are merged; Issue #23 is closed).
+- Latest verified `main` HEAD before this v1.0.53 continuity commit: `77f37f8e4c9c62ccd64ecf061eef07b85a976ac5` (PRs #27–#29 merged; Issue #23 closed).
 - Foundation PRs #7, #8, #10, #12, #14 and #15–#22 are merged into `main`. PR #22 resolved the empty-body response observed in the first live dispatch attempt; the second live sender/receiver verification passed.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
@@ -966,13 +982,13 @@ The intended complete loop is:
 | Bounded autopilot controller | Configured; offline-tested | PRs #19/#20 merged; live continuation still needs a fresh mission |
 | Dispatch sender/receiver smoke | Live round-trip proven | PR #22 merged; sender #47833013800 PASS; receiver #47833040595 PASS; main CI #47833013933 PASS |
 | Extension source recovery and reproducible validation | In main | v2.2.5 archive + v2.2.6/v2.3.0 materializers/validators |
-| v2.3.0 package review | Artifact and local regression suite verified; Chrome installation not verified | Official artifact #16066531997; 32/32 Node tests; same-folder ZIP hash `7dd2d710...`; live Chrome version/worker/backup remain open |
-| User's installed Chrome extension v2.3.0 | Version/ID/enabled/Loaded-from continuity verified from owner screenshots | Existing ID preserved; package already installed; no second update required |
+| v2.3.0 package review | Artifact and local regression suite verified | Official artifact #16066531997; 32/32 Node tests; same-folder ZIP hash `7dd2d710...`; current Chrome v2.3.0/ID/Loaded-from identity confirmed by owner screenshots; bridge/inference E2E still open |
+| User's installed Chrome extension v2.3.0 | Installed/enabled version, ID and Loaded-from continuity verified | Owner screenshots and fresh heartbeat `7492191523`; no reinstall/update required |
 | Local Chrome backup and workspace preservation | Owner reports backup complete; report not independently inspected | User-reported backup done; no `BACKUP-REPORT.json` or hash manifest attached here; workspace export/persistence still needs functional acceptance |
-| Live connection state | Partially verified | GitHub public repo connected; latest heartbeat says NVIDIA key false; screenshot says ChatGPT Go not connected; select the actual Dual AI Studio conversation and connect |
-| Optional GitHub heartbeat | Enabled in owner screenshot | Issue #13 public metadata/ack reporting is active in captured profile; bounded PING comment #7491492936 awaits Sync now or next poll |
+| Live connection state | Partially verified; materially improved | Fresh Issue #13 heartbeats `7492191523`/`7492215655`: GitHub true, NVIDIA key configured true, ChatGPT tab detected true. PING `7492191946` completed. Actual ChatGPT bridge/composer/history handshake and NVIDIA inference still require functional acceptance |
+| Optional GitHub heartbeat | Enabled in owner screenshot; live round-trip proven | PING request #7491492936 acknowledged `completed` as #7492191946; heartbeat #7492191523 and #7492215655. Public Issue #13 metadata reporting is active in captured profile |
 | Chrome source archive audit | Merged and main-push enforced | PR #26 merged; Issue #23 closed; PR #27 merged; Run #47889355074 PASS and source auditor SUCCESS on main |
-| ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Not E2E verified | Need staged real-browser acceptance |
+| ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Partially verified | Tab detection and GitHub command round-trip proven; bridge injection, composer, visible-history import and response insertion remain unverified |
 | One complete extension-to-Draft-PR product mission | Not yet passed | Issue #9 acceptance gate |
 | Root README / setup documentation | Merged and current | PR #24; Chrome-first README and safe extension release guide on main |
 | Production merge/deploy | Human-controlled only | No auto-merge/deploy |
@@ -983,9 +999,9 @@ The intended complete loop is:
 2. **Keep Issue #6 open for targeted response-shape investigation.** PR #28/#29 and two bounded live comparisons now establish: Run #47888714756 returned valid JSON but schema-invalid tool arguments in both modes; follow-up Run #47889381512 returned fully valid native tool calls in both modes. Strict `response_format` did not uniquely improve pass/fail in the observed pair, although its payload was shorter. This is intermittent schema-output compliance; it did not reproduce the exact malformed-JSON error from Issue #23. Keep the strict parser and pinned runtime unchanged; next diagnostic should match the original mission prompt/size while preserving fixed-vocabulary telemetry. Never log raw output.
 3. **Package-level v2.3.0 inspection is complete**: the 18-file artifact, Manifest V3 permission/host allowlists, default-off control channel and 32/32 regression tests have been checked. This is not a substitute for live Chrome compatibility verification.
 4. **Backup milestone:** the owner reports the current v2.3.0 installation backup is complete. The report was not attached here, so do not describe it as independently SHA-256 audited. Do not rerun the backup or extension update path unless the owner reports a problem; preserve the local backup outside GitHub.
-5. **Connect ChatGPT Go correctly:** in Settings choose the open Dual AI Studio ChatGPT conversation, not the other project conversation currently selected in the dropdown; click Connect selected tab. Then test bridge injection and visible-history import with a small, non-sensitive test.
-6. **Restore NVIDIA browser access:** import the newly rotated NVIDIA Build key through `Import key file & auto-configure` from the user's protected local key file; never paste the secret into ChatGPT or GitHub. Run `Verify all 3 models` and record only pass/fail/model labels, never the key.
-7. **Process the bounded GitHub PING:** the screenshot shows the heartbeat checkbox checked/enabled and public Issue #13 reporting active. Owner-authored PING request comment #7491492936 awaits acknowledgement; use Settings → Sync now once, then confirm the new heartbeat/acknowledgement. Keep the checkbox enabled only while the owner accepts the disclosed limited public metadata. Do not expose the PAT.
+5. **Verify the ChatGPT bridge rather than tab presence:** owner reports the correct ChatGPT conversation is now selected and a fresh heartbeat reports `chatgpt_tab_detected=true`. Still verify the visible UI's Connected state, bridge injection, composer detection, visible-history import and response insertion with a harmless test; do not auto-send.
+6. **Verify NVIDIA inference:** the latest heartbeat now reports `nvidia_key_configured=true`, so key presence is configured. Run the extension's `Verify all 3 models` and one minimal non-sensitive inference; record only model labels and pass/fail, never the key.
+7. **GitHub control channel:** PING request #7491492936 is now completed; acknowledgement #7492191946 and heartbeats #7492191523/#7492215655 prove the round-trip. Do not send another PING unless a new specific diagnostic requires it. Keep public heartbeat enabled only while the owner accepts the disclosed limited metadata.
 8. **Complete live extension acceptance tests:** service worker, ChatGPT bridge/composer/history, NVIDIA inference, GitHub mission/status, response display/copy/insert, user-controlled send and persistence after a controlled reload.
 9. **Run one full public-safe browser-to-deliverable E2E mission** with exact issue, commit, run, test, independent-review and Draft PR evidence; then exercise ChatGPT Go critique and controlled resume. Do not mark `live_chrome_verified=true` until all acceptance evidence exists.
 
@@ -1071,6 +1087,7 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Reviewed the owner's new Chrome screenshots and corrected the live-installation checkpoint to v1.0.49. | Screenshots confirm enabled Manifest V3 v2.3.0, existing extension ID `bblogjmaoligcidaldejplhjnodplnmm` and the previously recorded Loaded-from folder continuity. Workspace page is open. GitHub public repo is connected; NVIDIA key is required; ChatGPT Go is not connected and the selector points to a different project conversation. Optional GitHub heartbeat checkbox is checked/Enabled with last heartbeat shown as 12/7/2026 2:53:10 PM; public Issue #13 reporting is therefore currently enabled in the captured profile. Service worker showed Inactive (not classified as a failure); no workspace backup report or end-to-end bridge/inference evidence provided. `live_chrome_verified=false` remains unchanged. Next: export workspace, run the post-install backup-only script, connect the correct Studio conversation, import the local NVIDIA key, review heartbeat opt-in, and execute staged E2E. |
 | 2026-12-07 | Synchronized the public Chrome release guide with the owner screenshots confirming v2.3.0 is already installed, then advanced canonical continuity to v1.0.50. | `extension/README.md` now distinguishes package validation from screenshot-verified local installation and still requires functional E2E; `extension/package-manifest.json` remains `live_chrome_verified=false`. Main before this continuity commit: `5f5b6dab77bb7b1286dd1550368c8a0db86656f2`. Issue #9 screenshot audit comment `7490503907` records v2.3.0/ID/connection states and current heartbeat setting. No local Chrome/profile files were changed and no live key/ChatGPT connection or workspace backup is claimed. |
 | 2026-12-07 | Recorded user-reported local backup completion, current v2.3.0 heartbeat state, bounded PING probe and PR #27 source-audit main-push hardening; continuity advanced to v1.0.51. | Owner reports backup done (backup report/manifest not attached here, so not independently SHA-256 audited). Latest Issue #13 heartbeat `7490657337` at 17:37:56Z confirms extension v2.3.0, GitHub configured, NVIDIA key false, ChatGPT tab detected true (detection only, not bridge-connected). Owner screenshots show ChatGPT status Not connected and NVIDIA key required; heartbeat option checked/enabled. Bounded `PING` request comment `7491492936`, request ID `dual-ai-ping-20261207180901`, expires 19:09:01Z; acknowledgement/heartbeat pending a manual Sync Now or next extension poll. PR #27 merged `2a664afee9d8b0dc7312af54b98cd950c5f587c0`; PR validation Run #47887385977 PASS, including source auditor step SUCCESS; main push Run #47887490834 was in progress at checkpoint and must be verified before claiming post-merge PASS. Next: verify #47887490834, process PING, connect correct Studio ChatGPT tab, import local NVIDIA Build key and Verify all 3 models, then launch one bounded product E2E mission. |
+| 2026-12-08 | Verified fresh v2.3.0 heartbeat, NVIDIA key presence, ChatGPT tab detection and completed GitHub PING acknowledgement; advanced canonical continuity to v1.0.53. | Issue #13 heartbeat #7492191523 and follow-up #7492215655: GitHub/NVIDIA/ChatGPT-tab booleans all true. PING request #7491492936 acknowledged completed as #7492191946. This proves heartbeat/command round-trip and tab detection, not ChatGPT bridge/composer/history nor actual NVIDIA inference. Issue #13 comment #7492322939 and Issue #9 comment #7492327364 record the verification boundary. Chrome backup is owner-reported complete but its hash report was not attached. PRs #2/#4 remain Draft/open/unmerged. Next: verify ChatGPT bridge handshake and actual NVIDIA inference, then run one fresh browser-originated bounded mission through independent review and Draft PR. |
 ---
 
 | 2026-12-07 | Completed two bounded production-schema comparisons, merged PRs #28/#29, recorded intermittent schema-conformance evidence, and advanced canonical continuity to v1.0.52. | PR #28 merge `2e1c1a6ee9cb921895f997400a468fa4da6ee3bb`; PR CI #47888507659 PASS; main CI #47888685309 PASS. First two-call Run #47888714756: both HTTP 200/`tool_calls` and JSON-parseable, but both schema-invalid. PR #29 merge `1f7453c8483b087c11ef564f0928e89ec2a15233`; PR CI #47889278587 PASS, 13/13 offline tests; main CI #47889355074 PASS including source archive auditor. Follow-up Run #47889381512: both tool-only and strict-schema responses PASS exact production schema; required-field mask 111111 and all structural flags PASS. Small sample indicates intermittent schema-shape compliance, not a proven strict-schema advantage; no runtime/parser/model-route changes made. Owner reports v2.3.0 backup complete, but report not attached for independent hash verification. Issue #13 PING #7491492936 still awaits Sync now/heartbeat acknowledgement; Chrome screenshot still shows NVIDIA key missing and ChatGPT Go not connected. Next: complete those two local connections and then one real extension-to-Draft-PR E2E mission. |
