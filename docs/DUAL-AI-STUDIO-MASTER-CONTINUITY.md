@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.55
+> **Version:** 1.0.56
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -893,7 +893,22 @@ Clean extension-source-validation [Run #47896473158](https://github.com/manish91
 **Review / status boundary:** PR #31 remains Draft/open/unmerged. ChatGPT source review and clean CI are complete, but independent Nemotron Ultra review is not yet evidenced, so do not mark the PR ready or merge it. This is a synthetic source-contract test, not live browser proof. `live_chrome_verified=false` remains; the actual composer/history import, response insertion and one browser-originated full product mission remain pending.
 
 
-## 11. Current checkpoint — 2026-12-08 (v1.0.55)
+### 7.22 PR #31 stricter source-matched bridge tests and clean-runner result — 2026-12-08
+
+PR [#31](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31) was further hardened after manual review: its mocked `document.querySelectorAll()` now returns a composer only for the exact nine selectors present in the current v2.3.0 `findComposer()`; the suite also verifies that an element present in the DOM but zero-sized/hidden fails closed.
+
+Latest extension source validation [Run #47897276322](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47897276322) **PASS**:
+- immutable v2.2.5 provenance and reconstruction passed;
+- v2.2.6 reconstruction/regression suite **16/16**;
+- v2.3.0 reconstruction, Manifest V3 permissions/host allowlists, privacy/control-channel checks, JS syntax, workspace references and credential scans passed;
+- original v2.3.0 regression suite **32/32**;
+- source-based ChatGPT `DUAL_AI_CHECK_STATUS` contract suite **6/6**, including visible composer + no login, login CTA, missing composer, hidden composer, irrelevant/malformed envelopes and no console leakage;
+- v2.2.6/v2.3.0 inspection artifacts packaged; final validator reports `Dual AI Studio v2.3.0 validation: PASS`.
+
+Manual source audit review [#6227775111](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31#pullrequestreview-6227775111) found no blocking defect in the exact three-file diff. **It is not an independent Nemotron Ultra review.** Ultra review and owner approval are still pending; PR #31 remains Draft/open/unmerged. No extension runtime, manifest, permissions, heartbeat, source archive, overlay or local Chrome profile changes were made. `live_chrome_verified=false` remains; actual live composer/history/insertion and a complete browser-originated mission remain the product acceptance gates.
+
+
+## 11. Current checkpoint — 2026-12-08 (v1.0.56)
 
 ### Project goal and definition of success
 
@@ -930,7 +945,7 @@ The intended complete loop is:
 ### Verified repository and automation state
 
 - Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
-- Latest verified `main` HEAD before this v1.0.55 continuity commit: `320382d2bfb42e0e9d11505ef7d1c73090a73dc5` (PRs #27–#29 merged; Issue #30 exhausted; manual Draft PR #31 open).
+- Latest verified `main` HEAD before this v1.0.56 continuity commit: `991d797b09d93f2fada607663b7b51dc003821c1` (PRs #27–#29 merged; Issue #30 exhausted; manual Draft PR #31 open).
 - Foundation PRs #7, #8, #10, #12, #14 and #15–#22 are merged into `main`. PR #22 resolved the empty-body response observed in the first live dispatch attempt; the second live sender/receiver verification passed.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
@@ -1007,13 +1022,13 @@ The intended complete loop is:
 | Bounded autopilot controller | Configured; offline-tested | PRs #19/#20 merged; live continuation still needs a fresh mission |
 | Dispatch sender/receiver smoke | Live round-trip proven | PR #22 merged; sender #47833013800 PASS; receiver #47833040595 PASS; main CI #47833013933 PASS |
 | Extension source recovery and reproducible validation | In main | v2.2.5 archive + v2.2.6/v2.3.0 materializers/validators |
-| v2.3.0 package review | Artifact, source and regression validation verified | Official artifact #16066531997; 18-file v2.3.0 artifact; PR #31 branch source validator PASS with existing 32/32 tests plus 5/5 bridge contract tests; local backup owner-reported, not independently hash audited |
+| v2.3.0 package review | Artifact, source and regression validation verified | Official artifact #16066531997; 18-file v2.3.0 artifact; latest PR #31 validation #47897276322 PASS: v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6; local backup owner-reported, not independently hash audited |
 | User's installed Chrome extension v2.3.0 | Installed/enabled version, ID and Loaded-from continuity verified | Owner screenshots and fresh heartbeat `7492191523`; no reinstall/update required |
 | Local Chrome backup and workspace preservation | Owner reports backup complete; report not independently inspected | User-reported backup done; no `BACKUP-REPORT.json` or hash manifest attached here; workspace export/persistence still needs functional acceptance |
 | Live connection state | Partially verified; owner reports local connection actions completed | Fresh heartbeats #7492191523/#7492215655 report GitHub true, NVIDIA key configured true, ChatGPT tab detected true. PING #7492191946 completed. The extension's source CHECK_STATUS uses composer + sign-in UI to confirm bridge state; Mission #30 is adding CI tests for that exact path. Owner's all-3-model verification is reported done but no sanitized per-model result is attached here |
 | Optional GitHub heartbeat | Enabled in owner screenshot; live round-trip proven | PING request #7491492936 acknowledged `completed` as #7492191946; heartbeat #7492191523 and #7492215655. Public Issue #13 metadata reporting is active in captured profile |
 | Chrome source archive audit | Merged and main-push enforced | PR #26 merged; Issue #23 closed; PR #27 merged; Run #47889355074 PASS and source auditor SUCCESS on main |
-| ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Source contract validated; live bridge E2E pending | PR #31 validates actual materialized `chatgpt-bridge.js` CHECK_STATUS under a mocked DOM; CI #47896473158 PASS. This does not prove the owner's live composer/history import or response insertion |
+| ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Source contract validated; live bridge E2E pending | PR #31 validates actual materialized `chatgpt-bridge.js` CHECK_STATUS with source-matched selector mock; CI #47897276322 PASS. Manual review #6227775111 no blocking defect; this is not Nemotron Ultra review and does not prove live composer/history import or response insertion |
 | One complete extension-to-Draft-PR product mission | Not yet passed for current Chrome session | PR #31 is a maintenance/source-validation Draft PR, not a fresh browser-originated product mission. Need full user goal → worker → verifier → Ultra → ChatGPT feedback E2E |
 | Root README / setup documentation | Merged and current | PR #24; Chrome-first README and safe extension release guide on main |
 | Production merge/deploy | Human-controlled only | No auto-merge/deploy |
@@ -1024,9 +1039,9 @@ The intended complete loop is:
 2. **Keep Issue #6 open for targeted response-shape investigation.** PR #28/#29 and two bounded live comparisons now establish: Run #47888714756 returned valid JSON but schema-invalid tool arguments in both modes; follow-up Run #47889381512 returned fully valid native tool calls in both modes. Strict `response_format` did not uniquely improve pass/fail in the observed pair, although its payload was shorter. This is intermittent schema-output compliance; it did not reproduce the exact malformed-JSON error from Issue #23. Keep the strict parser and pinned runtime unchanged; next diagnostic should match the original mission prompt/size while preserving fixed-vocabulary telemetry. Never log raw output.
 3. **Package-level v2.3.0 inspection is complete**: the 18-file artifact, Manifest V3 permission/host allowlists, default-off control channel and 32/32 regression tests have been checked. This is not a substitute for live Chrome compatibility verification.
 4. **Backup milestone:** the owner reports the current v2.3.0 installation backup is complete. The report was not attached here, so do not describe it as independently SHA-256 audited. Do not rerun the backup or extension update path unless the owner reports a problem; preserve the local backup outside GitHub.
-5. **Review and retain Draft PR #31:** [PR #31](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31) is manual fallback after Issue #30's four Nemotron JSON parser failures. Source validation [Run #47896473158](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47896473158) passed 16/16 v2.2.6 tests, 32/32 existing v2.3.0 tests and 5/5 new bridge contract tests. The independent Nemotron Ultra review is not yet evidenced; keep PR Draft/open/unmerged until that review and owner approval.
-6. **Verify the live ChatGPT bridge:** owner reports the correct ChatGPT conversation is selected and Connect was clicked; heartbeat still proves only `chatgpt_tab_detected=true`. PR #31 verifies the source handler offline, not the owner's live composer. Confirm the extension UI shows `Connected · visible session`, import visible-history, test response insertion, and leave Send under user control.
-7. **Verify NVIDIA inference:** owner reports the `Verify all 3 models` action was completed and heartbeat reports `nvidia_key_configured=true`, but no sanitized per-model result is attached here. Retain only model labels and pass/fail; never disclose the key.
+5. **Review and retain Draft PR #31:** [PR #31](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31) is the manual fallback after Issue #30's four Nemotron JSON parser failures. Latest source validation [Run #47897276322](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47897276322) passed 16/16 v2.2.6 tests, 32/32 existing v2.3.0 tests and 6/6 bridge contract tests. Manual source review #6227775111 found no blocking defect, but independent Nemotron Ultra review and owner review remain pending. Keep PR Draft/open/unmerged.
+6. **Verify the live ChatGPT bridge:** owner reports correct conversation selection and Connect action done; heartbeat still proves only `chatgpt_tab_detected=true`. PR #31 validates the source handler offline, not the owner's live composer. Confirm the extension UI shows Connected, import visible-history, test response insertion and leave Send under user control.
+7. **Verify NVIDIA inference:** owner reports the `Verify all 3 models` action completed and heartbeat reports `nvidia_key_configured=true`, but no sanitized per-model result is attached here. Retain only model labels and pass/fail; never disclose the key.
 8. **GitHub control channel:** PING request #7491492936 completed as #7492191946; heartbeats #7492191523/#7492215655 prove the round-trip. Do not send another PING unless a new diagnostic requires it. Keep public heartbeat enabled only while the owner accepts the limited public metadata disclosure.
 9. **Complete live extension acceptance tests:** service worker, bridge/composer/history, NVIDIA inference, GitHub mission/status, response display/copy/insert, user-controlled send and persistence after a controlled reload.
 10. **Run one full public-safe browser-to-deliverable E2E mission**
@@ -1119,4 +1134,5 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-08 | Opened fresh source-based ChatGPT bridge contract mission #30; recorded live v2.3.0 heartbeat/PING success and advanced continuity to v1.0.54. | Owner reports ChatGPT Connect and NVIDIA 3-model verification actions completed. Heartbeats #7492191523/#7492215655 show GitHub, NVIDIA key and ChatGPT tab detected true; PING ACK #7492191946 completed. Mission #30 is a bounded validation-only AUTO-ENG task, run #47893930482 currently in progress at iteration 1/4; trusted runtime reconstruction, checksum, controller staging and state snapshot passed. Exact three-file allowlist; no extension runtime change. Next: accept only if source-based bridge tests and all CI/Ultra review pass, then perform one live Chrome bridge E2E and fresh browser-originated mission. |
 ---
 | 2026-12-08 | Completed manual fallback for exhausted bridge-test mission #30, opened Draft PR #31, passed full v2.3.0 source validation and advanced canonical continuity to v1.0.55. | Issue #30: four model calls/four JSONDecodeError rejections, three bounded continuation dispatches, no AI patch accepted, no fifth attempt. Manual PR #31 has exact three allowed files; extension source-validation Run #47896473158 PASS: v2.2.6 16/16, v2.3.0 existing 32/32, new bridge contract 5/5, all source reconstruction/privacy/permission/syntax/asset/credential checks and artifacts PASS. PR remains Draft/open/unmerged; independent Nemotron Ultra review not yet evidenced. Owner reports local backup and UI connection actions done; PING round-trip/heartbeats are proven, but actual live ChatGPT bridge/composer/history and NVIDIA inference E2E are still not independently verified. Next: independent Ultra review, owner review, live bridge handshake, then one fresh end-to-end browser-originated mission. |
+| 2026-12-08 | Tightened PR #31's selector-matched DOM mock, added hidden-composer fail-closed coverage, passed updated full source validation and recorded manual review; advanced continuity to v1.0.56. | PR #31 head `7f13dbdaa5aa04a851d015a462c32799f4b1d6ac`, exact 3 files. Latest source validation Run #47897276322 PASS: v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6; manifest/privacy/control-channel/syntax/assets/credential checks and artifact packaging PASS. Manual assistant source review #6227775111 found no blocking defect but is not Nemotron Ultra; independent Ultra/owner review pending. PR remains Draft/open/unmerged. Next: independent review, live ChatGPT bridge/composer/history/insertion test, NVIDIA per-model inference evidence, then a fresh browser-to-Draft-PR E2E mission. |
 **End of canonical master continuity record.**
