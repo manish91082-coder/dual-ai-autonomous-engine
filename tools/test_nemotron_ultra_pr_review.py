@@ -60,7 +60,7 @@ class FakeGitHub:
             self.pr_reads += 1
             return pr(head=OTHER if self.stale_head and self.pr_reads > 1 else HEAD)
         if path.startswith("/issues/31/comments?"):
-            if self.duplicate and "page=1" in path:
+            if self.duplicate and path.endswith("page=1"):
                 return [{"body": "<!-- DUAL-AI-ULTRA-REVIEW-RESULT trigger_comment_id=12345 -->"}]
             return []
         if path.startswith("/pulls/31/files?"):
@@ -224,9 +224,9 @@ class OrchestrationTests(unittest.TestCase):
         original = gh.get_json
 
         def paged(path):
-            if path.startswith("/issues/31/comments?") and "page=1" in path:
+            if path.startswith("/issues/31/comments?") and path.endswith("page=1"):
                 return [{"id": n, "body": "ordinary comment"} for n in range(100)]
-            if path.startswith("/issues/31/comments?") and "page=2" in path:
+            if path.startswith("/issues/31/comments?") and path.endswith("page=2"):
                 return [{"id": 12346, "body": "<!-- DUAL-AI-ULTRA-REVIEW-RESULT trigger_comment_id=12345 -->"}]
             return original(path)
 
