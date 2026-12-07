@@ -219,6 +219,25 @@ class OrchestrationTests(unittest.TestCase):
             self.assertEqual(calls, [True]); self.assertEqual(gh.comments, [])
 
 
+    def test_duplicate_trigger_on_later_comment_page_stops_before_inference(self):
+        gh = FakeGitHub()
+        original = gh.get_json
+
+        def paged(path):
+            if path.startswith("/issues/31/comments?") and "page=1" in path:
+                return [{"id": n, "body": "ordinary comment"} for n in range(100)]
+            if path.startswith("/issues/31/comments?") and "page=2" in path:
+                return [{"id": 12346, "body": "<!-- DUAL-AI-ULTRA-REVIEW-RESULT trigger_comment_id=12345 -->"}]
+            return original(path)
+
+        gh.get_json = paged
+        calls = []
+        with self.assertRaisesRegex(r.GateError, "trigger_comment_already_processed"):
+            r.run_review(event(), r.REPOSITORY, "1", gh, "fake", lambda *_: calls.append(True))
+        self.assertEqual(calls, [])
+        self.assertEqual(gh.comments, [])
+
+
 class PublicationTests(unittest.TestCase):
     def test_model_html_escaped_and_credential_redacted(self):
         data = model_payload(); args = json.loads(data["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
