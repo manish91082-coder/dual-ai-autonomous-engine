@@ -153,6 +153,12 @@ def snapshot() -> int:
     return 0
 
 
+def dispatch_lock_marker(run_id: str) -> str:
+    if not run_id.isdigit():
+        raise ValueError("invalid_workflow_run_id")
+    return f"<!-- DUAL-AI-AUTOPILOT-DISPATCH:{run_id} -->"
+
+
 def continue_once() -> int:
     config_path = Path(".auto-agent/autopilot-policy.json")
     config = json.loads(config_path.read_text("utf-8"))
@@ -189,7 +195,7 @@ def continue_once() -> int:
             print("Autopilot stopped: another AUTO-AGENT run is active.")
             return 0
 
-    marker = f"<!-- DUAL-AI-AUTOPILOT-DISPATCH:{current_run} -->"
+    marker = dispatch_lock_marker(current_run)
     comments = gh_api("GET", f"issues/{issue_number}/comments?per_page=100")
     if any(marker in str(item.get("body", "")) for item in comments if isinstance(item, dict)):
         print("Autopilot stopped safely: this workflow run already owns a dispatch lock.")
