@@ -132,11 +132,15 @@ test('CHECK_STATUS fails closed when no visible composer exists', () => {
   assert.deepEqual(harness.consoleCalls, [], 'No page content should be logged');
 });
 
-test('irrelevant and malformed status payloads never invent a connected response', () => {
+test('irrelevant and malformed message envelopes never invent a connected response', () => {
   const harness = buildBridge({ composerVisible: true, loginUi: false });
   const irrelevant = harness.send({ type: 'UNRECOGNIZED_ACTION', payload: { unexpected: true } });
   assert.equal(irrelevant.responseCount, 0, 'Unknown message types must be ignored');
   assert.equal(irrelevant.response, undefined, 'Unknown message types must not return synthetic success');
+
+  const malformedEnvelope = harness.send({ payload: { type: 'DUAL_AI_CHECK_STATUS' } });
+  assert.equal(malformedEnvelope.responseCount, 0, 'An envelope without a message type must be ignored');
+  assert.equal(malformedEnvelope.response, undefined, 'A malformed envelope must not return a connected result');
 
   const malformedPayload = harness.send({ type: 'DUAL_AI_CHECK_STATUS', payload: null });
   assert.equal(malformedPayload.responseCount, 1, 'CHECK_STATUS does not depend on action payload');
