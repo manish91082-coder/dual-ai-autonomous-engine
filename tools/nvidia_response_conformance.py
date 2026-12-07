@@ -477,11 +477,17 @@ def send_request(case: ProbeCase, api_key: str) -> tuple[dict[str, Any] | None, 
     try:
         with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             status = response.status
-            payload = _decode_json_response(response.read())
+            raw_response_body = response.read()
             if status == 202:
-                # NVIDIA's async invocation flow provides NVCF-REQID as a response
-                # header. The API's 202 example body may be empty, so body fields
-                # are retained only as a defensive compatibility fallback.
+                # The 202 body is documented as unknown and may be empty. The
+                # NVCF-REQID response header is the primary polling identifier.
+                # Parse an optional body only as a compatibility fallback.
+                payload = {}
+                if raw_response_body.strip():
+                    try:
+                        payload = _decode_json_response(raw_response_body)
+                    except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                        payload = {}
                 response_headers = getattr(response, "headers", None)
                 header_request_id = (
                     response_headers.get("NVCF-REQID")
@@ -509,6 +515,7 @@ def send_request(case: ProbeCase, api_key: str) -> tuple[dict[str, Any] | None, 
                 return _poll_pending(request_id, api_key)
             if status != 200:
                 return None, status, _safe_http_error_category(status)
+            payload = _decode_json_response(raw_response_body)
             return payload, status, None
     except urllib.error.HTTPError as exc:
         return None, exc.code, _safe_http_error_category(exc.code)
