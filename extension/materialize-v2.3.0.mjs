@@ -37,6 +37,7 @@ try {
   const basePatch = readCompressedPatch('v2.2.6-patch', 'manifest.json', 'patch_sha256', 'patch_bytes');
   const persistence = readCompressedPatch('v2.2.6-overlay', 'manifest.json', 'overlay_sha256', 'overlay_bytes');
   const control = readCompressedPatch('v2.3.0-overlay', 'manifest.json', 'overlay_sha256', 'overlay_bytes');
+  const privacy = readCompressedPatch('v2.3.0-privacy-overlay', 'manifest.json', 'overlay_sha256', 'overlay_bytes');
 
   const zipPath = path.join(temp, 'source.zip');
   fs.writeFileSync(zipPath, sourceZip);
@@ -51,7 +52,8 @@ try {
   for (const [name, patchBytes] of [
     ['v2.2.6 base patch', basePatch.bytes],
     ['v2.2.6 persistence overlay', persistence.bytes],
-    ['v2.3.0 control-channel overlay', control.bytes]
+    ['v2.3.0 control-channel overlay', control.bytes],
+    ['v2.3.0 public-consent disclosure overlay', privacy.bytes]
   ]) {
     const result = spawnSync('patch', ['--batch', '--forward', '-p1', '-d', out], {
       input: patchBytes, encoding: 'utf8'

@@ -16,11 +16,12 @@ node extension/validate-v2.3.0.mjs
 - v2.2.5 is the owner-supplied public package preserved in the source archive shards.
 - v2.2.6 applies the stream-lifecycle and snapshot-persistence fixes.
 - v2.3.0 applies the separately hash-pinned GitHub control-channel feature to that verified base.
+- A final hash-pinned v2.3.0 privacy overlay makes the public SYNC_STATUS acknowledgement fields explicit in the Settings disclosure and adds a regression test.
 - Working trees are ignored and generated under `extension/v2.2.6-working/` and `extension/v2.3.0-working/`. Materializers refuse to overwrite an existing output directory.
 
 ## v2.3.0 GitHub control channel
 
-The optional control channel is **OFF by default**. The user must explicitly enable it in Settings and confirm that limited metadata will be written to a public GitHub issue (#13) in this public repository.
+The optional control channel is **OFF by default**. The user must explicitly enable it in Settings and confirm that limited metadata will be written to a public GitHub issue (#13) in this public repository. The confirmation explicitly states that SYNC_STATUS acknowledgements are public comments and disclose the selected mission Issue number, state, URL, status-record-found flag and last-updated timestamp.
 
 When enabled:
 - Extension health heartbeat runs at most every six hours, with a manual Sync Now action.
@@ -53,4 +54,4 @@ The proposed v2.3.0 manifest intentionally has no `key` and no `update_url`. For
 
 ## Validation boundary
 
-v2.2.6 is covered by its clean-runner source and 16-test regression gate. v2.3.0 adds the opt-in GitHub control channel and its background integration tests; its independent clean-runner workflow must pass before review. CI is offline/source validation: it does not prove the user's live Chrome installation, live heartbeat opt-in, authenticated NVIDIA inference, or the complete browser-to-agent-to-review E2E loop. Those remain Issue #9 acceptance criteria.
+v2.2.6 is covered by its clean-runner source and 16-test regression gate. v2.3.0 adds the opt-in GitHub control channel, explicit public SYNC_STATUS acknowledgement disclosure and a UI-copy regression test; the independent clean-runner workflow must pass before review (32 regression tests). CI is offline/source validation: it does not prove the user's live Chrome installation, live heartbeat opt-in, authenticated NVIDIA inference, or the complete browser-to-agent-to-review E2E loop. Those remain Issue #9 acceptance criteria.
