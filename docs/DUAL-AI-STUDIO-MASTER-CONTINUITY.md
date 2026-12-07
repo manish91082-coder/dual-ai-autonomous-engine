@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.36
+> **Version:** 1.0.38
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -245,13 +245,14 @@ Pinned runtime v4x SHA-256:
 
 The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable `engine/` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
 
-### 6.1 Existing pull requests (live state at v1.0.36)
+### 6.1 Existing pull requests (live state at v1.0.38)
 
 | PR | Purpose | Current live status |
 |---|---|---|
 | [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission evidence | Open, Draft, unmerged; historical proof, not current product source |
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged; do not treat branch-only README as main |
-| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Open, Ready for review, unmerged; latest branch validation Run #47830233621 passed 97/97 tests plus four workflow JSON allowlist validations; resolve moving branch tip from live PR metadata |
+| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Merged 2026-12-07; merge commit `1ef9d8f7f0feeb61f36a2b40db7183d2b8f0fcec`; receiver launched successfully but sender verification failed on empty dispatch response; PR #22 supplies the correction |
+| [#22](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/22) | Handle successful workflow_dispatch with empty response body | Open, Ready for review, mergeable; 13/13 dispatch tests and 101/101 total tests passed; latest continuity snapshot Run #47832032687 also passed; live retry awaits owner-reviewed merge |
 
 Merged foundation PRs include #7, #8, #10, #12, #14, #15, #16, #17, #18, #19 and #20. PRs #10/#12/#14 provide the extension provenance, patch/materialization and v2.3.0 control-channel source now present in `main`.
 
@@ -836,7 +837,7 @@ The one-time bounded autopilot is now in place for future owner-created AUTO-ENG
 
 **ChatGPT Go constraint:** OpenAI's official Help Center states that ChatGPT Go does not include API usage and that API usage is billed independently: https://help.openai.com/en/articles/11989085-what-is-chatgpt-go. Therefore the ChatGPT Go UI cannot be invoked as a free GitHub Actions backend. Preserve manual ChatGPT Go review under the zero-extra-API-spend policy; use Nemotron Ultra as the automated independent reviewer. Final merge/deploy remains a human action.
 
-## 11. Current checkpoint — 2026-12-07 (v1.0.36)
+## 11. Current checkpoint — 2026-12-07 (v1.0.38)
 
 ### Project goal and definition of success
 
@@ -873,33 +874,42 @@ The intended complete loop is:
 ### Verified repository and automation state
 
 - Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
-- Latest verified `main` HEAD: `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`.
-- Foundation PRs #7, #8, #10, #12, #14 and #15–#20 are merged into `main`.
+- Latest verified `main` HEAD: `1ef9d8f7f0feeb61f36a2b40db7183d2b8f0fcec` (PR #21 merge commit).
+- Foundation PRs #7, #8, #10, #12, #14 and #15–#21 are merged into `main`. PR #21 is the first live dispatch bootstrap attempt; see the sender/receiver evidence below. PR #22 is the focused follow-up fix.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
 - Root `README.md` is a known product-positioning debt: it still foregrounds AUTO-AGENT rather than the Chrome-first Dual AI Studio ecosystem. Correct it in a separate, narrowly scoped documentation PR after the immediate bootstrap; do not let a README rewrite displace browser E2E work.
 
-### PR #21 — current immediate blocker / bootstrap gate
+### PR #21 — merged dispatch bootstrap and first live evidence
 
 [PR #21: Prove bounded GITHUB_TOKEN workflow_dispatch round trip](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21)
 
-- State: **Open, Ready for review, not merged**.
-- Branch: `maintenance/autopilot-dispatch-smoke-test`.
-- Current PR branch: `maintenance/autopilot-dispatch-smoke-test`. The branch tip changes with continuity commits; use live PR metadata for the current SHA. Latest completed validation [Run #47830233621](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830233621) tested branch snapshot `67c04fb2c05d0e043617586bd01a33e9d49164b8`.
-- Latest completed code + workflow validation: [Run #47830233621](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830233621), completed successfully on the branch snapshot.
-- Test totals: trusted engine 30/30; continuation controller 15/15; new dispatch smoke 9/9; response-contract 23/23; production/parser 16/16; context 4/4; **97/97 total**. Added workflow guard: four `fromJSON()` branch allowlists parsed as valid unique-string JSON. Python compilation, pinned runtime checksum and credential scan also PASS.
-- The sender makes exactly one `workflow_dispatch`, uses the exact dispatch-returned `workflow_run_id`, polls that run and checks run ID/title/workflow path/event/branch/conclusion. Only a bounded transient 404 is retried.
-- Sender permissions are job-scoped `GITHUB_TOKEN` with `actions:write` and `contents:read`; receiver has `contents:read`. No NVIDIA/OpenAI inference, PAT, additional secret, issue mutation, source write or deployment is involved.
-- **Not yet proven:** the live sender → receiver round trip. Offline CI is not a substitute for the live event chain.
-- **Required owner action:** review and merge PR #21 in the GitHub web UI or another owner-authenticated path. GitHub suppresses most subsequent workflows for events created by `GITHUB_TOKEN`; the owner-originated merge push must start the sender. Auto-merge is not enabled and must not be bypassed.
+- State: **Merged** by the owner on 2026-12-07.
+- Merge commit: `1ef9d8f7f0feeb61f36a2b40db7183d2b8f0fcec`.
+- Main validation [Run #47830814062](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830814062) succeeded after the merge.
+- The owner-originated merge push started the smoke sender [Run #47830814096](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830814096).
+- The sender made the real `workflow_dispatch`; receiver [Run #47830827671](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830827671) started with display title `AUTOPILOT_DISPATCH_RECEIVER_47830814096`, matching sender correlation ID `47830814096`, and completed successfully.
+- **Sender result: FAILED after dispatch**, with sanitized error `dispatch_response_missing_workflow_run_id`. The receiver was in fact created and successful, but the dispatch HTTP response body in this observed production run did not contain the expected `workflow_run_id`. Therefore the dispatch trigger is proven; sender's end-to-end completion verification is not yet proven.
+- Do not mark the complete smoke round-trip as passed until the sender itself exits successfully after fetching and verifying its exact receiver run.
 
-### PR #21 CI workflow correction — 2026-12-07
+### PR #22 — empty dispatch-response verification fallback
 
-- A deeper audit found four PR-branch allowlist expressions in `.github/workflows/ci.yml` with an extra closing bracket in their `fromJSON()` JSON argument. The earlier 97-test success had not explicitly validated these embedded workflow JSON payloads.
-- Corrected all four arrays and added a dedicated `Validate workflow JSON allowlists` step using Python's standard-library JSON parser. The guard checks every branch allowlist for valid JSON, non-empty string arrays and duplicate entries.
-- Fresh branch head: `da6b862e32932d4b55c1c0e1fbb23acb2a9bb8c7`. Fresh CI: [Run #47829966767](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47829966767), completed successfully.
-- Run evidence: 4/4 workflow allowlists valid; 30/30 engine, 15/15 continuation controller, 9/9 dispatch smoke, 23/23 response-contract, 16/16 production/parser and 4/4 context tests passed; runtime checksum and credential scan passed.
-- PR #21 remains Open, Ready for review, unmerged. The live sender → receiver `workflow_dispatch` test has not run and still requires the owner-originated merge push.
+[PR #22: Verify GITHUB_TOKEN dispatch when response body is empty](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/22)
+
+- State: **Open, Ready for review, mergeable, not merged**.
+- Branch: `fix/dispatch-smoke-empty-response-fallback`.
+- Implementation/test snapshot: `a0550b263c5af39695a6db27a082a3bf2d40c273`; [Run #47831751389](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47831751389) passed its code and 13 dispatch tests. The subsequent continuity snapshot `7127365e485f31668a6af4fdf8286c3b38c63988` also passed [Run #47832032687](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47832032687). Resolve the moving PR branch tip from live PR metadata.
+- Six suites: trusted engine 30/30; continuation controller 15/15; dispatch smoke 13/13; response contract 23/23; production/parser 16/16; context 4/4 = **101/101 tests**. Five workflow JSON allowlists parsed; pinned runtime checksum and credential scan also passed.
+- Behavior: if GitHub returns `workflow_run_id`, retain the direct exact-ID path. If the successful dispatch response has no ID/body, list only the configured workflow's runs filtered to `workflow_dispatch` and the target branch; require one unique exact `display_title` containing this sender's unique `GITHUB_RUN_ID`, plus exact event, branch and workflow path. Then fetch the selected run directly by ID and verify its final status. Ambiguous/malformed results fail closed; no newest-run or list-order heuristic is used.
+- Five new offline tests cover empty-body fallback, delayed visibility, ambiguity, malformed list response and bounded timeout. The existing exact-ID behavior remains covered.
+- Sender still dispatches exactly once, uses only its job-scoped `GITHUB_TOKEN`, and performs no NVIDIA/OpenAI inference, issue mutation, source write, generated-code execution or deployment. Receiver remains read-only.
+- **Required next gate:** owner-review/merge PR #22 through GitHub UI. Its main push will automatically run the sender again. Only a successful sender run, including its exact receiver ID and successful conclusion, closes this bootstrap gate.
+
+### PR #21 CI workflow correction — historical 2026-12-07
+
+- Four malformed branch allowlists in the PR #21 branch's `.github/workflows/ci.yml` were corrected, with a static JSON validation step added.
+- Validation Runs #47829966767, #47830233621 and #47830395458 succeeded on successive PR #21 snapshots; latest pre-merge continuity head also passed.
+- The correction is now on `main` through PR #21. PR #22 extends the same valid-JSON guard to its new owner-only maintenance branch.
 
 ### Chrome extension — product-critical workstream
 
@@ -918,7 +928,7 @@ The intended complete loop is:
 | Shared project goal, architecture and governance | Defined | This file and Issue #9 |
 | Trusted Nemotron/GitHub execution foundation | Merged; CI-tested | PRs #8 and #15–#20; main CI evidence |
 | Bounded autopilot controller | Configured; offline-tested | PRs #19/#20 merged; live continuation still needs a fresh mission |
-| Dispatch sender/receiver smoke | Offline-tested; live proof pending | PR #21, Run #47827783135; owner merge required |
+| Dispatch sender/receiver smoke | Receiver trigger proven; sender verification fix under review | PR #21 merge; sender #47830814096 failed on missing response ID; receiver #47830827671 passed; PR #22 CI Run #47831751389 passed |
 | Extension source recovery and reproducible validation | In main | v2.2.5 archive + v2.2.6/v2.3.0 materializers/validators |
 | User's installed Chrome extension and workspace preservation | Not verified | Need exact live version/ID/folder plus backup |
 | ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Not E2E verified | Need staged real-browser acceptance |
@@ -928,9 +938,9 @@ The intended complete loop is:
 
 ### Ordered next steps (authoritative plan)
 
-1. **PR #21 owner review and merge** through GitHub UI. This is the immediate external gate; do not merge automatically.
-2. **Observe and record live dispatch sender → receiver success** using the exact run ID reported by the sender. Update this file and Issue #9 with the workflow-run ID and result.
-3. **Create one fresh, small, owner-authored public-safe `[AUTO-ENG]` mission** to exercise the real bounded continuation controller. Use a new contract and budget; do not reuse Mission #5 or manufacture a failure just to trigger retry logic.
+1. **Owner review and merge PR #22** through GitHub UI. Do not auto-merge. PR #22 adds the empty-response exact-correlation fallback without additional secrets or inference.
+2. **Verify the second live sender → receiver run.** The automatic main push must start the sender; require sender conclusion `success` and the exact discovered receiver run ID, title, workflow path, `workflow_dispatch` event, `main` branch and receiver conclusion `success`. Record both IDs and run URLs here and in Issue #9.
+3. **Prove the bounded continuation controller on a fresh mission.** Create one small, owner-authored, public-safe `[AUTO-ENG]` contract with a fresh budget. Never reuse/reset exhausted Mission #5 and do not manufacture a failure just to invoke continuation.
 4. **Safely baseline the real Chrome installation:** loaded ID/version/path, complete folder backup and workspace/IndexedDB backup before touching files.
 5. **Validate and stage the in-place extension update** while preserving ID, settings and history; reload only with owner control after backup and compatibility checks.
 6. **Complete live extension acceptance tests:** service worker, ChatGPT tab/bridge, composer, context/history, model connection/status, response display/copy/insert, user-controlled send, GitHub repository/issues/status, errors and persistence.
@@ -1005,6 +1015,8 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Refined Master Continuity v1.0.34 after synchronizing the current PR and issue metadata; made the PR branch tip explicitly live-resolved to prevent the canonical document from carrying a stale moving SHA. | PR #21 remains Open/Ready/unmerged; latest code validation remains Run #47827783135 (97/97 PASS) on its tested source head; later continuity commits are documentation-only; Issue #9 was synchronized; no live dispatch or Chrome E2E is claimed. |
 | 2026-12-07 | Audited PR #21's workflow conditions, corrected four malformed `fromJSON()` allowlists and added a durable JSON-validity guard; refreshed Master Continuity to v1.0.35. | Branch head `da6b862e32932d4b55c1c0e1fbb23acb2a9bb8c7`; fresh CI Run #47829966767 success; four allowlists valid; all six suites 97/97 tests PASS; runtime checksum and credential scan PASS; PR #21 remains Ready/unmerged; live dispatch and Chrome E2E remain pending. |
 | 2026-12-07 | Revalidated the current PR #21 branch snapshot after the CI allowlist correction and refreshed continuity to v1.0.36. | Run #47830233621 succeeded on branch snapshot `67c04fb2c05d0e043617586bd01a33e9d49164b8`; four workflow JSON allowlists valid; 97/97 tests across six suites PASS; runtime checksum and credential scan PASS; PR #21 remains Ready/unmerged; live dispatch/Chrome E2E still pending. |
+| 2026-12-07 | Recorded PR #21 owner merge and first real dispatch evidence; opened PR #22 to handle the observed empty dispatch response; updated Master Continuity to v1.0.37. | PR #21 merge `1ef9d8f7f0feeb61f36a2b40db7183d2b8f0fcec`; main CI #47830814062 PASS; sender #47830814096 dispatched receiver #47830827671 (receiver PASS) but sender verification failed because no `workflow_run_id` was present in its dispatch response. PR #22 adds exact correlation fallback; CI #47831751389 passed 101/101 tests, 5 workflow allowlists, runtime checksum and credential scan. PR #22 awaits owner merge; no complete E2E claim. |
+| 2026-12-07 | Refreshed Master Continuity to v1.0.38 with the latest PR #22 validation on the continuity snapshot. | PR #22 implementation snapshot `a0550b263c5af39695a6db27a082a3bf2d40c273` passed Run #47831751389; continuity snapshot `7127365e485f31668a6af4fdf8286c3b38c63988` passed Run #47832032687: 101/101 tests, five JSON allowlists, runtime checksum and credential scan PASS. PR #22 remains open/mergeable; live sender retry still awaits owner merge. |
 ---
 
 **End of canonical master continuity record.**

@@ -5,8 +5,8 @@ The sender uses only the short-lived, job-scoped GITHUB_TOKEN. No inference,
 repository writes, issue mutations or deployment are performed.
 
 Exit codes:
-  0: the exact receiver run returned by GitHub completed successfully.
-  2: invalid local configuration or malformed dispatch response.
+  0: the uniquely identified receiver run completed successfully.
+  2: invalid local configuration or malformed dispatch metadata.
   3: GitHub API rejected the dispatch or returned an invalid response.
   4: the receiver did not complete before the bounded timeout.
   5: the identified receiver completed unsuccessfully or failed identity checks.
@@ -77,6 +77,31 @@ def api_request(
     return result
 
 
+def _is_expected_receiver_metadata(
+    run: Any,
+    *,
+    expected_title: str,
+    branch: str,
+    workflow_file: str,
+    sender_run_id: str,
+) -> bool:
+    """Match a receiver by the sender's unique correlation title and fixed metadata."""
+    if not isinstance(run, dict):
+        return False
+    run_id = run.get("id")
+    path = str(run.get("path", "")).split("@", 1)[0]
+    expected_path = f".github/workflows/{workflow_file}"
+    return (
+        type(run_id) is int
+        and run_id > 0
+        and str(run_id) != sender_run_id
+        and run.get("display_title") == expected_title
+        and run.get("event") == "workflow_dispatch"
+        and run.get("head_branch") == branch
+        and path == expected_path
+    )
+
+
 def _is_expected_receiver(
     run: Any,
     *,
@@ -86,18 +111,18 @@ def _is_expected_receiver(
     workflow_file: str,
     sender_run_id: str,
 ) -> bool:
-    if not isinstance(run, dict):
-        return False
-    path = str(run.get("path", "")).split("@", 1)[0]
-    expected_path = f".github/workflows/{workflow_file}"
+    """Validate both the exact run ID and all expected receiver metadata."""
     return (
-        type(run.get("id")) is int
+        isinstance(run, dict)
         and run.get("id") == receiver_run_id
-        and str(run.get("id")) != sender_run_id
-        and run.get("display_title") == expected_title
-        and run.get("event") == "workflow_dispatch"
-        and run.get("head_branch") == branch
-        and path == expected_path
+        and type(run.get("id")) is int
+        and _is_expected_receiver_metadata(
+            run,
+            expected_title=expected_title,
+            branch=branch,
+            workflow_file=workflow_file,
+            sender_run_id=sender_run_id,
+        )
     )
 
 
@@ -115,7 +140,7 @@ def dispatch_and_wait(
     monotonic: Callable[[], float] | None = None,
     sleeper: Callable[[float], None] | None = None,
 ) -> ReceiverResult:
-    """Dispatch exactly once, then poll the exact workflow_run_id returned by GitHub."""
+    """Dispatch once and verify the receiver by exact run ID or unique correlation."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("invalid_repository")
     if not WORKFLOW_PATTERN.fullmatch(workflow_file):
@@ -137,7 +162,8 @@ def dispatch_and_wait(
     dispatch_url = f"{root}/actions/workflows/{encoded_workflow}/dispatches"
     expected_title = f"AUTOPILOT_DISPATCH_RECEIVER_{sender_run_id}"
 
-    # The REST dispatch response includes workflow_run_id; never guess by recency.
+    # Dispatch exactly once. Prefer GitHub's response ID, but support an empty
+    # successful response by locating the uniquely correlated receiver run.
     dispatch = requester(
         "POST",
         dispatch_url,
@@ -145,22 +171,60 @@ def dispatch_and_wait(
         {"ref": branch, "inputs": {"mode": "receiver", "correlation_id": sender_run_id}},
     )
     receiver_run_id = dispatch.get("workflow_run_id")
-    if type(receiver_run_id) is not int or receiver_run_id < 1:
-        raise ValueError("dispatch_response_missing_workflow_run_id")
+    if receiver_run_id is not None and (
+        type(receiver_run_id) is not int or receiver_run_id < 1
+    ):
+        raise ValueError("dispatch_response_invalid_workflow_run_id")
 
-    run_url = f"{root}/actions/runs/{receiver_run_id}"
+    query = urllib.parse.urlencode(
+        {"event": "workflow_dispatch", "branch": branch, "per_page": 100}
+    )
+    runs_url = f"{root}/actions/workflows/{encoded_workflow}/runs?{query}"
+    run_url = (
+        f"{root}/actions/runs/{receiver_run_id}"
+        if receiver_run_id is not None
+        else None
+    )
     deadline = clock() + timeout_seconds
     while True:
-        try:
-            run = requester("GET", run_url, token)
-        except SmokeError as exc:
-            # A just-created run can briefly be unavailable to the GET endpoint.
-            if str(exc) != "github_api_http_404":
-                raise
+        if run_url is None:
+            # Some successful dispatch responses have no JSON body. Search only
+            # this workflow/event/branch and require the unique sender correlation
+            # title. Never select the newest run by timestamp or list position.
+            listing = requester("GET", runs_url, token)
+            workflow_runs = listing.get("workflow_runs")
+            if not isinstance(workflow_runs, list):
+                raise SmokeError("github_workflow_runs_invalid_response")
+            matches = [
+                candidate
+                for candidate in workflow_runs
+                if _is_expected_receiver_metadata(
+                    candidate,
+                    expected_title=expected_title,
+                    branch=branch,
+                    workflow_file=workflow_file,
+                    sender_run_id=sender_run_id,
+                )
+            ]
+            if len(matches) > 1:
+                raise SmokeError("ambiguous_receiver_run_match")
+            if matches:
+                receiver_run_id = matches[0]["id"]
+                run_url = f"{root}/actions/runs/{receiver_run_id}"
+                # Fetch the selected run directly before trusting its state.
+                continue
             run = None
+        else:
+            try:
+                run = requester("GET", run_url, token)
+            except SmokeError as exc:
+                # A just-created run can briefly be unavailable to the GET endpoint.
+                if str(exc) != "github_api_http_404":
+                    raise
+                run = None
 
         if run is not None:
-            if not _is_expected_receiver(
+            if receiver_run_id is None or not _is_expected_receiver(
                 run,
                 receiver_run_id=receiver_run_id,
                 expected_title=expected_title,
@@ -188,6 +252,7 @@ def dispatch_and_wait(
         if remaining <= 0:
             raise TimeoutError("receiver_run_timeout")
         sleep(min(float(poll_interval_seconds), remaining))
+
 
 
 def main() -> int:
