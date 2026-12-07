@@ -65,9 +65,9 @@ class AutocontinuePolicyTests(unittest.TestCase):
 
     def test_parses_issue_machine_contract_wrapped_in_json_fence(self):
         body = (
-            "intro\\n<!-- AUTO-AGENT:BEGIN -->\\n```json\\n"
+            "intro\n<!-- AUTO-AGENT:BEGIN -->\n```json\n"
             + json.dumps({"goal": "safe", "max_iterations": 6})
-            + "\\n```\\n<!-- AUTO-AGENT:END -->\\n"
+            + "\n```\n<!-- AUTO-AGENT:END -->\n"
         )
         self.assertEqual(parse_goal_contract(body)["max_iterations"], 6)
     def test_stops_when_disabled(self):
