@@ -126,7 +126,10 @@ def main() -> int:
                 "case_result", "http_status", "finish_reason",
                 "tool_arguments_parse_status", "tool_arguments_prefix_shape",
                 "json_error_position", "tool_schema_valid", "tool_arguments_chars",
-                "first_content_chars", "prompt_tokens", "completion_tokens",
+                "message_content_chars", "content_fallback_parse_status",
+                "content_fallback_prefix_shape", "content_fallback_error_position",
+                "content_fallback_schema_valid", "first_content_chars",
+                "prompt_tokens", "completion_tokens",
                 "reasoning_tokens", "total_tokens", "target_source_chars_met",
             )
             for key in keys:
