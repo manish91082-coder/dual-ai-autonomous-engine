@@ -130,6 +130,36 @@ class AutocontinuePolicyTests(unittest.TestCase):
             {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
         )[0])
 
+    def test_allows_first_iteration_rejection_from_an_empty_pre_mission_baseline(self):
+        before = {"iteration": -1, "model_calls": 0, "sha": ""}
+        first = state(iteration=1, calls=1)
+        first["_blob_sha"] = "first-persisted-state-sha"
+
+        self.assertEqual(
+            should_continue(CONFIG, issue(), first, before, OWNER),
+            (True, "bounded_continuation_approved", 2),
+        )
+
+    def test_empty_baseline_does_not_allow_skipping_past_iteration_one(self):
+        before = {"iteration": -1, "model_calls": 0, "sha": ""}
+        skipped = state(iteration=2, calls=2)
+        skipped["_blob_sha"] = "persisted-state-sha"
+
+        self.assertEqual(
+            should_continue(CONFIG, issue(), skipped, before, OWNER),
+            (False, "iteration_counter_not_single_step", None),
+        )
+
+    def test_empty_baseline_still_requires_a_new_persisted_state_blob(self):
+        before = {"iteration": -1, "model_calls": 0, "sha": ""}
+        first = state(iteration=1, calls=1)
+        first["_blob_sha"] = ""
+
+        self.assertEqual(
+            should_continue(CONFIG, issue(), first, before, OWNER),
+            (False, "no_new_persisted_attempt", None),
+        )
+
     def test_stops_if_latest_attempt_not_a_rejected_implementation(self):
         bad = state()
         bad["history"] = [{"iteration": 5, "phase": "implementation_attempt_started"}]
