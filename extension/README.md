@@ -1,29 +1,31 @@
-# Dual AI Studio Chrome extension source package
+# Dual AI Studio Chrome extension source and runtime hardening
 
-This directory preserves the owner-supplied public v2.2.5 source package as an immutable ZIP archive represented by 29 ordered Base64 text shards. This is a transport adaptation for the GitHub repository content API, which accepts text blobs. The validator reconstructs the exact original ZIP bytes and checks the pinned SHA-256 before inspecting any source file.
+This directory contains two deliberately separated source layers:
 
-## Provenance and installation safety
+1. `source-v2.2.5-public.zip.b64/` preserves the exact owner-supplied v2.2.5 public ZIP. `package-manifest.json` pins its original SHA-256. Do not edit or regenerate these shards during runtime maintenance.
+2. `v2.2.6-patch/` contains a compressed, hash-pinned patch from that exact v2.2.5 source to the proposed editable v2.2.6 tree. The base compressed patch is stored as ordered Base64 text shards and verified before application. A separate `v2.2.6-overlay/` adds the later snapshot-persistence recovery fix and its concurrency regression test without rewriting the base PR history.
 
-The supplied ZIP is retained byte-for-byte after reconstruction. The existing Chrome installation may have a different loaded folder, extension identity, or local workspace/history state. This repository copy is a source baseline, not a verified copy of the currently loaded extension. Do not remove/reinstall or overwrite an existing installation until its extension ID, storage keys and history are backed up and compatibility is established.
-
-## Validation
+## Reconstruct the editable source
 
 Run from the repository root:
 
 ```sh
-node extension/validate-package.mjs
+node extension/materialize-v2.2.6.mjs
+node extension/validate-v2.2.6.mjs
 ```
 
-The validator reconstructs and hashes the archive, checks ZIP integrity and inventory, Manifest V3/version, service-worker presence, local workspace references, approved permission/host-permission baseline, JavaScript syntax, and known credential patterns. It does not test the live Chrome profile, network authentication, NVIDIA inference, GitHub mission submission, or end-to-end behavior.
+The materializer reconstructs and verifies the original v2.2.5 ZIP, verifies the base v2.2.6 patch and the persistence-overlay SHA-256, extracts the original files into the ignored `extension/v2.2.6-working/` directory, and applies the reviewed patch. It refuses to overwrite an existing working directory. Choose a fresh output path as its first argument when needed.
 
-## Security boundary
+## v2.2.6 changes
 
-- The archive is a public source package and must remain free of actual credentials.
-- A user's GitHub fine-grained PAT is stored by the extension in `chrome.storage.local`; treat the browser profile as credential-bearing and scope the token to this repository with Metadata read and Issues read/write only.
-- NVIDIA keys are held in `chrome.storage.session` by this source version. GitHub Actions has a separate repository secret for the autonomous runner.
-- Autonomous mission submission sends a bounded goal and selected text context to a GitHub Issue. For this public repository, submit public-safe content only and require explicit consent.
-- Do not add an OpenAI API key, paid fallback, unattended ChatGPT worker, auto-merge, or automatic production deployment.
+The patch hardens SSE EOF framing, UTF-8 chunk handling, NVIDIA stream cancellation on workspace-port disconnect, partial-output persistence and interrupted states, GitHub API deadlines, token redaction, and newest-first AUTO-ENG mission status pagination. It preserves the extension name, Manifest V3 permissions, host allowlist, browser IndexedDB database/schema names and existing Chrome storage key names. The manifest patch version becomes 2.2.6.
 
-## Known documentation drift
+## Security and installation boundary
 
-The supplied `README-HI.md` and `SECURITY.md` headings identify v2.2.1, while `manifest.json`, `CHANGELOG.md`, and `UPDATE-NOTES-HI.md` identify v2.2.5. The source archive is intentionally unchanged in this provenance PR. Align those headings in a separate reviewed source-maintenance change after this baseline is accepted.
+The existing Chrome installation may use a different version, extension ID or loaded folder. This source package does not establish the currently loaded version or identity. Never overwrite, remove or reinstall the current extension until its Chrome extension ID, `Loaded from` path, IndexedDB/workspace history and settings are backed up and compatibility is established. The GitHub PAT remains browser-profile credential material; NVIDIA browser keys are kept in `chrome.storage.session`. Keep the PAT scoped to this single repository with Metadata read and Issues read/write only.
+
+Mission goals and selected context sent to this public repository are visible to the public. Explicit public-sharing consent is required. Never submit confidential or personal content. Do not add an OpenAI API key, paid fallback, unattended ChatGPT worker, auto-send, auto-merge or automatic production deployment.
+
+## Validation boundary
+
+The offline suite covers 16 deterministic regression tests and source/static checks (16/16 PASS). It does **not** establish live Chrome profile behavior, extension identity/history preservation, authenticated NVIDIA inference, GitHub Issue submission, Actions mission execution, Nemotron Ultra review or the complete E2E workflow. Those remain Issue #9 acceptance criteria.

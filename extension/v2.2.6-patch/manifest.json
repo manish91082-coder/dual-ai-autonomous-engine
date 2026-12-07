@@ -1,0 +1,47 @@
+{
+  "patch_sha256": "441895162920a7b10bf774073010960d3095c35b9bf79cc994cf8bfaef5fa819",
+  "patch_bytes": 17331,
+  "patch_base64_bytes": 23108,
+  "parts": [
+    "part-00.b64",
+    "part-01.b64",
+    "part-02.b64",
+    "part-03.b64",
+    "part-04.b64",
+    "part-05.b64",
+    "part-06.b64",
+    "part-07.b64",
+    "part-08.b64",
+    "part-09.b64",
+    "part-10.b64",
+    "part-11.b64"
+  ],
+  "part_lengths": [
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    1108
+  ],
+  "part_sha1_git": [
+    "b34dbd285c6fe936af4e1a0933b8769b52e87b62",
+    "13881560ed6daef289b3f34dfc3f3e8ae2c9aa21",
+    "1c09b84e161fd040a3c28a4e79637f8c62111924",
+    "a905b849128e7cbcde7019192ebff6783f46c41f",
+    "106bddffbcf4c0ef6e0a6d3bec624d12a0e65099",
+    "5ca87966ca806c6de905d8604ef7c85ebe9b07ce",
+    "fb9b62c1027d7aeee39ce7b623a698d8bb6e562e",
+    "c35facf0abadb37dfa3fd2be9b3357f34fd21bfb",
+    "e6220902013acccba440cc0eafa80c821b9d83b7",
+    "16b4f0566e17b0b3207e5f3615c3bfb5a38001a0",
+    "63478f31baa6135b6203f631b2b5bfe49262f8f0",
+    "11275b63a29b3813883247e134718fbaf15ab05c"
+  ]
+}

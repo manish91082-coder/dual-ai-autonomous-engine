@@ -1,0 +1,20 @@
+{
+  "overlay_sha256": "e4426e9990428ce9ad8708ab90f6f2046c3c095a2d125cfa4a9f92897f63acfd",
+  "overlay_bytes": 3777,
+  "overlay_base64_bytes": 5036,
+  "parts": [
+    "part-00.b64",
+    "part-01.b64",
+    "part-02.b64"
+  ],
+  "part_lengths": [
+    2000,
+    2000,
+    1036
+  ],
+  "part_sha1_git": [
+    "0d6ccb644239d8b95b679720841b77d450f5381e",
+    "e01ae5191531e73ab6774f096e141f3e73642026",
+    "d3efeef1a01fdcff8ca164d6803bd1657898aaef"
+  ]
+}
