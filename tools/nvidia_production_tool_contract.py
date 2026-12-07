@@ -241,7 +241,9 @@ def analyze_response(
         prefix = raw_arguments[:3]
         if prefix[:1] == "{" and prefix[1:2] == '"':
             prefix_shape = "json_object_prefix"
-        elif prefix[:1] == "{" and prefix[1:2] == "'":
+        elif prefix[:1] == "{" and (
+            prefix[1:2] == "'" or (prefix[1:2] == " " and prefix[2:3] == "'")
+        ):
             prefix_shape = "python_dict_like_prefix"
         elif len(prefix) >= 3 and all(ord(char) == 96 for char in prefix[:3]):
             prefix_shape = "markdown_fence_prefix"
