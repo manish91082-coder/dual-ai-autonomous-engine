@@ -91,7 +91,7 @@ def _read_manifest(root: Path) -> dict[str, Any]:
     try:
         value = json.loads(raw)
     except json.JSONDecodeError:
-        raise RepositoryInputError("manifest_json_invalid") from None
+        raise AuditFinding("manifest_json_invalid") from None
     if not isinstance(value, dict):
         raise AuditFinding("manifest_schema_invalid")
     required = {
@@ -192,7 +192,7 @@ def _validate_zip_member(name: str, source_root: str) -> bool:
 def _validate_zip(archive_bytes: bytes, manifest: dict[str, Any]) -> dict[str, Any]:
     try:
         archive = zipfile.ZipFile(BytesIO(archive_bytes), mode="r")
-    except (zipfile.BadZipFile, OSError, ValueError):
+    except Exception:
         raise AuditFinding("archive_zip_invalid") from None
 
     with archive:
@@ -227,7 +227,9 @@ def _validate_zip(archive_bytes: bytes, manifest: dict[str, Any]) -> dict[str, A
             raise AuditFinding("archive_expanded_bytes_mismatch")
         try:
             corrupt_member = archive.testzip()
-        except (OSError, RuntimeError, zipfile.BadZipFile, EOFError):
+        except Exception:
+            # zipfile can surface codec-specific errors (for example zlib.error
+            # or lzma.LZMAError) for corrupt or unsupported compressed members.
             raise AuditFinding("zip_crc_check_failed") from None
         if corrupt_member is not None:
             raise AuditFinding("zip_crc_check_failed")
