@@ -27,10 +27,10 @@ def _zip_bytes(entries=None):
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.writestr(SOURCE_ROOT, b"")
         if entries is None:
-            entries = {
-                SOURCE_ROOT + "manifest.json": b'{"manifest_version":3}',
-                SOURCE_ROOT + "README.md": b"fixture-source",
-            }
+            entries = [
+                (SOURCE_ROOT + "manifest.json", b'{"manifest_version":3}'),
+                (SOURCE_ROOT + "README.md", b"fixture-source"),
+            ]
         for name, content in entries:
             archive.writestr(name, content)
     return buffer.getvalue()
