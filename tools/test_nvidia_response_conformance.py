@@ -75,7 +75,7 @@ class _FakeHTTPResponse:
 class PendingRequestTests(unittest.TestCase):
     def test_202_uses_nvcf_reqid_header_when_body_is_empty(self):
         request_id = "12345678-1234-5678-9abc-1234567890ab"
-        response = _FakeHTTPResponse(202, b"{}", {"NVCF-REQID": request_id})
+        response = _FakeHTTPResponse(202, b"", {"NVCF-REQID": request_id})
         with patch("nvidia_response_conformance.urllib.request.urlopen", return_value=response), patch(
             "nvidia_response_conformance._poll_pending",
             return_value=({"choices": []}, 200, None),
