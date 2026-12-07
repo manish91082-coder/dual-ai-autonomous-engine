@@ -1,81 +1,101 @@
-# AUTO-AGENT — Nemotron-first autonomous engineering
+# Dual AI Studio
 
-A bounded, GitHub-hosted autonomous engineering workflow. It is designed for a browser-first operator and does not require a local Python, Docker, Node, or model runtime on the laptop.
+**A Chrome-first Dual Intelligence Engineering Ecosystem.** Dual AI Studio connects a browser cockpit, an interactive ChatGPT Go architect/reviewer, bounded NVIDIA Nemotron engineering, and GitHub-hosted execution into one evidence-backed workflow.
 
-## Operating model
+The **Chrome Manifest V3 extension is the primary user-facing cockpit**. GitHub is the durable coordination and project-memory plane, not the product's only interface.
 
-- NVIDIA Nemotron is the autonomous planning, implementation, and independent-review engine.
-- ChatGPT Go is a visible, manual reviewer only. No OpenAI API calls or unattended ChatGPT web automation are used.
-- Submit one GitHub Issue using the **AUTO-ENG Mission** template and the `[AUTO-ENG]` title prefix.
-- The workflow performs bounded plan → patch → secret-free isolated verification → independent review → automatic continuation or safe stop.
-- On verified completion, the system opens a **draft pull request**. It never auto-merges or deploys to production.
-- ChatGPT Go feedback can resume a mission through an owner-authored issue comment beginning with `<!-- AUTO-AGENT-RESUME -->`.
+## Product goal
 
-## Current implementation
+A user provides a goal from the existing Chrome extension and/or the signed-in ChatGPT Go tab. Dual AI Studio then carries that goal through a controlled, auditable engineering loop:
 
-- Autonomous workflow: `.github/workflows/auto-agent.yml`
-- Secret-free validation workflow: `.github/workflows/ci.yml`
-- Fail-closed production placeholder: `.github/workflows/production-deploy.yml`
-- Protected policy: `.auto-agent/policy.json`
-- Trusted runtime bundle: eight SHA-256-verified Base64 chunks under `.auto-agent/runtime.part*.b64`
-- Protected engine safety tests: `engine_tests/test_engine_helpers.py`
-- Mission form: `.github/ISSUE_TEMPLATE/auto-eng.md`
+1. Capture the goal and deliberately selected context in the browser.
+2. Write a public-safe GitHub Issue with a machine-readable contract and acceptance criteria.
+3. Let NVIDIA Nemotron plan and perform bounded implementation through GitHub Actions.
+4. Persist mission state, commits, run IDs and evidence in GitHub.
+5. Verify the proposed changes on a fresh runner that receives no model secret.
+6. Ask NVIDIA Nemotron Ultra to independently review the acceptance criteria.
+7. Open an evidence-backed Draft PR when the contract is satisfied.
+8. Bring the proposed result back to the active ChatGPT Go session for critique and controlled feedback/resume.
+9. Surface progress, blockers, errors and proof in the Chrome cockpit.
+10. Keep final merge and production deployment under explicit human approval.
 
-### Last validation
+**Definition of done:** one real public-safe goal completes this browser-to-Draft-PR-to-review loop, with preserved extension identity/workspace, independent verification, visible evidence and human-controlled final approval. A green CI check, a receiver trigger, a connected badge or a model response by itself is not product completion.
 
-GitHub Actions run **47653764417** completed successfully on 6 December 2026:
-- Runtime bundle reconstructed and checksum verified.
-- Trusted engine compiled.
-- **23/23 unit tests passed**.
-- Secret-pattern scan passed.
+## Intelligence roles
 
-This validates the bundle, engine safety tests and CI workflow. It does **not** prove a live NVIDIA inference call or a completed autonomous mission. Those remain pending a rotated NVIDIA credential and the first mission run.
+| Component | Responsibility |
+|---|---|
+| Chrome Manifest V3 extension | Primary cockpit: browser interaction, connection status, controlled context handoff, model controls, GitHub mission/status and visible results |
+| ChatGPT Go | Interactive architect, researcher, specification author, critic and review partner in the signed-in session |
+| NVIDIA Nemotron | Bounded mission triage and implementation worker in GitHub Actions |
+| NVIDIA Nemotron Ultra | Independent high-reasoning review against acceptance criteria and evidence |
+| GitHub | Shared durable coordination plane: issues/contracts, comments, branches, commits, mission state, run history, evidence and Draft PRs |
+| GitHub Actions | Ephemeral execution, bounded automation and fresh secret-free verification |
 
-## Public repository and GitHub Actions
+ChatGPT Go is an interactive session in this design, **not** an unattended background/API worker. No OPENAI_API_KEY, extra OpenAI API spend or paid model fallback is required. The browser extension does not silently submit messages or approve production actions.
 
-This repository is public. Standard GitHub-hosted runners used by public repositories have no per-minute compute charge, but GitHub still applies job duration, concurrency, event/API, storage, abuse-prevention, and platform limits. NVIDIA Free Prototype endpoints have their own rate limits and availability constraints. Free runner compute does not mean unlimited AI inference.
+## Repository map
 
-Everything committed here—including source code, Issues, PRs, workflow metadata, and task context—is visible to everyone. Do not put private project source, personal data, customer data, passwords, API keys, tokens, or confidential files in this repository or in public Issues.
+| Path | Purpose |
+|---|---|
+| extension/ | Immutable v2.2.5 source provenance, hash-pinned v2.2.6/v2.3.0 patches and overlays, materializers, validators and install guidance |
+| .github/workflows/auto-agent.yml | Owner-gated Nemotron mission lifecycle: plan/build, bounded continuation, isolated verification, independent review and Draft PR handoff |
+| .github/workflows/ci.yml | Secret-free trusted-runtime, safety, controller, dispatch and response-contract validation |
+| .github/workflows/autopilot-dispatch-smoke.yml | Zero-inference GITHUB_TOKEN → workflow_dispatch → exact correlated receiver verifier |
+| .github/workflows/extension-source-validation.yml | Reconstructs and validates extension source; uploads v2.2.6 and v2.3.0 inspection artifacts |
+| .auto-agent/ | Trusted runtime shards, mission policies and bounded automation policy |
+| docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md | Single canonical cross-chat project goal, architecture, checkpoint and execution plan |
+| Issue #9 | Product-level browser-to-agent E2E acceptance tracker |
 
-## Secrets
+## Verified engineering foundation
 
-Never commit secrets to Git. Configure the rotated NVIDIA Build key as the repository Actions secret:
+Verified 7 December 2026:
 
-- `NVIDIA_API_KEY`
+- The bounded Nemotron/GitHub runtime, policy gates, source provenance and extension reconstruction pipeline are present in main.
+- PR #21 and PR #22 merged the zero-inference workflow-dispatch smoke verifier and its empty-response fallback.
+- Main validation Run #47833013933 succeeded.
+- Live sender Run #47833013800 completed successfully and confirmed the exact correlated receiver Run #47833040595 also completed successfully.
+- The PR validation matrix for the dispatch fallback passed 101/101 tests, five workflow JSON allowlists, the pinned trusted-runtime checksum and credential-pattern scan.
 
-A key was previously uploaded in a chat attachment. Treat that credential as compromised: revoke it and replace the repository secret with a newly generated key before the first live agent run. Do not upload the replacement to ChatGPT or place it in a public Issue.
+This proves the **GitHub dispatch bootstrap**, not the complete product. The fresh Nemotron mission lifecycle and live Chrome extension/browser handoff still have separate acceptance gates in Issue #9.
 
-The workflow exposes the key only to the owner-gated Nemotron build/review jobs. The secret-free verification job receives no NVIDIA key and no write-capable GitHub token.
+## Chrome extension releases
 
-No OpenAI API key is used. ChatGPT Go review is manual through the user's signed-in ChatGPT session.
+The original owner-supplied v2.2.5 archive is immutable and preserved as 29 ordered Base64 shards. Its SHA-256 is pinned in extension/package-manifest.json.
 
-## Model routing
+Reproducible release layers:
 
-- Triage and acceptance-criteria definition: `nvidia/nemotron-3.5-lightning-30b-a3b`
-- Implementation: `nvidia/nemotron-3.5-super-vl-120b-a12b`
-- Independent review: `nvidia/nemotron-3-ultra-550b-a55b`
+- **v2.2.5:** immutable owner-supplied source baseline.
+- **v2.2.6:** stream lifecycle, cancellation, API deadlines and workspace snapshot-persistence hardening.
+- **v2.3.0:** opt-in GitHub control channel and explicit public-data disclosure; control channel remains OFF by default.
 
-All use `https://integrate.api.nvidia.com/v1` and one NVIDIA Build API key, subject to each endpoint's availability and limits.
+Read extension/README.md before preparing or installing an update. The extension source workflow uploads two 30-day inspection artifacts:
+- dual-ai-studio-v2.2.6-unpacked-inspection
+- dual-ai-studio-v2.3.0-unpacked-inspection
 
-## Safety contract
+The workflow can be run from **Actions → Dual AI Studio extension source validation → Run workflow**, or it runs on a PR that changes extension/**. These are inspection artifacts, not silent updates. The current manifest explicitly records live_chrome_verified=false; the installed Windows profile has not been updated or claimed verified by CI.
 
-- Maximum 8 iterations and 18 model calls per mission.
-- Patch size and file count are bounded.
-- The model cannot modify `.github/`, `engine/`, `engine_tests/`, `.auto-agent/`, or security policy files.
-- Generated project code is never executed in a job that has the NVIDIA secret.
-- Verification runs on a separate fresh runner, with no NVIDIA key, no write-capable token, read-only source mount, and network-disabled test containers.
-- Workflow job-level owner checks run before secrets are injected. Python-level allowlisting is a second gate.
-- Draft pull requests require human review.
-- Production deployment remains disabled until a trusted deployment adapter and protected GitHub Environment with required reviewers are configured.
-- If quotas, time budgets, endpoint limits, or safety checks fail, the mission pauses. No paid model fallback is configured.
+## Start a bounded engineering mission
 
-## Start a mission
+1. Open Issues and choose **AUTO-ENG Mission**.
+2. Use a title beginning with [AUTO-ENG] and provide one measurable goal.
+3. Complete the JSON task contract, including public-safe context, allowed paths, iteration budget and acceptance criteria.
+4. Keep the Issue, comments and generated branch/PR contents public-safe.
+5. Follow the workflow status and evidence comments. When review feedback is needed, an owner-authored comment beginning with <!-- AUTO-AGENT-RESUME --> resumes the bounded mission.
+6. Review the Draft PR and test evidence. Merge only after human review.
 
-1. Confirm the repository secret `NVIDIA_API_KEY` contains a newly rotated key.
-2. Open Issues → New issue → **AUTO-ENG Mission**.
-3. Use a clear goal, context, and testable acceptance criteria in the JSON contract.
-4. Keep all submitted context public-safe.
-5. Submit the issue. The owner-gated workflow starts automatically.
-6. Follow status comments and the generated draft PR. Use an owner-authored issue comment beginning with `<!-- AUTO-AGENT-RESUME -->` to provide ChatGPT Go review feedback and resume.
+The configured autopilot has a maximum mission ceiling of 8 iterations and 18 model calls. The policy may stop earlier. Automatic message sending, merge and deployment are disabled. The exhausted historical Mission #5 must not be reset or reused.
 
-See `ACTIONS-SETUP.md`, `SECURITY.md`, and `PUBLIC-REPO-NOTES.md`.
+## Security, cost and deployment boundaries
+
+- This repository is public. Source, Issues, PRs, artifacts, workflow summaries and comments may be visible to everyone.
+- Never commit or paste API keys, PATs, passwords, private conversation text, browser history, local paths, customer records or confidential project material.
+- NVIDIA_API_KEY is stored only as a GitHub Actions repository secret and is available only to bounded owner-gated build/review jobs. Do not try to read it back through the API.
+- The browser extension's GitHub PAT and NVIDIA browser key remain in the local Chrome profile; they are not the same as the Actions secret. Do not place either in repository files.
+- Generated project code is not executed in the job holding the NVIDIA key. Verification runs separately without that key and with the trusted read-only/network-disabled test policy.
+- GitHub-hosted runner compute for public repositories is subject to GitHub platform limits; NVIDIA model endpoints have their own quota and availability limits. Free infrastructure does not mean unlimited inference.
+- Production deployment is fail-closed. No deployment adapter, automatic merge or unattended production path is enabled.
+
+## Project continuity
+
+The canonical project handoff is docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md. Read it together with Issue #9 before starting new work. The continuity file is the single authoritative cross-chat memory; do not create competing project-status documents.
