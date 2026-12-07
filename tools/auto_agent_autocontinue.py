@@ -72,6 +72,12 @@ def should_continue(
     owner = config.get("owner_login")
     if config.get("enabled") is not True:
         return False, "autopilot_disabled", None
+    if config.get("schema_version") != 1:
+        return False, "autopilot_policy_schema_unsupported", None
+    if config.get("max_one_dispatch_per_completed_run") is not True:
+        return False, "per_run_dispatch_lock_required", None
+    if any(config.get(flag) is not False for flag in ("auto_send", "auto_merge", "auto_deploy")):
+        return False, "forbidden_automatic_action_enabled", None
     if actor not in {owner, OWNER_BOT}:
         return False, "actor_not_authorized", None
     user = issue.get("user") if isinstance(issue.get("user"), dict) else {}
@@ -196,7 +202,7 @@ def continue_once() -> int:
             return 0
 
     marker = dispatch_lock_marker(current_run)
-    comments = gh_api("GET", f"issues/{issue_number}/comments?per_page=100")
+    comments = gh_api("GET", f"issues/{issue_number}/comments?per_page=100&sort=created&direction=desc")
     if any(marker in str(item.get("body", "")) for item in comments if isinstance(item, dict)):
         print("Autopilot stopped safely: this workflow run already owns a dispatch lock.")
         return 0
