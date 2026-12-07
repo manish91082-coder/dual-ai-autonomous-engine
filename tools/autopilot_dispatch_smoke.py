@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Prove one bounded GITHUB_TOKEN -> workflow_dispatch -> receiver round trip.
 
-This helper performs no model inference and reads no repository secrets beyond the
-short-lived GITHUB_TOKEN supplied to the sender job.
+The sender uses only the short-lived, job-scoped GITHUB_TOKEN. No inference,
+repository writes, issue mutations or deployment are performed.
 
 Exit codes:
-  0: receiver run completed successfully.
-  2: invalid local configuration.
+  0: the exact receiver run returned by GitHub completed successfully.
+  2: invalid local configuration or malformed dispatch response.
   3: GitHub API rejected the dispatch or returned an invalid response.
   4: the receiver did not complete before the bounded timeout.
-  5: a correlated receiver run completed unsuccessfully.
+  5: the identified receiver completed unsuccessfully or failed identity checks.
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def api_request(
     token: str,
     payload: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Send a GitHub REST request without ever exposing credentials or bodies."""
+    """Send a GitHub REST request without exposing credentials or response bodies."""
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {token}",
@@ -77,8 +77,10 @@ def api_request(
     return result
 
 
-def _is_correlated_receiver(
+def _is_expected_receiver(
     run: Any,
+    *,
+    receiver_run_id: int,
     expected_title: str,
     branch: str,
     workflow_file: str,
@@ -89,11 +91,13 @@ def _is_correlated_receiver(
     path = str(run.get("path", "")).split("@", 1)[0]
     expected_path = f".github/workflows/{workflow_file}"
     return (
-        run.get("display_title") == expected_title
+        type(run.get("id")) is int
+        and run.get("id") == receiver_run_id
+        and str(run.get("id")) != sender_run_id
+        and run.get("display_title") == expected_title
         and run.get("event") == "workflow_dispatch"
         and run.get("head_branch") == branch
         and path == expected_path
-        and str(run.get("id", "")) != sender_run_id
     )
 
 
@@ -111,7 +115,7 @@ def dispatch_and_wait(
     monotonic: Callable[[], float] | None = None,
     sleeper: Callable[[float], None] | None = None,
 ) -> ReceiverResult:
-    """Dispatch one receiver and wait for its uniquely correlated completion."""
+    """Dispatch exactly once, then poll the exact workflow_run_id returned by GitHub."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("invalid_repository")
     if not WORKFLOW_PATTERN.fullmatch(workflow_file):
@@ -125,48 +129,54 @@ def dispatch_and_wait(
     if timeout_seconds < 0 or poll_interval_seconds < 0:
         raise ValueError("invalid_timeout")
 
+    clock = monotonic or time.monotonic
+    sleep = sleeper or time.sleep
     api_base = api_base.rstrip("/")
     encoded_workflow = urllib.parse.quote(workflow_file, safe="")
     root = f"{api_base}/repos/{repository}"
     dispatch_url = f"{root}/actions/workflows/{encoded_workflow}/dispatches"
-    runs_url = (
-        f"{root}/actions/workflows/{encoded_workflow}/runs"
-        f"?event=workflow_dispatch&branch={urllib.parse.quote(branch, safe='')}&per_page=100"
-    )
     expected_title = f"AUTOPILOT_DISPATCH_RECEIVER_{sender_run_id}"
 
-    # GitHub's workflow_dispatch endpoint returns HTTP 204 when accepted.
-    requester(
+    # The REST dispatch response includes workflow_run_id; never guess by recency.
+    dispatch = requester(
         "POST",
         dispatch_url,
         token,
         {"ref": branch, "inputs": {"mode": "receiver", "correlation_id": sender_run_id}},
     )
+    receiver_run_id = dispatch.get("workflow_run_id")
+    if type(receiver_run_id) is not int or receiver_run_id < 1:
+        raise ValueError("dispatch_response_missing_workflow_run_id")
 
-    clock = monotonic or time.monotonic
-    sleep = sleeper or time.sleep
+    run_url = f"{root}/actions/runs/{receiver_run_id}"
     deadline = clock() + timeout_seconds
     while True:
-        listing = requester("GET", runs_url, token)
-        runs = listing.get("workflow_runs", [])
-        if not isinstance(runs, list):
-            raise SmokeError("github_api_workflow_runs_invalid")
+        try:
+            run = requester("GET", run_url, token)
+        except SmokeError as exc:
+            # A just-created run can briefly be unavailable to the GET endpoint.
+            if str(exc) != "github_api_http_404":
+                raise
+            run = None
 
-        matches = [
-            run for run in runs
-            if _is_correlated_receiver(run, expected_title, branch, workflow_file, sender_run_id)
-        ]
-        if len(matches) > 1:
-            raise SmokeError("duplicate_correlated_receiver_runs")
-        if matches:
-            run = matches[0]
+        if run is not None:
+            if not _is_expected_receiver(
+                run,
+                receiver_run_id=receiver_run_id,
+                expected_title=expected_title,
+                branch=branch,
+                workflow_file=workflow_file,
+                sender_run_id=sender_run_id,
+            ):
+                raise SmokeError("dispatched_receiver_identity_mismatch")
+
             status = run.get("status")
             if status == "completed":
                 conclusion = str(run.get("conclusion") or "unknown")
                 if conclusion != "success":
                     raise SmokeError("receiver_run_failed")
                 return ReceiverResult(
-                    run_id=int(run["id"]),
+                    run_id=receiver_run_id,
                     run_number=int(run.get("run_number") or 0),
                     conclusion=conclusion,
                     display_title=expected_title,
@@ -200,7 +210,10 @@ def main() -> int:
         return 4
     except SmokeError as exc:
         print(f"Smoke test failed safely: {exc}.", file=sys.stderr)
-        return 5 if str(exc) == "receiver_run_failed" else 3
+        return 5 if str(exc) in {
+            "receiver_run_failed",
+            "dispatched_receiver_identity_mismatch",
+        } else 3
 
     print(
         f"PASS: GITHUB_TOKEN dispatched receiver run #{result.run_number} "
