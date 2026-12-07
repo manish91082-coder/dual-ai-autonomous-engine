@@ -84,6 +84,33 @@ class DispatchSmokeTests(unittest.TestCase):
                     sleeper=lambda _seconds: None,
                 )
 
+    def test_polls_until_the_correlated_receiver_completes(self):
+        calls = []
+        responses = [
+            {"workflow_runs": [receiver_run(status="queued", conclusion=None)]},
+            {"workflow_runs": [receiver_run(status="completed", conclusion="success")]},
+        ]
+
+        def requester(method, _url, _token, _payload=None):
+            if method == "POST":
+                return {}
+            calls.append(method)
+            return responses.pop(0)
+
+        result = dispatch_and_wait(
+            repository=REPOSITORY,
+            workflow_file=WORKFLOW,
+            branch=BRANCH,
+            sender_run_id=SENDER_ID,
+            token=TOKEN,
+            requester=requester,
+            monotonic=lambda: 0.0,
+            sleeper=lambda _seconds: None,
+        )
+
+        self.assertEqual(result.run_id, 47825000001)
+        self.assertEqual(calls, ["GET", "GET"])
+
     def test_rejects_receiver_failure(self):
         def requester(method, _url, _token, _payload=None):
             if method == "POST":
