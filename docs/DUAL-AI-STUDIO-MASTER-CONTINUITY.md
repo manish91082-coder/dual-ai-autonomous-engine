@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.49
+> **Version:** 1.0.50
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -877,7 +877,7 @@ The intended complete loop is:
 ### Verified repository and automation state
 
 - Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
-- Latest verified `main` HEAD before this v1.0.49 continuity commit: `1f589543325488bb6be16946acd544c13df4958a` (PR #21/#22/#24/#25/#26 are merged; Issue #23 is closed).
+- Latest verified `main` HEAD before this v1.0.50 continuity commit: `5f5b6dab77bb7b1286dd1550368c8a0db86656f2` (PR #21/#22/#24/#25/#26 are merged; Issue #23 is closed).
 - Foundation PRs #7, #8, #10, #12, #14 and #15–#22 are merged into `main`. PR #22 resolved the empty-body response observed in the first live dispatch attempt; the second live sender/receiver verification passed.
 - Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
 - Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
@@ -1057,6 +1057,7 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Hardened the local Chrome backup-only PowerShell utility and refreshed canonical continuity to v1.0.47. | Current script SHA-256 `bc2a3abb8784e6de55671f7111e34de3f474472c44a9b78e125238dc1b6e2370`; it now verifies SHA-256 for the copied extension folder, ID-scoped extension storage/IndexedDB directories and Preferences metadata, and rejects backup destinations that contain or sit inside the source extension/profile. The earlier v1.0.46 row preserves the previous script checksum as historical evidence. No script execution on the user's PC, no Chrome/profile change, no extension update/reload, no control-channel opt-in. |
 | 2026-12-07 | Moved backup-destination validation ahead of all filesystem writes in the local Chrome backup-only utility; refreshed continuity to v1.0.48. | Current backup-only script SHA-256 `031844dde9315f46c260cb38ba1a78eb70b01860f0e8d33c5be79c2ebf1fb70c`; unsafe destinations are rejected before the backup directory is created. Extension folder, copied ID-scoped IndexedDB/storage directories and Chrome Preferences files are SHA-256 verified after copy. This is backup-only and has not been run on the user's PC. No Chrome/profile data was accessed or modified, no package was installed/reloaded, and the GitHub control channel remains OFF. |
 | 2026-12-07 | Reviewed the owner's new Chrome screenshots and corrected the live-installation checkpoint to v1.0.49. | Screenshots confirm enabled Manifest V3 v2.3.0, existing extension ID `bblogjmaoligcidaldejplhjnodplnmm` and the previously recorded Loaded-from folder continuity. Workspace page is open. GitHub public repo is connected; NVIDIA key is required; ChatGPT Go is not connected and the selector points to a different project conversation. Optional GitHub heartbeat checkbox is checked/Enabled with last heartbeat shown as 12/7/2026 2:53:10 PM; public Issue #13 reporting is therefore currently enabled in the captured profile. Service worker showed Inactive (not classified as a failure); no workspace backup report or end-to-end bridge/inference evidence provided. `live_chrome_verified=false` remains unchanged. Next: export workspace, run the post-install backup-only script, connect the correct Studio conversation, import the local NVIDIA key, review heartbeat opt-in, and execute staged E2E. |
+| 2026-12-07 | Synchronized the public Chrome release guide with the owner screenshots confirming v2.3.0 is already installed, then advanced canonical continuity to v1.0.50. | `extension/README.md` now distinguishes package validation from screenshot-verified local installation and still requires functional E2E; `extension/package-manifest.json` remains `live_chrome_verified=false`. Main before this continuity commit: `5f5b6dab77bb7b1286dd1550368c8a0db86656f2`. Issue #9 screenshot audit comment `7490503907` records v2.3.0/ID/connection states and current heartbeat setting. No local Chrome/profile files were changed and no live key/ChatGPT connection or workspace backup is claimed. |
 ---
 
 **End of canonical master continuity record.**
