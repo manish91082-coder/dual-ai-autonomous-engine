@@ -29,3 +29,28 @@ jobs:
         run: node extension/materialize-v2.2.6.mjs
       - name: Run v2.2.6 source and regression validation
         run: node extension/validate-v2.2.6.mjs
+      - name: Report safe extension identity fields
+        run: |
+          node --input-type=module <<'NODE' >> "$GITHUB_STEP_SUMMARY"
+          import fs from 'node:fs';
+          const m = JSON.parse(fs.readFileSync('extension/v2.2.6-working/manifest.json', 'utf8'));
+          console.log('## Extension identity compatibility report');
+          console.log('| Field | Value |');
+          console.log('|---|---|');
+          console.log('| Name | ' + m.name + ' |');
+          console.log('| Version | ' + m.version + ' |');
+          console.log('| Manifest | ' + m.manifest_version + ' |');
+          console.log('| Stable public key present | ' + Boolean(m.key) + ' |');
+          console.log('| Key length | ' + (m.key ? m.key.length : 0) + ' characters |');
+          console.log('| Update URL present | ' + Boolean(m.update_url) + ' |');
+          console.log('| Permissions | ' + (m.permissions || []).join(', ') + ' |');
+          console.log('| Host permissions | ' + (m.host_permissions || []).join(', ') + ' |');
+          NODE
+      - name: Package unpacked inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dual-ai-studio-v2.2.6-unpacked-inspection
+          path: extension/v2.2.6-working/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 9
