@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.35
+> **Version:** 1.0.36
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -245,13 +245,13 @@ Pinned runtime v4x SHA-256:
 
 The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable `engine/` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
 
-### 6.1 Existing pull requests (live state at v1.0.35)
+### 6.1 Existing pull requests (live state at v1.0.36)
 
 | PR | Purpose | Current live status |
 |---|---|---|
 | [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission evidence | Open, Draft, unmerged; historical proof, not current product source |
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged; do not treat branch-only README as main |
-| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Open, Ready for review, unmerged; current head `da6b862e32932d4b55c1c0e1fbb23acb2a9bb8c7`; CI Run #47829966767 passed 97/97 tests plus four workflow JSON allowlist validations |
+| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Open, Ready for review, unmerged; latest branch validation Run #47830233621 passed 97/97 tests plus four workflow JSON allowlist validations; resolve moving branch tip from live PR metadata |
 
 Merged foundation PRs include #7, #8, #10, #12, #14, #15, #16, #17, #18, #19 and #20. PRs #10/#12/#14 provide the extension provenance, patch/materialization and v2.3.0 control-channel source now present in `main`.
 
@@ -836,7 +836,7 @@ The one-time bounded autopilot is now in place for future owner-created AUTO-ENG
 
 **ChatGPT Go constraint:** OpenAI's official Help Center states that ChatGPT Go does not include API usage and that API usage is billed independently: https://help.openai.com/en/articles/11989085-what-is-chatgpt-go. Therefore the ChatGPT Go UI cannot be invoked as a free GitHub Actions backend. Preserve manual ChatGPT Go review under the zero-extra-API-spend policy; use Nemotron Ultra as the automated independent reviewer. Final merge/deploy remains a human action.
 
-## 11. Current checkpoint — 2026-12-07 (v1.0.35)
+## 11. Current checkpoint — 2026-12-07 (v1.0.36)
 
 ### Project goal and definition of success
 
@@ -885,8 +885,8 @@ The intended complete loop is:
 
 - State: **Open, Ready for review, not merged**.
 - Branch: `maintenance/autopilot-dispatch-smoke-test`.
-- Current PR branch: `maintenance/autopilot-dispatch-smoke-test`; exact tested head: `da6b862e32932d4b55c1c0e1fbb23acb2a9bb8c7`.
-- Latest code + workflow validation: [Run #47829966767](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47829966767), completed successfully on the exact current head.
+- Current PR branch: `maintenance/autopilot-dispatch-smoke-test`. The branch tip changes with continuity commits; use live PR metadata for the current SHA. Latest completed validation [Run #47830233621](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830233621) tested branch snapshot `67c04fb2c05d0e043617586bd01a33e9d49164b8`.
+- Latest completed code + workflow validation: [Run #47830233621](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47830233621), completed successfully on the branch snapshot.
 - Test totals: trusted engine 30/30; continuation controller 15/15; new dispatch smoke 9/9; response-contract 23/23; production/parser 16/16; context 4/4; **97/97 total**. Added workflow guard: four `fromJSON()` branch allowlists parsed as valid unique-string JSON. Python compilation, pinned runtime checksum and credential scan also PASS.
 - The sender makes exactly one `workflow_dispatch`, uses the exact dispatch-returned `workflow_run_id`, polls that run and checks run ID/title/workflow path/event/branch/conclusion. Only a bounded transient 404 is retried.
 - Sender permissions are job-scoped `GITHUB_TOKEN` with `actions:write` and `contents:read`; receiver has `contents:read`. No NVIDIA/OpenAI inference, PAT, additional secret, issue mutation, source write or deployment is involved.
@@ -1004,6 +1004,7 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-07 | Updated the canonical master record to v1.0.33: consolidated the full Chrome-first project goal, corrected the immediate roadmap, refreshed PR #21/live-dispatch status and the extension verification boundary, and recorded the exact completion gates and README follow-up. | PR #21 branch `maintenance/autopilot-dispatch-smoke-test`, head `19dc37d52933463f980d4fa49ab9b5020aa06b27`; latest validation Run #47827783135 succeeded with 97/97 tests; PR remains Ready for review/unmerged; main HEAD remains `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`; no live dispatch, Chrome reload or product E2E is claimed. |
 | 2026-12-07 | Refined Master Continuity v1.0.34 after synchronizing the current PR and issue metadata; made the PR branch tip explicitly live-resolved to prevent the canonical document from carrying a stale moving SHA. | PR #21 remains Open/Ready/unmerged; latest code validation remains Run #47827783135 (97/97 PASS) on its tested source head; later continuity commits are documentation-only; Issue #9 was synchronized; no live dispatch or Chrome E2E is claimed. |
 | 2026-12-07 | Audited PR #21's workflow conditions, corrected four malformed `fromJSON()` allowlists and added a durable JSON-validity guard; refreshed Master Continuity to v1.0.35. | Branch head `da6b862e32932d4b55c1c0e1fbb23acb2a9bb8c7`; fresh CI Run #47829966767 success; four allowlists valid; all six suites 97/97 tests PASS; runtime checksum and credential scan PASS; PR #21 remains Ready/unmerged; live dispatch and Chrome E2E remain pending. |
+| 2026-12-07 | Revalidated the current PR #21 branch snapshot after the CI allowlist correction and refreshed continuity to v1.0.36. | Run #47830233621 succeeded on branch snapshot `67c04fb2c05d0e043617586bd01a33e9d49164b8`; four workflow JSON allowlists valid; 97/97 tests across six suites PASS; runtime checksum and credential scan PASS; PR #21 remains Ready/unmerged; live dispatch/Chrome E2E still pending. |
 ---
 
 **End of canonical master continuity record.**
