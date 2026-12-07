@@ -109,7 +109,16 @@ def should_continue(
         return False, "test_status_not_retryable", None
     history = state.get("history") if isinstance(state.get("history"), list) else []
     last = history[-1] if history and isinstance(history[-1], dict) else {}
-    if current_iteration != before_iteration + 1:
+    # A brand-new mission has no state blob to snapshot before iteration 1.
+    # Permit that one sentinel transition only when the exact initial baseline
+    # is absent and a newly persisted iteration-1 rejection now exists.
+    initial_empty_baseline = (
+        before_iteration == -1
+        and before_calls == 0
+        and before_sha == ""
+        and current_iteration == 1
+    )
+    if current_iteration != before_iteration + 1 and not initial_empty_baseline:
         return False, "iteration_counter_not_single_step", None
     if last.get("phase") != "implementation_attempt_rejected" or last.get("iteration") != current_iteration:
         return False, "latest_attempt_not_a_response_rejection", None
