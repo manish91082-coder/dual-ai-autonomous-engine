@@ -108,13 +108,19 @@ USER_PROMPT = (
 )
 
 
-def build_request_body() -> dict[str, Any]:
-    """Mirror the current primary runtime model settings and tool-call envelope."""
+def build_request_body(
+    system_prompt: str = SYSTEM_PROMPT,
+    user_prompt: str = USER_PROMPT,
+    reasoning_effort: str = "high",
+) -> dict[str, Any]:
+    """Mirror the runtime envelope, allowing bounded diagnostic prompt/mode overrides."""
+    if reasoning_effort not in {"high", "low"}:
+        raise ValueError("unsupported_reasoning_effort")
     return {
         "model": MODEL,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": USER_PROMPT},
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
         ],
         "temperature": 1.0,
         "top_p": 0.95,
@@ -123,7 +129,7 @@ def build_request_body() -> dict[str, Any]:
             "enable_thinking": True,
             "force_nonempty_content": True,
         },
-        "reasoning_effort": "high",
+        "reasoning_effort": reasoning_effort,
         "tools": [TOOL],
         "tool_choice": "required",
         "parallel_tool_calls": False,
@@ -171,7 +177,11 @@ def _safe_nonnegative_int(value: Any) -> int | None:
     return value if type(value) is int and value >= 0 else None
 
 
-def analyze_response(payload: dict[str, Any], http_status: int = 200) -> dict[str, Any]:
+def analyze_response(
+    payload: dict[str, Any],
+    http_status: int = 200,
+    case_name: str = "production_issue5_tool_contract",
+) -> dict[str, Any]:
     """Return only allowlisted telemetry; never return provider text or arguments."""
     choices = payload.get("choices")
     choice = choices[0] if isinstance(choices, list) and choices else {}
@@ -193,14 +203,20 @@ def analyze_response(payload: dict[str, Any], http_status: int = 200) -> dict[st
     argument_chars = len(raw_arguments) if isinstance(raw_arguments, str) else None
     parsed = None
     parse_status = "missing_payload"
+    parse_error_position = None
+    parse_error_line = None
+    parse_error_column = None
     if isinstance(raw_arguments, dict):
         parsed, parse_status = raw_arguments, "valid_object"
     elif isinstance(raw_arguments, str):
         try:
             parsed = json.loads(raw_arguments)
             parse_status = "valid_object" if isinstance(parsed, dict) else "non_object_json"
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as exc:
             parse_status = "invalid_json"
+            parse_error_position = exc.pos
+            parse_error_line = exc.lineno
+            parse_error_column = exc.colno
     schema_valid = validate_arguments(parsed)
     reason = choice.get("finish_reason")
     finish_reason = reason if isinstance(reason, str) and reason in SAFE_FINISH_REASONS else ("missing" if reason is None else "other")
@@ -221,14 +237,33 @@ def analyze_response(payload: dict[str, Any], http_status: int = 200) -> dict[st
         usage = {}
     changes = parsed.get("changes") if isinstance(parsed, dict) else None
     first_content = changes[0].get("content") if isinstance(changes, list) and changes and isinstance(changes[0], dict) else None
+    if isinstance(raw_arguments, str):
+        if raw_arguments.startswith("{\\\""):
+            prefix_shape = "json_object_prefix"
+        elif raw_arguments.startswith("{\'") or raw_arguments.startswith("{ \'"):
+            prefix_shape = "python_dict_like_prefix"
+        elif raw_arguments.startswith("```"):
+            prefix_shape = "markdown_fence_prefix"
+        elif raw_arguments.startswith("\\ufeff"):
+            prefix_shape = "bom_prefix"
+        elif raw_arguments[:1].isspace():
+            prefix_shape = "leading_whitespace"
+        else:
+            prefix_shape = "other"
+    else:
+        prefix_shape = "not_string"
     return {
-        "case": "production_issue5_tool_contract",
+        "case": case_name,
         "case_result": case_result,
         "http_status": http_status,
         "finish_reason": finish_reason,
         "tool_call_count": len(calls),
         "expected_tool_count": len(matching),
         "tool_arguments_parse_status": parse_status,
+        "tool_arguments_prefix_shape": prefix_shape,
+        "json_error_position": parse_error_position,
+        "json_error_line": parse_error_line,
+        "json_error_column": parse_error_column,
         "tool_schema_valid": schema_valid,
         "native_tool_contract_valid": case_result == "native_tool_contract_valid",
         "tool_arguments_chars": argument_chars,
@@ -269,8 +304,9 @@ def _poll_request(request_id: str, api_key: str) -> dict[str, Any]:
     raise RuntimeError("pending_request_timeout")
 
 
-def _call_nvidia(api_key: str) -> tuple[dict[str, Any], int]:
-    body = json.dumps(build_request_body(), ensure_ascii=False).encode("utf-8")
+def _call_nvidia(api_key: str, request_body: dict[str, Any] | None = None) -> tuple[dict[str, Any], int]:
+    selected_body = request_body if request_body is not None else build_request_body()
+    body = json.dumps(selected_body, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
         API_URL,
         data=body,
