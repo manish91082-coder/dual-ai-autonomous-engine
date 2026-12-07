@@ -885,7 +885,7 @@ The intended complete loop is:
 
 - State: **Open, Ready for review, not merged**.
 - Branch: `maintenance/autopilot-dispatch-smoke-test`.
-- Current PR head: `19dc37d52933463f980d4fa49ab9b5020aa06b27`.
+- Current PR head: `5272068c88c7e39aaff80f5e3eeae3390f81f4ba`.
 - Latest branch validation: [Run #47827783135](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47827783135), completed successfully.
 - Test totals: trusted engine 30/30; continuation controller 15/15; new dispatch smoke 9/9; response-contract 23/23; production/parser 16/16; context 4/4; **97/97 total**, plus Python compilation, pinned runtime checksum and credential scan PASS.
 - The sender makes exactly one `workflow_dispatch`, uses the exact dispatch-returned `workflow_run_id`, polls that run and checks run ID/title/workflow path/event/branch/conclusion. Only a bounded transient 404 is retried.
