@@ -172,9 +172,18 @@ def dispatch_lock_marker(run_id: str) -> str:
     return f"<!-- DUAL-AI-AUTOPILOT-DISPATCH:{run_id} -->"
 
 
-def continue_once() -> int:
-    config_path = Path(".auto-agent/autopilot-policy.json")
+def load_policy() -> dict[str, Any]:
+    config_path = Path(os.environ.get(
+        "AUTOPILOT_POLICY_PATH", ".auto-agent/autopilot-policy.json"
+    ))
     config = json.loads(config_path.read_text("utf-8"))
+    if not isinstance(config, dict):
+        raise ValueError("autopilot_policy_not_object")
+    return config
+
+
+def continue_once() -> int:
+    config = load_policy()
     issue_number = int(os.environ.get("ISSUE_NUMBER", "0"))
     actor = os.environ.get("GITHUB_ACTOR", "")
     if os.environ.get("BEFORE_SNAPSHOT_READY") != "true":
