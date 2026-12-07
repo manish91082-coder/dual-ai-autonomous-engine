@@ -1,0 +1,68 @@
+name: Dual AI Studio read-only Nemotron Ultra PR review
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: ultra-pr-review-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    # Exact owner + repository + target PR + marker prefix, before runner/secret allocation.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      github.repository == 'manish91082-coder/dual-ai-autonomous-engine' &&
+      github.actor == 'manish91082-coder' &&
+      github.event.comment.user.login == 'manish91082-coder' &&
+      github.event.issue.number == 31 &&
+      github.event.issue.pull_request != null &&
+      startsWith(github.event.comment.body, '<!-- DUAL-AI-ULTRA-REVIEW v1 ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      actions: read
+    steps:
+      - name: Checkout trusted default-branch implementation only
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Configure Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate event, pin PR head, call Nemotron Ultra once, and publish COMMENT only
+        id: ultra_review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: >-
+          python tools/nemotron_ultra_pr_review.py
+          --event "$GITHUB_EVENT_PATH"
+          --report "$RUNNER_TEMP/nemotron-ultra-review-report.json"
+
+      - name: Upload sanitized machine-readable review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nemotron-ultra-pr-review-${{ github.event.issue.number }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/nemotron-ultra-review-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+          compression-level: 9
