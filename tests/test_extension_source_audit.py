@@ -46,7 +46,7 @@ def _split_parts(encoded):
 def _make_repo(root, zip_bytes=None, manifest_overrides=None):
     root.mkdir(parents=True, exist_ok=True)
     archive_dir = root / "extension" / "source-v2.2.5-public.zip.b64"
-    archive_dir.mkdir(parents=True)
+    archive_dir.mkdir(parents=True, exist_ok=True)
     payload = zip_bytes if zip_bytes is not None else _zip_bytes()
     encoded = base64.b64encode(payload).decode("ascii")
     for name, chunk in zip(PARTS, _split_parts(encoded)):
