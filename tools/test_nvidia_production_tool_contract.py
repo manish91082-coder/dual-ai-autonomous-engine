@@ -1,9 +1,12 @@
 import json
+import os
 import unittest
 
 try:
     from engine import orchestrator as pinned_runtime
 except ImportError:
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        raise
     pinned_runtime = None
 
 from nvidia_production_tool_contract import (
