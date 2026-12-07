@@ -1,10 +1,12 @@
+import json
 import unittest
 
-from auto_agent_autocontinue import dispatch_lock_marker, should_continue
+from auto_agent_autocontinue import dispatch_lock_marker, parse_goal_contract, should_continue
 
 
 OWNER = "manish91082-coder"
 CONFIG = {
+    "schema_version": 1,
     "enabled": True,
     "owner_login": OWNER,
     "max_iterations_ceiling": 8,
@@ -12,6 +14,10 @@ CONFIG = {
     "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
     "required_last_test_status": "NOT_RUN",
     "continue_after_reason_prefixes": ["JSONDecodeError:"],
+    "max_one_dispatch_per_completed_run": True,
+    "auto_send": False,
+    "auto_merge": False,
+    "auto_deploy": False,
 }
 
 
@@ -43,6 +49,27 @@ class AutocontinuePolicyTests(unittest.TestCase):
         self.assertEqual(should_continue(CONFIG, issue(), state(), before, OWNER),
                          (True, "bounded_continuation_approved", 6))
 
+    def test_stops_if_policy_allows_automatic_send_merge_or_deploy(self):
+        before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
+        for flag in ("auto_send", "auto_merge", "auto_deploy"):
+            config = dict(CONFIG)
+            config[flag] = True
+            self.assertFalse(should_continue(config, issue(), state(), before, OWNER)[0])
+
+    def test_stops_if_dispatch_lock_policy_is_disabled(self):
+        config = dict(CONFIG, max_one_dispatch_per_completed_run=False)
+        self.assertFalse(should_continue(
+            config, issue(), state(),
+            {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER
+        )[0])
+
+    def test_parses_issue_machine_contract_wrapped_in_json_fence(self):
+        body = (
+            "intro\\n<!-- AUTO-AGENT:BEGIN -->\\n```json\\n"
+            + json.dumps({"goal": "safe", "max_iterations": 6})
+            + "\\n```\\n<!-- AUTO-AGENT:END -->\\n"
+        )
+        self.assertEqual(parse_goal_contract(body)["max_iterations"], 6)
     def test_stops_when_disabled(self):
         config = dict(CONFIG, enabled=False)
         ok, reason, next_iteration = should_continue(config, issue(), state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)
