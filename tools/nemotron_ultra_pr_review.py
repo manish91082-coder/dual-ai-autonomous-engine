@@ -209,6 +209,9 @@ def validate_pr(pr: Any, expected_head: str) -> None:
         raise GateError("target_pr_rejected")
     if pr.get("state") != "open" or pr.get("merged") is not False or pr.get("draft") is not True:
         raise GateError("pull_request_not_open_draft")
+    author = pr.get("user")
+    if not isinstance(author, dict) or author.get("login") != OWNER:
+        raise GateError("pull_request_author_not_allowed")
     base = pr.get("base")
     head = pr.get("head")
     if not isinstance(base, dict) or base.get("ref") != BASE_BRANCH:
@@ -804,11 +807,18 @@ def run_review(
     pr_number, expected_head, trigger_comment_id = validate_event(event, repository)
     pr_before = github.get_json(f"/pulls/{pr_number}")
     validate_pr(pr_before, expected_head)
-    prior_comments = github.get_json(f"/issues/{pr_number}/comments?per_page=100&page=1")
-    if not isinstance(prior_comments, list):
-        raise GateError("prior_comment_check_failed")
+    prior_comments: list[dict[str, Any]] = []
+    for page in range(1, 11):
+        page_items = github.get_json(f"/issues/{pr_number}/comments?per_page=100&page={page}")
+        if not isinstance(page_items, list):
+            raise GateError("prior_comment_check_failed")
+        prior_comments.extend(item for item in page_items if isinstance(item, dict))
+        if len(page_items) < 100:
+            break
+    else:
+        raise GateError("prior_comment_history_exceeds_limit")
     marker = f"<!-- DUAL-AI-ULTRA-REVIEW-RESULT trigger_comment_id={trigger_comment_id} -->"
-    if any(isinstance(item, dict) and isinstance(item.get("body"), str) and marker in item["body"] for item in prior_comments):
+    if any(isinstance(item.get("body"), str) and marker in item["body"] for item in prior_comments):
         raise GateError("trigger_comment_already_processed")
     files = get_all_pr_files(github, pr_number)
     validate_changed_files(files)
