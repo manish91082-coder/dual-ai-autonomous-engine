@@ -213,7 +213,6 @@ jobs:
       pull-requests: write
       actions: write
     env:
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
@@ -271,3 +270,5 @@ jobs:
             --branch "$BRANCH_NAME" \
             --test-status "$TEST_STATUS" \
             --test-report "$TEST_REPORT"
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
