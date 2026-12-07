@@ -150,7 +150,7 @@ def validate_arguments(value: Any) -> bool:
     for change in changes:
         if not isinstance(change, dict) or set(change) != {"path", "content", "reason"}:
             return False
-        if change["path"] not in ALLOWED_PATHS:
+        if not isinstance(change["path"], str) or change["path"] not in ALLOWED_PATHS:
             return False
         if not isinstance(change["content"], str) or not isinstance(change["reason"], str):
             return False
@@ -162,7 +162,7 @@ def validate_arguments(value: Any) -> bool:
             return False
         if not isinstance(item["criterion"], str) or not isinstance(item["evidence"], str):
             return False
-        if item["status"] not in {"pending", "verified", "blocked"}:
+        if not isinstance(item["status"], str) or item["status"] not in {"pending", "verified", "blocked"}:
             return False
     return _is_string_list(value["blockers"]) and _is_string_list(value["next_actions"])
 
@@ -250,7 +250,7 @@ def _decode_response(raw: bytes) -> dict[str, Any]:
 
 
 def _poll_request(request_id: str, api_key: str) -> dict[str, Any]:
-    if not re.fullmatch(r"[0-9a-fA-F-]{36}", request_id):
+    if not re.fullmatch(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", request_id):
         raise RuntimeError("invalid_pending_request_id")
     for _ in range(5):
         time.sleep(3)
