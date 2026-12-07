@@ -39,6 +39,7 @@ POLL_TIMEOUT_SECONDS = 15
 POLL_ATTEMPTS = 4
 POLL_INTERVAL_SECONDS = 3
 USER_AGENT = "Dual-AI-Studio-Response-Contract-Probe/1.0"
+REQUEST_ID_PATTERN = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 PROBE_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -428,7 +429,7 @@ def _decode_json_response(raw: bytes) -> dict[str, Any]:
 
 
 def _poll_pending(request_id: str, api_key: str) -> tuple[dict[str, Any] | None, int | None, str | None]:
-    if not re.fullmatch(r"[A-Za-z0-9-]{1,128}", request_id):
+    if not isinstance(request_id, str) or not REQUEST_ID_PATTERN.fullmatch(request_id):
         return None, 202, "invalid_pending_request_id"
     poll_url = STATUS_URL.format(request_id=request_id)
     for _ in range(POLL_ATTEMPTS):
@@ -478,9 +479,33 @@ def send_request(case: ProbeCase, api_key: str) -> tuple[dict[str, Any] | None, 
             status = response.status
             payload = _decode_json_response(response.read())
             if status == 202:
-                request_id = payload.get("requestId") or payload.get("request_id") or ""
-                if not isinstance(request_id, str) or not request_id:
-                    return None, 202, "pending_response_missing_request_id"
+                # NVIDIA's async invocation flow provides NVCF-REQID as a response
+                # header. The API's 202 example body may be empty, so body fields
+                # are retained only as a defensive compatibility fallback.
+                response_headers = getattr(response, "headers", None)
+                header_request_id = (
+                    response_headers.get("NVCF-REQID")
+                    if hasattr(response_headers, "get")
+                    else None
+                )
+                body_request_id = payload.get("requestId") or payload.get("request_id")
+                request_id = next(
+                    (
+                        candidate
+                        for candidate in (header_request_id, body_request_id)
+                        if isinstance(candidate, str)
+                        and REQUEST_ID_PATTERN.fullmatch(candidate)
+                    ),
+                    None,
+                )
+                if request_id is None:
+                    has_candidate = bool(header_request_id or body_request_id)
+                    category = (
+                        "invalid_pending_request_id"
+                        if has_candidate
+                        else "pending_response_missing_request_id"
+                    )
+                    return None, 202, category
                 return _poll_pending(request_id, api_key)
             if status != 200:
                 return None, status, _safe_http_error_category(status)
