@@ -197,11 +197,11 @@ def _validate_zip(archive_bytes: bytes, manifest: dict[str, Any]) -> dict[str, A
 
     with archive:
         infos = archive.infolist()
-        if len(infos) != manifest["archive_entries"]:
-            raise AuditFinding("archive_entry_count_mismatch")
         names = [info.filename for info in infos]
         if len(names) != len(set(names)):
             raise AuditFinding("zip_duplicate_member")
+        if len(infos) != manifest["archive_entries"]:
+            raise AuditFinding("archive_entry_count_mismatch")
         regular_files = 0
         expanded_bytes = 0
         source_root = manifest["source_root"]
