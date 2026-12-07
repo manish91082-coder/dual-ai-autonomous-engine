@@ -3,7 +3,7 @@
 This directory contains two deliberately separated source layers:
 
 1. `source-v2.2.5-public.zip.b64/` preserves the exact owner-supplied v2.2.5 public ZIP. `package-manifest.json` pins its original SHA-256. Do not edit or regenerate these shards during runtime maintenance.
-2. `v2.2.6-patch/` contains a compressed, hash-pinned patch from that exact v2.2.5 source to the proposed editable v2.2.6 tree. The patch itself is stored in small ordered Base64 text shards for the repository content interface.
+2. `v2.2.6-patch/` contains a compressed, hash-pinned patch from that exact v2.2.5 source to the proposed editable v2.2.6 tree. The base compressed patch is stored as ordered Base64 text shards and verified before application. A separate `v2.2.6-overlay/` adds the later snapshot-persistence recovery fix and its concurrency regression test without rewriting the base PR history.
 
 ## Reconstruct the editable source
 
@@ -14,7 +14,7 @@ node extension/materialize-v2.2.6.mjs
 node extension/validate-v2.2.6.mjs
 ```
 
-The materializer reconstructs and verifies the original v2.2.5 ZIP, verifies the v2.2.6 patch SHA-256, extracts the original files into the ignored `extension/v2.2.6-working/` directory, and applies the reviewed patch. It refuses to overwrite an existing working directory. Choose a fresh output path as its first argument when needed.
+The materializer reconstructs and verifies the original v2.2.5 ZIP, verifies the base v2.2.6 patch and the persistence-overlay SHA-256, extracts the original files into the ignored `extension/v2.2.6-working/` directory, and applies the reviewed patch. It refuses to overwrite an existing working directory. Choose a fresh output path as its first argument when needed.
 
 ## v2.2.6 changes
 
@@ -28,4 +28,4 @@ Mission goals and selected context sent to this public repository are visible to
 
 ## Validation boundary
 
-The offline suite covers 14 deterministic regression tests and source/static checks. It does **not** establish live Chrome profile behavior, extension identity/history preservation, authenticated NVIDIA inference, GitHub Issue submission, Actions mission execution, Nemotron Ultra review or the complete E2E workflow. Those remain Issue #9 acceptance criteria.
+The offline suite covers 16 deterministic regression tests and source/static checks (16/16 PASS). It does **not** establish live Chrome profile behavior, extension identity/history preservation, authenticated NVIDIA inference, GitHub Issue submission, Actions mission execution, Nemotron Ultra review or the complete E2E workflow. Those remain Issue #9 acceptance criteria.
