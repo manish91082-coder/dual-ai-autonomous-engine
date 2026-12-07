@@ -108,8 +108,8 @@ def dispatch_and_wait(
     timeout_seconds: int = 180,
     poll_interval_seconds: int = 5,
     requester: Callable[..., dict[str, Any]] = api_request,
-    monotonic: Callable[[], float] = time.monotonic,
-    sleeper: Callable[[float], None] = time.sleep,
+    monotonic: Callable[[], float] | None = None,
+    sleeper: Callable[[float], None] | None = None,
 ) -> ReceiverResult:
     """Dispatch one receiver and wait for its uniquely correlated completion."""
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -143,7 +143,9 @@ def dispatch_and_wait(
         {"ref": branch, "inputs": {"mode": "receiver", "correlation_id": sender_run_id}},
     )
 
-    deadline = monotonic() + timeout_seconds
+    clock = monotonic or time.monotonic
+    sleep = sleeper or time.sleep
+    deadline = clock() + timeout_seconds
     while True:
         listing = requester("GET", runs_url, token)
         runs = listing.get("workflow_runs", [])
@@ -172,10 +174,10 @@ def dispatch_and_wait(
             if status not in {"queued", "in_progress", "waiting", "pending", "requested"}:
                 raise SmokeError("receiver_run_unexpected_status")
 
-        remaining = deadline - monotonic()
+        remaining = deadline - clock()
         if remaining <= 0:
             raise TimeoutError("receiver_run_timeout")
-        sleeper(min(float(poll_interval_seconds), remaining))
+        sleep(min(float(poll_interval_seconds), remaining))
 
 
 def main() -> int:
