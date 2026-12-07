@@ -121,6 +121,39 @@ class ExtensionSourceAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "archive_parts_order_or_schema_mismatch"):
             audit_repository(self.root)
 
+    def test_swapped_shard_contents_are_rejected_by_archive_hash(self):
+        archive_dir = self.root / "extension/source-v2.2.5-public.zip.b64"
+        first = archive_dir / "part-01"
+        second = archive_dir / "part-02"
+        first_bytes, second_bytes = first.read_bytes(), second.read_bytes()
+        first.write_bytes(second_bytes)
+        second.write_bytes(first_bytes)
+        with self.assertRaisesRegex(Exception, "archive_sha256_mismatch"):
+            audit_repository(self.root)
+
+    def test_symlinked_archive_directory_is_rejected(self):
+        archive_dir = self.root / "extension/source-v2.2.5-public.zip.b64"
+        external = Path(self.temp.name) / "external"
+        external.mkdir()
+        for path in archive_dir.iterdir():
+            (external / path.name).write_bytes(path.read_bytes())
+        for path in archive_dir.iterdir():
+            path.unlink()
+        archive_dir.rmdir()
+        archive_dir.symlink_to(external, target_is_directory=True)
+        with self.assertRaisesRegex(Exception, "archive_directory_unsafe"):
+            audit_repository(self.root)
+
+    def test_symlinked_archive_shard_is_rejected(self):
+        archive_dir = self.root / "extension/source-v2.2.5-public.zip.b64"
+        shard = archive_dir / "part-01"
+        external = Path(self.temp.name) / "external-part"
+        external.write_bytes(shard.read_bytes())
+        shard.unlink()
+        shard.symlink_to(external)
+        with self.assertRaisesRegex(Exception, "archive_shard_not_regular_file"):
+            audit_repository(self.root)
+
     def test_invalid_base64_is_rejected(self):
         part = self.root / "extension/source-v2.2.5-public.zip.b64/part-01"
         part.write_text("!!!!", encoding="ascii")
@@ -196,6 +229,29 @@ class ExtensionSourceAuditTests(unittest.TestCase):
         self.assertEqual(code, 0)
         parsed = json.loads(output)
         self.assertEqual(parsed["status"], "PASS")
+
+    def test_cli_returns_exit_code_one_for_integrity_findings(self):
+        part = self.root / "extension/source-v2.2.5-public.zip.b64/part-01"
+        part.write_text("!!!!", encoding="ascii")
+        code, output = _run_cli(self.root, json_mode=True)
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(output), {
+            "error": "archive_base64_invalid",
+            "status": "FAIL",
+        })
+
+    def test_cli_returns_exit_code_two_for_unreadable_repository_root(self):
+        missing_root = Path(self.temp.name) / "missing-repository"
+        output = io.StringIO()
+        with patch.object(
+            sys, "argv", ["extension_source_audit.py", "--root", str(missing_root), "--json"]
+        ), contextlib.redirect_stdout(output):
+            code = main()
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(output.getvalue()), {
+            "error": "repository_root_unreadable",
+            "status": "ERROR",
+        })
 
     def test_human_output_is_byte_for_byte_deterministic(self):
         first = _run_cli(self.root, json_mode=False)
