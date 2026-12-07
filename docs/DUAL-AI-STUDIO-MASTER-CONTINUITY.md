@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.32
+> **Version:** 1.0.33
 > **Last updated:** 2026-12-07  
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -245,23 +245,24 @@ Pinned runtime v4x SHA-256:
 
 The runtime is reconstructed and checksum-verified in GitHub Actions. The current main repository stores the trusted engine as the pinned bundle, not as an editable `engine/` source directory. Do not alter the runtime chunks or workflow without a separate reviewed maintenance change and corresponding tests/checksum update.
 
-### 6.1 Existing pull requests (live state at v1.0.32)
+### 6.1 Existing pull requests (live state at v1.0.33)
 
 | PR | Purpose | Current live status |
 |---|---|---|
 | [#2](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/2) | First autonomous smoke mission evidence | Open, Draft, unmerged; historical proof, not current product source |
 | [#4](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/4) | Dual-AI coordination contract and README refresh | Open, Draft, unmerged; do not treat branch-only README as main |
-| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Open, Ready for review, unmerged; latest clean-runner validation passed |
+| [#21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) | GITHUB_TOKEN workflow-dispatch smoke verifier + continuity refresh | Open, Ready for review, unmerged; head `19dc37d52933463f980d4fa49ab9b5020aa06b27`; latest validation Run #47827783135 passed 97/97 tests |
 
 Merged foundation PRs include #7, #8, #10, #12, #14, #15, #16, #17, #18, #19 and #20. PRs #10/#12/#14 provide the extension provenance, patch/materialization and v2.3.0 control-channel source now present in `main`.
 
 ### 6.2 Documentation drift to preserve visibly
 
 At this baseline:
-- Main `README.md` and `ACTIONS-SETUP.md` still show the earlier 23/23 test baseline and old validation run.
-- PR #4's branch records a later trusted CI run **#47665418734**, which completed successfully and reports **30/30 trusted engine tests** plus bundle checksum and credential-pattern validation.
-- Run #47665418734 was live-checked as completed/success on 6 December 2026 with main HEAD `667dc6961f51440b9fc1889a38e0e2763415a17f`.
-- Do not silently rewrite the main README or ACTIONS-SETUP while PR #4 is awaiting human review. Reconcile after owner review and a deliberate documentation update.
+- The root `README.md` still presents the repository primarily as **AUTO-AGENT / Nemotron-first autonomous engineering**. That is incomplete product positioning: the full product is Dual AI Studio, with the Chrome Manifest V3 extension as the primary user-facing cockpit and GitHub as the durable coordination plane.
+- `ACTIONS-SETUP.md` and some older historical sections retain earlier test baselines and workflow instructions. Treat dated entries as historical evidence, not as current execution instructions.
+- The full product goal and current cross-chat handoff live only in this master continuity file. Issue #9 is the operational product acceptance tracker; it does not replace this document.
+- Planned documentation cleanup: after the PR #21 dispatch bootstrap is proven, prepare a narrow README/setup documentation PR that presents the extension-first product, architecture, current limitations, quick-start and acceptance gates. Do not create a competing continuity document.
+- Do not claim the extension is installed at v2.3.0 or that a browser E2E has passed. The source and clean-runner validation are present; current live Chrome verification remains outstanding.
 
 ## 7. Mission ledger and current engineering checkpoint
 
@@ -611,24 +612,26 @@ The full product acceptance remains Issue #9: extension-originated public-safe m
 
 ## 8. Roadmap — keep the sequence goal-aligned
 
-| Phase | Outcome | Status |
+| Phase | Outcome | Current state |
 |---|---|---|
-| M0 — Foundation and governance | Public-safe repository, owner-gated workflows, bounded runtime, CI, PR approval boundary and durable task ledger | Core autonomous workflow and trusted runtime are on main; continuity PR #7 is being refreshed for merge |
-| M1 — Reliable autonomous engineering | Stable response contract, bounded implementation, isolated tests, independent review, evidence-backed Draft PR | Missions #1/#2 demonstrate bounded agent execution; PR #8 is merged but its live four-case NVIDIA run remains manual and pending |
-| M2 — Persistent project memory | Canonical continuity, mission state, decisions, procedural rules and resumability across chats | v1.0.20 continuity; exact v2.2.5 source, v2.2.6 hardening and v2.3.0 source stack are merged; semantic memory not implemented |
-| M3 — Reciprocal Dual-AI coordination | Shared context, structured handoffs, independent critique, disagreement tracking and review-resume loops | v2.3.0 control channel is on main and opt-in/default-off; live ChatGPT bridge and full review/resume loop remain unverified |
-| M4 — Secure execution and governed delivery | Least privilege, reproducible verification, sandbox controls, human-approved merge/deploy and rollback evidence | PR #8/#10/#12/#14 merged after offline CI; no auto-merge/deploy; live Chrome and NVIDIA gates remain |
-| M5 — Intelligence evaluation | Repeatable ChatGPT vs Nemotron vs combined benchmark with tests and known outcomes | Planned; begin only after browser-to-agent-to-review E2E acceptance is proven |
+| M0 — Product foundation and governance | Canonical repo, owner-gated workflows, bounded runtime, secret-free CI and durable continuity | Core GitHub runtime, extension source recovery and security boundaries are in main; one dispatch smoke PR is awaiting owner merge |
+| M1 — Reliable autonomous engineering | Mission contract, bounded execution, isolated tests, independent review and Draft PR | Historical missions #1/#2 prove the lifecycle; bounded continuation controller is configured; post-PR20 live dispatch proof is pending |
+| M2 — Chrome-first Dual AI Studio cockpit | Preserve and verify the real MV3 extension, ChatGPT bridge, model controls, GitHub connection and visible status | v2.2.5 source plus v2.2.6/v2.3.0 reproducible source layers are in main; local Chrome update/reload and workspace preservation are not yet verified |
+| M3 — Reciprocal dual-intelligence workflow | ChatGPT Go and Nemotron share controlled context, critique independently and resume through durable GitHub evidence | Nemotron worker path exists; ChatGPT Go remains an interactive/manual reviewer under the zero-extra-API-cost policy; complete bridge/handoff remains unverified |
+| M4 — Full user-to-deliverable E2E | Extension submission → mission → implementation → fresh verification → Ultra review → Draft PR → ChatGPT critique/resume → visible evidence | Not yet passed; Issue #9 is the acceptance tracker |
+| M5 — Evaluation and expansion | Benchmark, improve multi-mission orchestration and add richer dashboards only after a real E2E pass | Deferred until M4 is accepted |
 
-### 8.1 Immediate sequence
+### 8.1 Immediate execution sequence
 
-1. **Finalize continuity on main** — refresh PR #7 with this v1.0.20 file, mark it Ready and merge it into main. The source/runtime/feature/NVIDIA diagnostic stack is already merged.
-2. **Run the NVIDIA response-contract diagnostic** — open the workflow link in Section 7.11, choose branch `main`, click **Run workflow**, and review the sanitized four-case report. This is the only unavoidable GitHub UI action because the connected GitHub tool does not expose workflow_dispatch.
-3. **Update the existing Chrome folder in place** — use the flat v2.3.0 runtime package. First back up the exact Loaded from folder and export important workspace history; copy runtime files into that same directory; Reload the existing extension; verify the same ID/version and workspace history; re-import the NVIDIA browser key from its protected local copy.
-4. **Run staged live browser smoke tests** — verify ChatGPT tab discovery/bridge, composer detection, Nemotron output display/copy/insert, user-controlled send, workspace persistence, GitHub connection/status and surfaced errors. Leave heartbeat disabled until explicit opt-in.
-5. **Run one bounded public-safe mission for Issue #9** — verify extension submission, GitHub issue, workflow, persisted state, isolated verification, independent Nemotron Ultra review and Draft PR. Then test ChatGPT Go manual review and controlled resume.
-6. **Resume Mission #5 only after these gates close** — preserve its existing goal, seven acceptance criteria, budget and three-file allowlist. Benchmark/expand only after the new E2E trace passes.
-
+1. **Owner bootstrap for PR #21.** Review and merge [PR #21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) from the GitHub web UI or another owner-authenticated path. Do not use a workflow with `GITHUB_TOKEN` to merge it. The owner-originated merge push is what starts the sender.
+2. **Verify the live dispatch round trip.** Confirm the sender dispatches exactly once, receives the exact `workflow_run_id`, polls that receiver run, validates its identity and reports success. This is separate from the already-passing offline 97-test suite.
+3. **Prove the bounded continuation controller on a fresh mission.** Create one new owner-authored, public-safe `[AUTO-ENG]` issue with a fresh contract and small acceptance scope. Inspect the actual initial run and any naturally occurring eligible continuation. Do not provoke a parser failure, reset an exhausted budget or reuse Mission #5.
+4. **Safeguard the current Chrome installation.** In the user's real Chrome profile, record the loaded extension ID, version and exact `Loaded from` directory; back up the complete unpacked folder and relevant workspace/IndexedDB data. No overwrite, uninstall or reload before this check.
+5. **Stage and test the extension in place.** Reconstruct/validate the intended package from the repository, compare manifest/permissions/source and preserve extension identity and stored workspace. Only then perform the owner-controlled same-folder update/reload and re-check service-worker health.
+6. **Run the browser acceptance matrix.** Verify ChatGPT tab discovery, bridge injection, composer detection, history/context selection, Nemotron response display, copy/insert, user-controlled send, GitHub issue/status and surfaced errors. Keep the optional v2.3.0 heartbeat/control channel OFF unless explicitly opted in.
+7. **Complete one public-safe full E2E mission.** Prove extension → GitHub mission → bounded Nemotron work → durable state → fresh secret-free verification → independent Nemotron Ultra review → Draft PR → ChatGPT Go critique/controlled resume → extension-visible status/evidence. Record exact commit, run, test and PR identifiers in this file and Issue #9.
+8. **Fix the product front door.** Open a separate, narrow documentation PR to update root `README.md` and `ACTIONS-SETUP.md` for the true Dual AI Studio / Chrome-first product after the dispatch bootstrap is closed. Keep this master continuity as the sole canonical cross-chat memory.
+9. **Only after M4 passes:** begin comparative evaluation, wider orchestration and dashboard expansion.
 
 ## 9. Non-goals and prohibited drift
 
@@ -833,29 +836,111 @@ The one-time bounded autopilot is now in place for future owner-created AUTO-ENG
 
 **ChatGPT Go constraint:** OpenAI's official Help Center states that ChatGPT Go does not include API usage and that API usage is billed independently: https://help.openai.com/en/articles/11989085-what-is-chatgpt-go. Therefore the ChatGPT Go UI cannot be invoked as a free GitHub Actions backend. Preserve manual ChatGPT Go review under the zero-extra-API-spend policy; use Nemotron Ultra as the automated independent reviewer. Final merge/deploy remains a human action.
 
-## 11. Current checkpoint — 2026-12-07
+## 11. Current checkpoint — 2026-12-07 (v1.0.33)
 
-- **North Star:** complete Chrome-extension-centered Dual AI Studio loop: user goal in the Chrome MV3 extension and signed-in ChatGPT Go tab -> controlled handoff to bounded Nemotron planning/implementation -> GitHub durable mission/state -> fresh secret-free verification -> independent Nemotron Ultra review -> Draft PR -> ChatGPT Go critique/controlled resume -> visible extension status and evidence -> human-approved merge/deploy. The extension is the primary user-facing cockpit, not an optional add-on; GitHub is the durable coordination/execution plane. A green workflow is not by itself product completion.
-- **Frozen governance:** zero additional OpenAI API spend; no OpenAI API key or paid fallback; no always-on local server; no automatic send, merge, production deployment or extension auto-install. Human approval remains required for final ChatGPT Go critique, merge and deploy.
-- **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`, public, default `main`. Latest verified main HEAD: `bafafd9b768c6f9734de8a11dc7d1d1e976f474f` (live-verified after the v1.0.29 continuity checkpoint). PR #7, #8, #10, #12, #14, #15, #16, #17, #18, #19 and #20 are merged.
-- **NVIDIA Run #4: decisive high-vs-low result:** [Run #47814583854](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47814583854) succeeded on main at `0876146b11f0ee3ab4befdd5f504a7b9add3799c`. Four base matrix probes and the production-shaped control passed. Task-shaped stress:
-  - HIGH: HTTP 200, `finish_reason=length`, completion token cap 12,000 consumed, reasoning tokens 9,521, no native tool call, 36,436 chars message content that failed strict JSON at line 5/column 20/position 98. Classified as truncation, not malformed native tool arguments.
-  - LOW: HTTP 200, `finish_reason=tool_calls`, one expected native tool call, valid JSON + full schema, 8,830 tool-argument chars, 6,396 source chars, all seven acceptance criteria included, 7,478 completion tokens, 4,980 reasoning tokens, 8,670 total tokens.
-  - Inference: high-reasoning output budget exhaustion was a proven failure mode for this full task-shaped prompt; low reasoning produced the valid expected native call. This explains why primary implementation profile was changed to LOW. Do not infer that all historical JSON errors had this same cause.
-- **PR #18 merged:** [implementation LOW / independent review HIGH](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/18), merge `e4c688bdbe7bb1c9febe0c725060385e37f021c8`. Adds a narrow overlay to the temporary extracted build runtime only. The 12-part pinned archive and checksum remain unchanged. Nemotron Ultra review remains HIGH. Overlay fails closed if source anchors are absent/ambiguous. Its validation succeeded in [Run #47816413036](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47816413036).
-- **PR #19 merged: one-time bounded GitHub autopilot ENABLED in policy:** [PR #19](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/19), merge `e736735e300cb23857e36d7cf0bb7d2c1e4ab321`. Policy `.auto-agent/autopilot-policy.json` has `enabled=true`; owner allowlist `manish91082-coder`; continuation requires fresh persisted `JSONDecodeError:`, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`, a fresh state SHA, exactly +1 iteration, model-call increase, open owner-created `[AUTO-ENG]` issue, valid goal contract/budget, no concurrent AUTO-AGENT run, and one-per-run lock. Caps: per-issue contract (Mission #5: 6), global policy 18 model calls, global iteration ceiling 8. Auto-send, auto-merge and auto-deploy are false. Uses only job-scoped built-in `GITHUB_TOKEN` with `actions:write`, no PAT or additional secret. Official GitHub docs confirm `workflow_dispatch` and `repository_dispatch` can create workflow runs when triggered using GITHUB_TOKEN: https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow. PR validation [Run #47818497850](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47818497850) and main validation [Run #47818932793](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47818932793) passed. **Integration caveat:** the next live AUTO-AGENT run after PR #20 is required to prove the internal dispatch path end-to-end; the pre-fix final Mission #5 run did not provide that proof.
+### Project goal and definition of success
 
-- **PR #20 merged: runner-temp controller staging fix:** [PR #20](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/20), merge/main HEAD `212a735e914eb40e90613138b98a58c735c00649`. Before the mutable mission branch switch, the workflow now copies the controller and autopilot policy into the runner's temporary directory and invokes them from there. This preserves the continuation gate even if AUTO-AGENT changes the workspace branch. Main CI [Run #47820664139](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47820664139) passed.
-- **PR #21 — dedicated GITHUB_TOKEN dispatch smoke test:** [Draft PR #21](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21) adds a no-NVIDIA, no-model-call sender/receiver workflow. The current GitHub workflow-dispatch REST response returns HTTP 200 with `workflow_run_id`; the sender uses that exact ID with `GET /actions/runs/{run_id}` rather than guessing by recency. It verifies run ID, display title, workflow path, `workflow_dispatch` event and `main` branch; only a bounded transient 404 is retried, and any identity mismatch or unsuccessful conclusion fails closed. On an owner-originated merge push to `main`, the path-filtered workflow starts a sender job with only `actions:write` + `contents:read`; the receiver has `contents:read` only. It performs no NVIDIA inference, issue mutation, repository write, generated-code execution or deployment. Nine offline tests cover one-time dispatch, exact run-ID correlation, queued/in-progress polling, transient 404, identity mismatch, receiver failure, timeout and invalid/missing IDs. [PR validation Run #47825987455](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47825987455) passed: 30/30 trusted-engine tests, 15/15 continuation-controller tests, 9/9 new dispatch-smoke tests, 23/23 response-conformance tests, 16/16 production/parser tests and 4/4 context tests; Python compilation, pinned runtime checksum and credential scan passed (97 unit tests total). PR #21 is Open, **Ready for review**, and unmerged. **This is CI/offline verification only; live dispatch is pending owner review/merge. Merge from the GitHub UI or another user-authenticated path:** a push event created by `GITHUB_TOKEN` does not trigger a new workflow, while `workflow_dispatch` is an explicit exception.
-- **Mission #5 is exhausted and BLOCKED:** [Issue #5](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/5), [final Run #47819407503](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47819407503). PR #18's LOW temporary build overlay was successfully applied, the pinned runtime checksum passed, but final iteration 6 still failed strict JSON parsing: `JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)`. No project source patch or tests were accepted; verification/review were skipped. Saved state: iteration 6/6, model_calls 6, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; branch diff against main still contains only `.auto-agent/runs/5/state.json`. No iteration 7 is permitted. The controller's continuation job was attempted but the follow-up runner-temp staging fix was merged only afterward; regardless, the exact six-iteration issue budget now blocks all further continuation.
-- **Mission #5 integrity:** original goal, project_id `AUTO-ENG-03`, branch `auto-agent/goal-5`, seven acceptance criteria, goal hash and exact allowed project paths remain unchanged: `tools/mission_state_audit.py`, `tests/__init__.py`, `tests/test_mission_state_audit.py`. No accepted project file exists. Do not reopen or reset the same mission budget to force another model call. Any future work requires a separate, maintainer-reviewed parser/telemetry improvement or a new issue with a newly approved contract and budget.
-- **What is now configured for GitHub automation:** an owner-created `[AUTO-ENG]` issue starts the bounded workflow on issue-open; an owner resume marker can start a controlled run; after eligible JSON parse rejection, the controller may internally dispatch one next workflow run using GitHub's built-in token and state/issue/budget/lock checks; a valid patch proceeds to isolated verification and high-reasoning Nemotron Ultra review, stopping at Draft PR. PR #20 stages the controller/policy under `$RUNNER_TEMP` before workspace branch changes. **The post-PR20 live internal dispatch has not yet been proven.** Rather than reuse exhausted Mission #5, PR #21 supplies a dedicated zero-inference round-trip test; the live sender → receiver proof remains pending owner review/merge. Use the GitHub UI or a user-authenticated merge path so the owner-originated `push` can start the sender; do not merge through a workflow using `GITHUB_TOKEN`, because GitHub suppresses most GITHUB_TOKEN-originated events other than `workflow_dispatch` and `repository_dispatch. Other failures (network, quota, auth, schema/test failure) stop safely rather than retrying blindly.
-- **What is not fully automatable with the present no-extra-API-spend constraint:** ChatGPT Go's interactive review cannot be called by GitHub Actions as an API backend. OpenAI's current Help Center says API use is not included in ChatGPT Go and is billed independently: https://help.openai.com/en/articles/11989085-what-is-chatgpt-go. Therefore ChatGPT Go critique remains manual unless a separately billed OpenAI API integration is deliberately approved. Merge/deploy and local Chrome extension file overwrite/reload remain user-controlled.
-- **Product E2E tracker:** [Issue #9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9) remains canonical. The autonomous GitHub build/verify/Ultra-review flow is available, but complete Chrome extension-to-agent execution, extension-visible Draft PR status and ChatGPT Go handoff still require live end-to-end proof.
-- **Chrome extension is a first-class product workstream:** `main` holds the exact v2.2.5 source archive plus reproducible, hash-pinned v2.2.6 and v2.3.0 materialization layers and validators. `extension/README.md` is the extension release/source guide. The package manifest explicitly records `live_chrome_verified=false`. Last screenshot evidence records installed v2.2.5, extension ID `bblogjmaoligcidaldejplhjnodplnmm`, Loaded from `Downloads/Dual-AI-Studio-v2.1.0/Dual-AI-Studio-v2.1.0`; this is historical user-provided evidence, not a current live Chrome inspection. No same-folder update/reload or workspace/IndexedDB migration has been performed by this session. The eventual approved v2.3.0 update must preserve the same folder/ID and storage after a verified backup.
-- **Extension control channel:** v2.3.0 GitHub heartbeat/control remains OFF by default; no public Issue #13 acknowledgement metadata is emitted until explicit opt-in. Its CHECK_UPDATE operation reads release metadata only; it does not install, overwrite or reload local extension files.
-- **No destructive/unauthorized action:** no source project file, historical mission record or mission state was modified by the smoke-test work; no NVIDIA/OpenAI model call or credential was used; no raw model response or secret was exposed; auto-send/merge/deploy remain disabled. PR #21 remains Draft pending human review.
+Dual AI Studio is a **Chrome-first, browser-based Dual Intelligence Engineering Ecosystem**. The Chrome Manifest V3 extension is the primary user-facing cockpit and bridge; the signed-in ChatGPT Go session is the interactive architect/researcher/reviewer; NVIDIA Nemotron is the bounded autonomous engineering worker; GitHub is the shared durable coordination plane; GitHub-hosted ephemeral Actions runners perform controlled execution and verification.
 
+The intended complete loop is:
+
+`User goal in Chrome extension / signed-in ChatGPT Go tab`
+→ controlled context handoff
+→ shared goal and measurable acceptance contract in GitHub
+→ Nemotron triage and bounded implementation
+→ durable issue/branch/mission state and evidence
+→ fresh secret-free verification
+→ independent Nemotron Ultra review
+→ evidence-backed Draft PR
+→ ChatGPT Go critique and controlled feedback/resume
+→ extension displays progress, errors, blockers and proof
+→ owner-approved merge/deployment.
+
+**Definition of done:** one real public-safe user goal completes that full loop with preserved browser identity/workspace, independently checked code, reproducible tests, visible evidence and explicit human approval boundaries. A green CI run, connected badge, static package, or model response alone is not product completion.
+
+### Frozen architecture and constraints
+
+- **Chrome extension:** Manifest V3 user interface, connection status, controlled context selection/handoff, model controls, GitHub mission interaction and visible result/evidence. It is not an optional accessory.
+- **ChatGPT Go:** interactive human-facing architect, research assistant, specification author, critic and decision synthesizer during an active signed-in session. Under the current cost decision it is not an unattended Actions/API worker.
+- **NVIDIA Nemotron:** bounded worker for triage, implementation and independent review through the configured GitHub Actions runtime.
+- **GitHub:** durable project memory, issues/contracts, comments, branches, state, run history, evidence, commits and Draft PRs.
+- **Execution:** ephemeral GitHub-hosted runners; trusted runtime reconstructed and checksum-verified; inference/build kept separate from fresh secret-free verification.
+- **Cost policy:** zero additional OpenAI API spend. Do not add `OPENAI_API_KEY`, paid model fallback, or background ChatGPT API execution.
+- **Safety policy:** no arbitrary code execution from comments, no secret-bearing public context, no blind retries, no automatic message send, merge, deployment or extension replacement. Human approval remains mandatory at final merge/deploy and local Chrome reload.
+- **Public repository:** only public-safe source, issue content and test data. Never commit API keys, tokens, private chat data, local paths or customer information.
+- **Mission #5:** exhausted at iteration 6/6. Do not reset it, retry it or run iteration 7.
+
+### Verified repository and automation state
+
+- Canonical repository: [`manish91082-coder/dual-ai-autonomous-engine`](https://github.com/manish91082-coder/dual-ai-autonomous-engine), public, default branch `main`.
+- Latest verified `main` HEAD: `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`.
+- Foundation PRs #7, #8, #10, #12, #14 and #15–#20 are merged into `main`.
+- Bounded autopilot is enabled by `.auto-agent/autopilot-policy.json`: owner allowlist, maximum global 8 iterations / 18 model calls, strict persisted-state and eligible parser-rejection gate, issue contract/budget validation, freshness checks, no-concurrency rule and per-run lock. Automatic send, merge and deployment remain false.
+- Mission #5 ended at iteration 6/6, 6 model calls, `PATCH_REJECTED_OR_FAILED`, `last_test_status=NOT_RUN`; no accepted project source patch and no tests were produced by that mission. It is not a valid live-dispatch test.
+- Root `README.md` is a known product-positioning debt: it still foregrounds AUTO-AGENT rather than the Chrome-first Dual AI Studio ecosystem. Correct it in a separate, narrowly scoped documentation PR after the immediate bootstrap; do not let a README rewrite displace browser E2E work.
+
+### PR #21 — current immediate blocker / bootstrap gate
+
+[PR #21: Prove bounded GITHUB_TOKEN workflow_dispatch round trip](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/21)
+
+- State: **Open, Ready for review, not merged**.
+- Branch: `maintenance/autopilot-dispatch-smoke-test`.
+- Current PR head: `19dc37d52933463f980d4fa49ab9b5020aa06b27`.
+- Latest branch validation: [Run #47827783135](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47827783135), completed successfully.
+- Test totals: trusted engine 30/30; continuation controller 15/15; new dispatch smoke 9/9; response-contract 23/23; production/parser 16/16; context 4/4; **97/97 total**, plus Python compilation, pinned runtime checksum and credential scan PASS.
+- The sender makes exactly one `workflow_dispatch`, uses the exact dispatch-returned `workflow_run_id`, polls that run and checks run ID/title/workflow path/event/branch/conclusion. Only a bounded transient 404 is retried.
+- Sender permissions are job-scoped `GITHUB_TOKEN` with `actions:write` and `contents:read`; receiver has `contents:read`. No NVIDIA/OpenAI inference, PAT, additional secret, issue mutation, source write or deployment is involved.
+- **Not yet proven:** the live sender → receiver round trip. Offline CI is not a substitute for the live event chain.
+- **Required owner action:** review and merge PR #21 in the GitHub web UI or another owner-authenticated path. GitHub suppresses most subsequent workflows for events created by `GITHUB_TOKEN`; the owner-originated merge push must start the sender. Auto-merge is not enabled and must not be bypassed.
+
+### Chrome extension — product-critical workstream
+
+- Main contains the exact v2.2.5 public source archive preserved in 29 ordered Base64 shards; SHA-256: `88a94d917b25066b50f58b83e555c797415a39346deb6352ac67c974d418a533`.
+- Main also contains the hash-pinned v2.2.6 and v2.3.0 patch/materialization/validation pipeline, `extension/README.md`, `extension/package-manifest.json` and `.github/workflows/extension-source-validation.yml`.
+- v2.2.6 hardens stream lifecycle/cancellation, GitHub deadlines, status pagination and ordered workspace snapshot persistence; v2.3.0 adds an opt-in GitHub control channel with privacy disclosure. Control channel and heartbeat remain OFF by default.
+- Historical user screenshot evidence dated 2026-12-07 reported installed v2.2.5, extension ID `bblogjmaoligcidaldejplhjnodplnmm`, loaded from `Downloads/Dual-AI-Studio-v2.1.0/Dual-AI-Studio-v2.1.0`. This is not a live inspection of the current Chrome profile.
+- `extension/package-manifest.json` explicitly records `live_chrome_verified=false`.
+- **Not yet verified:** current loaded version/folder/ID, service-worker health, live ChatGPT bridge/composer/history, live NVIDIA UI calls, GitHub issue/status display, local workspace/IndexedDB backup and same-folder update/reload.
+- Do not uninstall, replace or reload before backing up the exact loaded folder and workspace data, then checking that the proposed package preserves the existing ID and storage. GitHub Actions cannot silently alter the user's local Windows Chrome profile.
+
+### Current completion status
+
+| Workstream | State | Evidence / next gate |
+|---|---|---|
+| Shared project goal, architecture and governance | Defined | This file and Issue #9 |
+| Trusted Nemotron/GitHub execution foundation | Merged; CI-tested | PRs #8 and #15–#20; main CI evidence |
+| Bounded autopilot controller | Configured; offline-tested | PRs #19/#20 merged; live continuation still needs a fresh mission |
+| Dispatch sender/receiver smoke | Offline-tested; live proof pending | PR #21, Run #47827783135; owner merge required |
+| Extension source recovery and reproducible validation | In main | v2.2.5 archive + v2.2.6/v2.3.0 materializers/validators |
+| User's installed Chrome extension and workspace preservation | Not verified | Need exact live version/ID/folder plus backup |
+| ChatGPT Go ↔ extension ↔ Nemotron browser handoff | Not E2E verified | Need staged real-browser acceptance |
+| One complete extension-to-Draft-PR product mission | Not yet passed | Issue #9 acceptance gate |
+| Root README / setup documentation | Known debt | Separate docs PR after bootstrap |
+| Production merge/deploy | Human-controlled only | No auto-merge/deploy |
+
+### Ordered next steps (authoritative plan)
+
+1. **PR #21 owner review and merge** through GitHub UI. This is the immediate external gate; do not merge automatically.
+2. **Observe and record live dispatch sender → receiver success** using the exact run ID reported by the sender. Update this file and Issue #9 with the workflow-run ID and result.
+3. **Create one fresh, small, owner-authored public-safe `[AUTO-ENG]` mission** to exercise the real bounded continuation controller. Use a new contract and budget; do not reuse Mission #5 or manufacture a failure just to trigger retry logic.
+4. **Safely baseline the real Chrome installation:** loaded ID/version/path, complete folder backup and workspace/IndexedDB backup before touching files.
+5. **Validate and stage the in-place extension update** while preserving ID, settings and history; reload only with owner control after backup and compatibility checks.
+6. **Complete live extension acceptance tests:** service worker, ChatGPT tab/bridge, composer, context/history, model connection/status, response display/copy/insert, user-controlled send, GitHub repository/issues/status, errors and persistence.
+7. **Run one full public-safe browser-to-deliverable E2E mission** and retain exact issue, commit, run, test, review and Draft PR evidence; then exercise ChatGPT Go critique and controlled resume.
+8. **Update root README and ACTIONS-SETUP** through a separate documentation PR so the repository front page accurately describes Chrome-first Dual AI Studio. Keep this master continuity as the single canonical project record.
+9. **Only after the full E2E is proven**, expand to richer orchestration, dashboards and comparative evaluation.
+
+### Product acceptance / definition of done
+
+Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9) tracks the operational acceptance checklist. The project is complete only when:
+- Existing Chrome extension identity and workspace/history are preserved through the approved update.
+- The extension reliably communicates with the signed-in ChatGPT Go tab and exposes controlled context transfer.
+- The user can submit a bounded mission and see truthful live status, blockers and evidence.
+- Nemotron produces a bounded implementation; a fresh runner verifies it without model secrets; Nemotron Ultra independently reviews it.
+- A Draft PR links back to the originating goal and contains tests/evidence.
+- ChatGPT Go can critique the result and feed controlled feedback/resume through GitHub.
+- The extension surfaces the final state and review evidence.
+- Merge/deployment remain owner-approved, with no hidden automatic send or production action.
 
 ## 12. Update log
 
@@ -908,6 +993,7 @@ The one-time bounded autopilot is now in place for future owner-created AUTO-ENG
 | 2026-12-07 | Continued the canonical Dual AI Studio work by adding a dedicated, zero-inference GITHUB_TOKEN workflow_dispatch round-trip smoke test in Draft PR #21; corrected the branch allowlist JSON after the first CI job was skipped, then strengthened deterministic polling coverage. | Current main HEAD `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`; PR #21 branch `maintenance/autopilot-dispatch-smoke-test`, tested head `ca9f67d1b4000c5bd15bf32653b6441cee2a85f3`; Run #47825548781 success; 7/7 new smoke tests, 15/15 continuation tests, 30/30 engine tests, 23/23 response-contract, 16/16 production/parser and 4/4 context tests pass; no live token dispatch yet, to be triggered only after owner-reviewed merge; Issue #5 remains exhausted at 6/6 and unchanged. |
 | 2026-12-07 | Hardened the smoke test against the current GitHub REST contract: consume the dispatch response's exact `workflow_run_id`, poll that run directly and verify its identity; documented the owner-authenticated merge requirement for the push-triggered sender. Updated canonical continuity to v1.0.31. | PR #21 code head `5bc46ac6ae130c071dc9afc68b3ff704096cfdc1`; Run #47825987455 success; 9/9 smoke tests and 97/97 tests across six suites PASS; current main remains `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`; Draft PR #21 still awaits owner review/merge; live sender→receiver dispatch remains unproven; Issue #5 remains closed to further iterations at 6/6. |
 | 2026-12-07 | Re-audited project continuity, extension details and product status; elevated Chrome MV3 explicitly as the primary user-facing cockpit, corrected stale source-merge claims and PR #21 status, and reconciled extension repository contents with the local Chrome verification boundary. Updated Master Continuity to v1.0.32. | Live main HEAD `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`; `extension/README.md` and `extension/package-manifest.json` inspected; archive and reproducible patch/materializer pipeline is present in main; manifest `live_chrome_verified=false`; Issue #9 baseline/sequence includes the extension; PR #21 is Ready for review; no local extension update/reload or workspace migration performed. |
+| 2026-12-07 | Updated the canonical master record to v1.0.33: consolidated the full Chrome-first project goal, corrected the immediate roadmap, refreshed PR #21/live-dispatch status and the extension verification boundary, and recorded the exact completion gates and README follow-up. | PR #21 branch `maintenance/autopilot-dispatch-smoke-test`, head `19dc37d52933463f980d4fa49ab9b5020aa06b27`; latest validation Run #47827783135 succeeded with 97/97 tests; PR remains Ready for review/unmerged; main HEAD remains `bafafd9b768c6f9734de8a11dc7d1d1e976f474f`; no live dispatch, Chrome reload or product E2E is claimed. |
 ---
 
 **End of canonical master continuity record.**
