@@ -100,6 +100,16 @@ jobs:
           PY
           echo "AUTO_AGENT_RUNTIME=$RUNNER_TEMP/auto-agent-runtime" >> "$GITHUB_ENV"
 
+      - name: Stage autopilot controller and policy outside mutable mission checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp tools/auto_agent_autocontinue.py "$RUNNER_TEMP/auto_agent_autocontinue.py"
+          cp .auto-agent/autopilot-policy.json "$RUNNER_TEMP/autopilot-policy.json"
+          chmod 600 "$RUNNER_TEMP/auto_agent_autocontinue.py" "$RUNNER_TEMP/autopilot-policy.json"
+          echo "AUTOPILOT_CONTROLLER_PATH=$RUNNER_TEMP/auto_agent_autocontinue.py" >> "$GITHUB_ENV"
+          echo "AUTOPILOT_POLICY_PATH=$RUNNER_TEMP/autopilot-policy.json" >> "$GITHUB_ENV"
+
       - name: Capture pre-attempt mission checkpoint for bounded autopilot
         id: autopilot_snapshot
         continue-on-error: true
@@ -107,7 +117,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
-        run: python tools/auto_agent_autocontinue.py snapshot
+        run: python "$AUTOPILOT_CONTROLLER_PATH" snapshot
 
       - name: Apply evidence-based low reasoning profile to implementation only
         run: python tools/apply_primary_reasoning_overlay.py "$AUTO_AGENT_RUNTIME/engine/orchestrator.py"
@@ -138,7 +148,7 @@ jobs:
           BEFORE_ITERATION: ${{ steps.autopilot_snapshot.outputs.iteration || '-1' }}
           BEFORE_MODEL_CALLS: ${{ steps.autopilot_snapshot.outputs.model_calls || '0' }}
           BEFORE_STATE_SHA: ${{ steps.autopilot_snapshot.outputs.sha || '' }}
-        run: python tools/auto_agent_autocontinue.py continue
+        run: python "$AUTOPILOT_CONTROLLER_PATH" continue
 
   verify:
     needs: build
