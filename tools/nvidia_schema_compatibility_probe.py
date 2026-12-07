@@ -179,6 +179,7 @@ def schema_shape_signature(payload: dict[str, Any]) -> dict[str, Any]:
         isinstance(item, dict)
         and set(item) == {"criterion", "status", "evidence"}
         and isinstance(item.get("criterion"), str)
+        and isinstance(item.get("status"), str)
         and item.get("status") in {"pending", "verified", "blocked"}
         and isinstance(item.get("evidence"), str)
         for item in criterion_items
@@ -271,6 +272,23 @@ def _write_summary(reports: list[dict[str, Any]]) -> None:
         "total_tokens",
         "error_class",
     )
+    shape_fields = (
+        "required_field_presence_mask",
+        "extra_top_level_field_count",
+        "summary_is_string",
+        "changes_is_list",
+        "change_count",
+        "change_items_are_objects",
+        "change_items_have_exact_keys",
+        "change_paths_are_allowlisted",
+        "change_contents_are_strings",
+        "change_reasons_are_strings",
+        "acceptance_criteria_is_list",
+        "acceptance_criteria_items_are_valid",
+        "goal_complete_is_boolean",
+        "blockers_are_string_list",
+        "next_actions_are_string_list",
+    )
     with open(summary_path, "a", encoding="utf-8") as summary:
         summary.write("## Production-shaped JSON-schema compatibility probe\n\n")
         summary.write(
@@ -280,11 +298,16 @@ def _write_summary(reports: list[dict[str, Any]]) -> None:
         for field in fields:
             values = [report.get(field, "n/a") for report in reports]
             summary.write(f"| {field} | {values[0]} | {values[1]} |\n")
+        summary.write("\n### Redacted schema-shape signature\n\n")
+        summary.write("| Shape flag | Tool only | Tool + strict schema |\n|---|---:|---:|\n")
+        for field in shape_fields:
+            values = [report.get("schema_shape", {}).get(field, "n/a") for report in reports]
+            summary.write(f"| {field} | {values[0]} | {values[1]} |\n")
         summary.write(
             "\nBoth requests use the exact production tool schema. The only request "
             "difference is the response_format field. Tool arguments are never "
-            "executed. No raw prompts, response content, arguments, reasoning, "
-            "credentials or provider error bodies are emitted. This diagnostic "
+            "executed. No raw prompts, response content, arguments, paths, source text, "
+            "reasoning, credentials or provider error bodies are emitted. This diagnostic "
             "does not authorize a runtime change.\n"
         )
 
