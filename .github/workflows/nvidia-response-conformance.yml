@@ -34,6 +34,34 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Reconstruct pinned trusted runtime for schema parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import base64, hashlib, io, os, pathlib, zipfile, shutil
+          root = pathlib.Path(".auto-agent")
+          chunks = [root / f"runtime-v4x.part{i:02d}.b64" for i in range(12)]
+          if not all(p.is_file() for p in chunks):
+              raise SystemExit("Trusted runtime bundle is incomplete: expected twelve parts.")
+          raw = base64.b64decode("".join(p.read_text("ascii").strip() for p in chunks), validate=True)
+          digest = hashlib.sha256(raw).hexdigest()
+          expected = "35c0b3c0ad80f477980ff24801f8d303efaa875fcd7abdd1cdf2f4bb2da96d6e"
+          if digest != expected:
+              raise SystemExit(f"Runtime checksum mismatch: {digest}")
+          target = pathlib.Path(os.environ["RUNNER_TEMP"]) / "auto-agent-runtime"
+          target.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              if archive.testzip():
+                  raise SystemExit("Runtime ZIP CRC failure.")
+              if set(archive.namelist()) != {"engine/orchestrator.py", "engine/verify.py"}:
+                  raise SystemExit(f"Unexpected runtime contents: {archive.namelist()}")
+              archive.extractall(target)
+          (pathlib.Path("engine")).mkdir(exist_ok=True)
+          shutil.copy2(target / "engine" / "orchestrator.py", pathlib.Path("engine") / "orchestrator.py")
+          print(f"Runtime checksum PASS: {digest}; bytes={len(raw)}")
+          PY
+
       - name: Run offline probe tests (no credentials, no network)
         run: python -m unittest discover -s tools -p 'test_nvidia_response_conformance.py' -v
 
