@@ -1,31 +1,56 @@
-# Dual AI Studio Chrome extension source and runtime hardening
+# Dual AI Studio Chrome extension source and runtime releases
 
-This directory contains two deliberately separated source layers:
+This directory preserves the exact v2.2.5 source archive and builds later editable versions as reproducible, hash-pinned patch layers. The original archive remains immutable.
 
-1. `source-v2.2.5-public.zip.b64/` preserves the exact owner-supplied v2.2.5 public ZIP. `package-manifest.json` pins its original SHA-256. Do not edit or regenerate these shards during runtime maintenance.
-2. `v2.2.6-patch/` contains a compressed, hash-pinned patch from that exact v2.2.5 source to the proposed editable v2.2.6 tree. The base compressed patch is stored as ordered Base64 text shards and verified before application. A separate `v2.2.6-overlay/` adds the later snapshot-persistence recovery fix and its concurrency regression test without rewriting the base PR history.
-
-## Reconstruct the editable source
+## Reconstruct and validate the editable extension
 
 Run from the repository root:
 
 ```sh
 node extension/materialize-v2.2.6.mjs
 node extension/validate-v2.2.6.mjs
+node extension/materialize-v2.3.0.mjs
+node extension/validate-v2.3.0.mjs
 ```
 
-The materializer reconstructs and verifies the original v2.2.5 ZIP, verifies the base v2.2.6 patch and the persistence-overlay SHA-256, extracts the original files into the ignored `extension/v2.2.6-working/` directory, and applies the reviewed patch. It refuses to overwrite an existing working directory. Choose a fresh output path as its first argument when needed.
+- v2.2.5 is the owner-supplied public package preserved in the source archive shards.
+- v2.2.6 applies the stream-lifecycle and snapshot-persistence fixes.
+- v2.3.0 applies the separately hash-pinned GitHub control-channel feature to that verified base.
+- Working trees are ignored and generated under `extension/v2.2.6-working/` and `extension/v2.3.0-working/`. Materializers refuse to overwrite an existing output directory.
 
-## v2.2.6 changes
+## v2.3.0 GitHub control channel
 
-The patch hardens SSE EOF framing, UTF-8 chunk handling, NVIDIA stream cancellation on workspace-port disconnect, partial-output persistence and interrupted states, GitHub API deadlines, token redaction, and newest-first AUTO-ENG mission status pagination. It preserves the extension name, Manifest V3 permissions, host allowlist, browser IndexedDB database/schema names and existing Chrome storage key names. The manifest patch version becomes 2.2.6.
+The optional control channel is **OFF by default**. The user must explicitly enable it in Settings and confirm that limited metadata will be written to a public GitHub issue (#13) in this public repository.
 
-## Security and installation boundary
+When enabled:
+- Extension health heartbeat runs at most every six hours, with a manual Sync Now action.
+- Heartbeat includes only schema/timestamp, extension version/ID, operating-system family and boolean connection-presence fields.
+- Owner-authored, bounded commands are polled from Issue #13: PING, CHECK_UPDATE and SYNC_STATUS.
+- Commands are restricted to the canonical issue, the owner login and immutable owner account ID; IDs are de-duplicated, age-limited and acknowledged safely.
+- CHECK_UPDATE reads release metadata only. It does not install, overwrite, reload or replace extension files.
+- The assistant reads the public GitHub control plane on active requests and through its separate scheduled GitHub Watch task. This is a pull-based bridge, not a persistent real-time connection.
 
-The existing Chrome installation may use a different version, extension ID or loaded folder. This source package does not establish the currently loaded version or identity. Never overwrite, remove or reinstall the current extension until its Chrome extension ID, `Loaded from` path, IndexedDB/workspace history and settings are backed up and compatibility is established. The GitHub PAT remains browser-profile credential material; NVIDIA browser keys are kept in `chrome.storage.session`. Keep the PAT scoped to this single repository with Metadata read and Issues read/write only.
+Never place prompts, conversation text, ChatGPT tab URLs/titles, browsing history, local file paths, attachments, credentials or token values in heartbeat payloads, comments or logs. Never execute arbitrary code from GitHub comments.
 
-Mission goals and selected context sent to this public repository are visible to the public. Explicit public-sharing consent is required. Never submit confidential or personal content. Do not add an OpenAI API key, paid fallback, unattended ChatGPT worker, auto-send, auto-merge or automatic production deployment.
+## Windows unpacked-extension update boundary
+
+This project is using an unpacked developer-mode extension, not Chrome Web Store distribution or an enterprise managed update URL. A GitHub release cannot silently replace the files in a Windows unpacked extension folder.
+
+The user's inspected installation is:
+- Current version: 2.2.5
+- Current extension ID: `bblogjmaoligcidaldejplhjnodplnmm`
+- Loaded from: `Downloads/Dual-AI-Studio-v2.1.0/Dual-AI-Studio-v2.1.0`
+
+The proposed v2.3.0 manifest intentionally has no `key` and no `update_url`. For an eventual update, first back up the current folder and workspace/IndexedDB data, then copy the approved files into the **same Loaded from directory**, and use Reload in `chrome://extensions`. Do not use Load unpacked on a new folder if preserving the existing ID is required. Do not replace the current installation until a backup and compatibility check are complete.
+
+## Credential and storage rules
+
+- There is no public `secrets.txt`. Do not commit a secrets file.
+- GitHub's fine-grained PAT remains in the local Chrome profile, scoped to this repository with Metadata read and Issues read/write only.
+- NVIDIA's browser key is held in `chrome.storage.session`; Chrome clears session storage after browser restart or extension update/reload. Keep a local protected copy outside GitHub and re-import it after the approved reload.
+- The separate GitHub Actions NVIDIA secret is write-only and is not readable back by the extension.
+- No OpenAI API key, paid fallback or unattended ChatGPT worker is used.
 
 ## Validation boundary
 
-The offline suite covers 16 deterministic regression tests and source/static checks (16/16 PASS). It does **not** establish live Chrome profile behavior, extension identity/history preservation, authenticated NVIDIA inference, GitHub Issue submission, Actions mission execution, Nemotron Ultra review or the complete E2E workflow. Those remain Issue #9 acceptance criteria.
+v2.2.6 is covered by its clean-runner source and 16-test regression gate. v2.3.0 adds the opt-in GitHub control channel and its background integration tests; its independent clean-runner workflow must pass before review. CI is offline/source validation: it does not prove the user's live Chrome installation, live heartbeat opt-in, authenticated NVIDIA inference, or the complete browser-to-agent-to-review E2E loop. Those remain Issue #9 acceptance criteria.

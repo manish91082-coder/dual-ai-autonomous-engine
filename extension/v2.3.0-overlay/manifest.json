@@ -1,0 +1,52 @@
+{
+  "overlay_sha256": "fd56ee409d1d25d0e23918b5c1f4708411216342b99703e518eb5bd471c6967e",
+  "overlay_bytes": 16922,
+  "overlay_base64_bytes": 22564,
+  "source_version": "2.2.6",
+  "target_version": "2.3.0",
+  "parts": [
+    "part-00.b64",
+    "part-01.b64",
+    "part-02.b64",
+    "part-03.b64",
+    "part-04.b64",
+    "part-05.b64",
+    "part-06.b64",
+    "part-07.b64",
+    "part-08.b64",
+    "part-09.b64",
+    "part-10.b64",
+    "part-11.b64",
+    "part-12.b64"
+  ],
+  "part_lengths": [
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    1800,
+    964
+  ],
+  "part_sha1_git": [
+    "733958a072bc28dde0c623e6b60963f55f755669",
+    "ff1fc68eaa18d330a34438142bf6ccecf01f4250",
+    "6f68827c48c280e7f491cf107253c2e66c01dcef",
+    "5b99e0dcd20d15cdd78ed25c059da2a4e3da701f",
+    "9e57269775be102a8772b7f241aa2a051a103d24",
+    "74c954ddeeae7305c4582ff19aa84209a04528ac",
+    "dc6ebdb99c7f89b91da1aed62b9f0607cd50c8b0",
+    "797aa3ba8dc4dc8297dc150c4aeca6c19d7e73b5",
+    "3f41978eac2431aadd804d9d1d118a13f3c75f16",
+    "7371ad9a71d6a695c37e958e0997aaa19816df18",
+    "44455efb7315a0c8ed9926a5eb5a5ca05685eb37",
+    "99bbd85716c7335bd4adf9ed35a9acbaa913433e",
+    "e8938627d75a9b8fba295be2390ad51e6b6153fb"
+  ]
+}

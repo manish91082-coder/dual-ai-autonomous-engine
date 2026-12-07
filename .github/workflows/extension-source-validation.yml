@@ -13,7 +13,7 @@ permissions:
 jobs:
   validate-extension-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Checkout reviewed source
         uses: actions/checkout@v4
@@ -29,28 +29,41 @@ jobs:
         run: node extension/materialize-v2.2.6.mjs
       - name: Run v2.2.6 source and regression validation
         run: node extension/validate-v2.2.6.mjs
-      - name: Report safe extension identity fields
+      - name: Package v2.2.6 unpacked inspection artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dual-ai-studio-v2.2.6-unpacked-inspection
+          path: extension/v2.2.6-working/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 9
+      - name: Reconstruct exact v2.3.0 editable source
+        run: node extension/materialize-v2.3.0.mjs
+      - name: Validate v2.3.0 source, privacy and control-channel regressions
+        run: node extension/validate-v2.3.0.mjs
+      - name: Report safe v2.3.0 extension identity fields
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_STEP_SUMMARY"
           import fs from 'node:fs';
-          const m = JSON.parse(fs.readFileSync('extension/v2.2.6-working/manifest.json', 'utf8'));
-          console.log('## Extension identity compatibility report');
+          const m = JSON.parse(fs.readFileSync('extension/v2.3.0-working/manifest.json', 'utf8'));
+          console.log('## v2.3.0 extension identity and permissions');
           console.log('| Field | Value |');
           console.log('|---|---|');
           console.log('| Name | ' + m.name + ' |');
           console.log('| Version | ' + m.version + ' |');
           console.log('| Manifest | ' + m.manifest_version + ' |');
           console.log('| Stable public key present | ' + Boolean(m.key) + ' |');
-          console.log('| Key length | ' + (m.key ? m.key.length : 0) + ' characters |');
           console.log('| Update URL present | ' + Boolean(m.update_url) + ' |');
           console.log('| Permissions | ' + (m.permissions || []).join(', ') + ' |');
           console.log('| Host permissions | ' + (m.host_permissions || []).join(', ') + ' |');
+          console.log('');
+          console.log('No key/update URL means this artifact does not silently update an existing Windows unpacked extension.');
           NODE
-      - name: Package unpacked inspection artifact
+      - name: Package v2.3.0 unpacked inspection artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dual-ai-studio-v2.2.6-unpacked-inspection
-          path: extension/v2.2.6-working/
+          name: dual-ai-studio-v2.3.0-unpacked-inspection
+          path: extension/v2.3.0-working/
           if-no-files-found: error
           retention-days: 30
           compression-level: 9
