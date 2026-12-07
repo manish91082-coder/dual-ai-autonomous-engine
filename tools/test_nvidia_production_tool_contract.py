@@ -69,6 +69,14 @@ class ProductionResponseTests(unittest.TestCase):
         value["changes"][0]["path"] = "README.md"
         self.assertFalse(validate_arguments(value))
 
+    def test_rejects_more_changes_than_mission_allowlist(self):
+        value = valid_arguments()
+        value["changes"] = [
+            {"path": path, "content": "x", "reason": "probe"}
+            for path in ALLOWED_PATHS
+        ] + [{"path": ALLOWED_PATHS[0], "content": "x", "reason": "too many"}]
+        self.assertFalse(validate_arguments(value))
+
     def test_rejects_missing_or_extra_top_level_fields(self):
         value = valid_arguments()
         value.pop("blockers")
