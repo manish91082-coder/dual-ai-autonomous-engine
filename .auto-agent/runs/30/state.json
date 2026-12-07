@@ -4,9 +4,9 @@
   "goal_hash": "03c60140f70dc7fa4656d6f020dde97b7c76ff0a356c37adb14481627349a450",
   "goal": "Add deterministic dependency-free Node.js contract tests for the actual materialized Dual AI Studio v2.3.0 chatgpt-bridge.js CHECK_STATUS message handler and wire them into validate-v2.3.0.mjs. Verify visible composer + no login CTA returns signedInLikely=true; visible composer + login CTA fails closed; missing composer fails closed; keep diagnostics bounded and do not emit page content, URLs or titles. Use the exact materialized bridge source, mocked chrome/document, node:test/assert/fs/path/vm only. Update extension README to explain detected tab vs successful bridge handshake vs live E2E. Do not change extension runtime sources, manifest, permissions, control-channel heartbeat, archive/overlay data or user profile.",
   "project_id": "DUAL-AI-STUDIO-BRIDGE-01",
-  "iteration": 3,
-  "model_calls": 3,
-  "status": "PATCH_REJECTED_OR_FAILED",
+  "iteration": 4,
+  "model_calls": 4,
+  "status": "IMPLEMENTATION_ATTEMPTED",
   "acceptance_criteria": [
     "Only extension/tests/chatgpt-bridge-contract.test.cjs, extension/validate-v2.3.0.mjs and extension/README.md change.",
     "The tests load the exact freshly materialized chatgpt-bridge.js and use Node built-ins only; no network or secret.",
@@ -66,6 +66,15 @@
       "iteration": 3,
       "phase": "implementation_attempt_rejected",
       "reason": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+    },
+    {
+      "iteration": 4,
+      "phase": "implementation_attempt_started",
+      "allowed_paths": [
+        "extension/tests/chatgpt-bridge-contract.test.cjs",
+        "extension/validate-v2.3.0.mjs",
+        "extension/README.md"
+      ]
     }
   ],
   "blockers": [
