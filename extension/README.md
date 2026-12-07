@@ -94,6 +94,18 @@ Do not uninstall/reinstall, change the Loaded from folder, overwrite the install
 - The browser's NVIDIA key is separate from the server-side GitHub Actions NVIDIA_API_KEY. The Actions secret is write-only from repository/API reads and must never be copied into the extension.
 - No OpenAI API key, paid fallback or unattended ChatGPT worker is used by the current architecture.
 
+## ChatGPT connection signals and bridge contract
+
+Dual AI Studio distinguishes three different connection states:
+
+1. **ChatGPT tab detected:** the background worker can see a ChatGPT tab. This is only tab presence. The opt-in GitHub heartbeat reports this as the boolean `chatgpt_tab_detected`; it does not inspect page content or prove the bridge is working.
+2. **Bridge status checked:** when the user chooses **Connect selected tab**, the extension injects the visible-page `chatgpt-bridge.js` on demand and sends `DUAL_AI_CHECK_STATUS`. The bridge reports `composerReady` and `signedInLikely`. The workspace displays `connected · visible tab` only when a visible composer exists and no login/sign-up control is detected. This is a DOM-based sign-in heuristic, not proof of an authenticated API session.
+3. **Live browser E2E:** requires separate confirmation that the intended signed-in conversation is selected, the bridge handshake succeeds, visible-history import works for rendered messages, response insertion works, and the user remains in control of pressing Send. No hidden server-side history is accessed and no message is auto-sent.
+
+The clean-runner validator also executes `tests/chatgpt-bridge-contract.test.cjs` against the **actual freshly materialized** `chatgpt-bridge.js`, loaded in an isolated Node VM with a mocked Chrome message listener and minimal DOM. The test covers the signed-in-likely, login-CTA, missing-composer and irrelevant-message cases. It uses Node built-ins only and makes no network requests.
+
+These are synthetic source-contract tests. They do **not** prove the owner's live Chrome tab, active composer, ChatGPT sign-in state, visible-history import or current browser E2E. Keep `live_chrome_verified=false` until those owner-session checks and a complete browser-to-Draft-PR mission pass.
+
 ## Validation boundaries
 
 The clean-runner source validation proves deterministic source reconstruction, manifest and permission checks, JavaScript syntax, local workspace asset references, credential-pattern scans and the version-specific regression tests.
