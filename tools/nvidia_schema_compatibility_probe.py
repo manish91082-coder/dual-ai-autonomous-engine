@@ -17,6 +17,8 @@ import sys
 from typing import Any, Callable
 
 from nvidia_production_tool_contract import (
+    ALLOWED_PATHS,
+    EXPECTED_NAME,
     MODEL,
     TOOL_SCHEMA,
     _call_nvidia,
@@ -88,6 +90,124 @@ def analyze_case(
     return report
 
 
+
+def schema_shape_signature(payload: dict[str, Any]) -> dict[str, Any]:
+    """Classify the production tool object shape without exposing any values."""
+    choices = payload.get("choices")
+    choice = choices[0] if isinstance(choices, list) and choices else {}
+    message = choice.get("message") if isinstance(choice, dict) else {}
+    if not isinstance(message, dict):
+        message = {}
+    calls = message.get("tool_calls")
+    calls = calls if isinstance(calls, list) else []
+    matching = []
+    for call in calls:
+        if not isinstance(call, dict):
+            continue
+        function = call.get("function")
+        if isinstance(function, dict) and function.get("name") == EXPECTED_NAME:
+            matching.append(function)
+
+    parsed: Any = None
+    parse_status = "missing_expected_tool"
+    error_position = None
+    if matching:
+        raw = matching[0].get("arguments")
+        if isinstance(raw, dict):
+            parsed = raw
+            parse_status = "valid_object"
+        elif isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+                parse_status = "valid_object" if isinstance(parsed, dict) else "non_object_json"
+            except json.JSONDecodeError as exc:
+                parse_status = "invalid_json"
+                error_position = exc.pos
+        else:
+            parse_status = "wrong_payload_type"
+
+    if not isinstance(parsed, dict):
+        return {
+            "tool_argument_object_parse_status": parse_status,
+            "tool_argument_json_error_position": error_position,
+            "required_field_presence_mask": None,
+            "extra_top_level_field_count": None,
+            "summary_is_string": None,
+            "changes_is_list": None,
+            "change_count": None,
+            "change_items_are_objects": None,
+            "change_items_have_exact_keys": None,
+            "change_paths_are_allowlisted": None,
+            "change_contents_are_strings": None,
+            "change_reasons_are_strings": None,
+            "acceptance_criteria_is_list": None,
+            "acceptance_criteria_items_are_valid": None,
+            "goal_complete_is_boolean": None,
+            "blockers_are_string_list": None,
+            "next_actions_are_string_list": None,
+        }
+
+    required = list(TOOL_SCHEMA["required"])
+    present = [key in parsed for key in required]
+    changes = parsed.get("changes")
+    criteria = parsed.get("acceptance_criteria")
+    changes_is_list = isinstance(changes, list)
+    criteria_is_list = isinstance(criteria, list)
+    change_items = changes if changes_is_list else []
+    criterion_items = criteria if criteria_is_list else []
+
+    changes_are_objects = all(isinstance(item, dict) for item in change_items)
+    changes_are_objects = changes_are_objects and changes_is_list
+    exact_change_keys = all(
+        isinstance(item, dict) and set(item) == {"path", "content", "reason"}
+        for item in change_items
+    )
+    paths_allowlisted = all(
+        isinstance(item, dict) and isinstance(item.get("path"), str)
+        and item.get("path") in ALLOWED_PATHS
+        for item in change_items
+    )
+    contents_are_strings = all(
+        isinstance(item, dict) and isinstance(item.get("content"), str)
+        for item in change_items
+    )
+    reasons_are_strings = all(
+        isinstance(item, dict) and isinstance(item.get("reason"), str)
+        for item in change_items
+    )
+    criteria_valid = all(
+        isinstance(item, dict)
+        and set(item) == {"criterion", "status", "evidence"}
+        and isinstance(item.get("criterion"), str)
+        and isinstance(item.get("status"), str)
+        and item.get("status") in {"pending", "verified", "blocked"}
+        and isinstance(item.get("evidence"), str)
+        for item in criterion_items
+    )
+    criteria_valid = criteria_valid and criteria_is_list
+
+    blockers = parsed.get("blockers")
+    next_actions = parsed.get("next_actions")
+    return {
+        "tool_argument_object_parse_status": parse_status,
+        "tool_argument_json_error_position": error_position,
+        "required_field_presence_mask": "".join("1" if value else "0" for value in present),
+        "extra_top_level_field_count": len(set(parsed) - set(required)),
+        "summary_is_string": isinstance(parsed.get("summary"), str),
+        "changes_is_list": changes_is_list,
+        "change_count": len(change_items) if changes_is_list else None,
+        "change_items_are_objects": changes_are_objects,
+        "change_items_have_exact_keys": exact_change_keys,
+        "change_paths_are_allowlisted": paths_allowlisted,
+        "change_contents_are_strings": contents_are_strings,
+        "change_reasons_are_strings": reasons_are_strings,
+        "acceptance_criteria_is_list": criteria_is_list,
+        "acceptance_criteria_items_are_valid": criteria_valid,
+        "goal_complete_is_boolean": isinstance(parsed.get("goal_complete"), bool),
+        "blockers_are_string_list": isinstance(blockers, list) and all(isinstance(item, str) for item in blockers),
+        "next_actions_are_string_list": isinstance(next_actions, list) and all(isinstance(item, str) for item in next_actions),
+    }
+
 def run_probe(
     api_key: str,
     call: Callable[[str, dict[str, Any]], tuple[dict[str, Any], int]] = _call_nvidia,
@@ -111,6 +231,7 @@ def run_probe(
         try:
             payload, status = call(api_key, body)
             report = analyze_case(payload, status, name, requested)
+            report["schema_shape"] = schema_shape_signature(payload)
         except Exception as exc:
             report = {
                 "case": name,
@@ -151,6 +272,23 @@ def _write_summary(reports: list[dict[str, Any]]) -> None:
         "total_tokens",
         "error_class",
     )
+    shape_fields = (
+        "required_field_presence_mask",
+        "extra_top_level_field_count",
+        "summary_is_string",
+        "changes_is_list",
+        "change_count",
+        "change_items_are_objects",
+        "change_items_have_exact_keys",
+        "change_paths_are_allowlisted",
+        "change_contents_are_strings",
+        "change_reasons_are_strings",
+        "acceptance_criteria_is_list",
+        "acceptance_criteria_items_are_valid",
+        "goal_complete_is_boolean",
+        "blockers_are_string_list",
+        "next_actions_are_string_list",
+    )
     with open(summary_path, "a", encoding="utf-8") as summary:
         summary.write("## Production-shaped JSON-schema compatibility probe\n\n")
         summary.write(
@@ -160,11 +298,16 @@ def _write_summary(reports: list[dict[str, Any]]) -> None:
         for field in fields:
             values = [report.get(field, "n/a") for report in reports]
             summary.write(f"| {field} | {values[0]} | {values[1]} |\n")
+        summary.write("\n### Redacted schema-shape signature\n\n")
+        summary.write("| Shape flag | Tool only | Tool + strict schema |\n|---|---:|---:|\n")
+        for field in shape_fields:
+            values = [report.get("schema_shape", {}).get(field, "n/a") for report in reports]
+            summary.write(f"| {field} | {values[0]} | {values[1]} |\n")
         summary.write(
             "\nBoth requests use the exact production tool schema. The only request "
             "difference is the response_format field. Tool arguments are never "
-            "executed. No raw prompts, response content, arguments, reasoning, "
-            "credentials or provider error bodies are emitted. This diagnostic "
+            "executed. No raw prompts, response content, arguments, paths, source text, "
+            "reasoning, credentials or provider error bodies are emitted. This diagnostic "
             "does not authorize a runtime change.\n"
         )
 
