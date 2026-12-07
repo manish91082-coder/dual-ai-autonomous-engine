@@ -5,6 +5,7 @@
   "max_iterations_ceiling": 8,
   "max_model_calls": 18,
   "continue_after_statuses": ["PATCH_REJECTED_OR_FAILED"],
+  "continue_after_reason_prefixes": ["JSONDecodeError:"],
   "required_last_test_status": "NOT_RUN",
   "max_one_dispatch_per_completed_run": true,
   "auto_send": false,
