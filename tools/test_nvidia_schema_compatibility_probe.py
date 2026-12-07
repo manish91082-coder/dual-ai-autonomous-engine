@@ -171,6 +171,8 @@ class ResponseAnalysisTests(unittest.TestCase):
         self.assertTrue(reports[1]["response_format_requested"])
         self.assertNotIn("test-key-never-return", repr(reports))
         self.assertNotIn(args, repr(reports))
+        self.assertTrue(reports[0]["schema_shape"]["change_paths_are_allowlisted"])
+        self.assertTrue(reports[1]["schema_shape"]["acceptance_criteria_items_are_valid"])
 
 
 class LocalExecutionSafetyTests(unittest.TestCase):
@@ -250,6 +252,23 @@ class SchemaShapeSignatureTests(unittest.TestCase):
         self.assertFalse(signature["change_paths_are_allowlisted"])
         self.assertNotIn("README.md", repr(signature))
         self.assertNotIn("do not reveal", repr(signature))
+
+
+class MalformedShapeSafetyTests(unittest.TestCase):
+    def test_unhashable_status_value_is_classified_not_raised(self):
+        value = valid_arguments()
+        value["acceptance_criteria"][0]["status"] = ["pending"]
+        args = json.dumps(value)
+        payload = {
+            "choices": [{
+                "message": {"tool_calls": [{
+                    "function": {"name": EXPECTED_NAME, "arguments": args}
+                }]}
+            }]
+        }
+        signature = schema_shape_signature(payload)
+        self.assertFalse(signature["acceptance_criteria_items_are_valid"])
+        self.assertNotIn(args, repr(signature))
 
 
 if __name__ == "__main__":
