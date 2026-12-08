@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.70
+> **Version:** 1.0.71
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1315,4 +1315,36 @@ There are no other open PRs in the live repository snapshot. PR #33 is merged an
 - Existing Daily GitHub Watch automation remains enabled and read-only; it tracks PR #34, PR #31, the failed ambiguous Ultra run and product acceptance boundaries. No trigger/inference/merge action is permitted by the watch.
 
 | 2026-12-08 | Refreshed the public README, extension release guide and canonical continuity to v1.0.70 with the latest owner-reported v2.3.0 reconnect snapshot and final PR #34 pre-merge CI state. | Root README and extension/README.md now distinguish the 2026-12-08 screenshot/heartbeat-confirmed working reconnect (v2.3.0, existing extension ID, 3/3 NVIDIA HTTP 200, GitHub Connected/heartbeat, `dual ai studio 5` ChatGPT Connected/Composer detected, workspace list + 13-message Project Context) from incomplete E2E. `live_chrome_verified=false` remains because history import/insertion/send, a real browser-originated mission and independent backup hash audit are outstanding. PR #34 current-head Run #48022118796 PASS (reviewer 20/20); current main baseline before its final branch sync was `7fffa039523a20d713a46af4928aa7109a2eedb1`. Issue #9 comment #7511237212 and Issue #32 comment #7511238224 contain the latest open-PR and product-gate status. |
+## 14. PR #34 merged — diagnostics now on main (2026-12-08, v1.0.71)
+
+### Merge and post-merge verification
+
+- Owner merged [PR #34](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/34) on 2026-12-08 at `08:49:57Z` (approximately 14:19:57 IST). Merge commit: `009e69e8f419c30ab230e7d9d8ada740ddb98730`. Main now points to this merge commit.
+- The PR contained exactly four intended files: `.github/workflows/ci.yml`, `docs/NEMOTRON-ULTRA-PR-REVIEW.md`, `tools/nemotron_ultra_pr_review.py`, `tools/test_nemotron_ultra_pr_review.py`.
+- Current PR-head validation [Run #48023320884](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48023320884) **SUCCESS**. The dedicated reviewer compilation and reviewer tests succeeded (20/20), along with the NVIDIA response-conformance suite, workflow allowlist, trusted runtime checks and credential scan.
+- Post-merge main push validation [Run #48023339449](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48023339449) **SUCCESS**. On the push event, reviewer-specific compile/test steps were skipped by event selector; the PR-head validation above is the evidence that those tests passed. Main push also passed trusted runtime, Chrome source archive auditor, workflow allowlists and credential scan.
+- Read-only owner-triggered review workflow remains active on main (workflow ID `445216561`). Safe stage identifiers now include event validation, PR preflight, prior-comment duplicate check, changed-file allowlist, current-head validation, contract/diff preparation, `nvidia_inference`, model-response validation, SHA/CI rechecks and COMMENT publication. Unexpected errors record only the safe stage and exception class, never exception messages, tracebacks, prompts, diffs, raw provider payloads or credentials.
+
+### PR #31 revalidation after PR #34 merge
+
+- PR [#31](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31) remains Open/Draft/unmerged at exact head `7f13dbdaa5aa04a851d015a462c32799f4b1d6ac`, with its exact three-file diff: `extension/README.md`, `extension/tests/chatgpt-bridge-contract.test.cjs`, `extension/validate-v2.3.0.mjs`.
+- Exact-head extension source validation [Run #47897276322](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47897276322) remains completed **SUCCESS**: v2.2.6 16/16, existing v2.3.0 32/32 and new bridge contract 6/6; archive/source reconstruction, manifest/permissions, privacy/control-channel, syntax, workspace assets, credential scan and artifacts passed.
+- GitHub currently reports `mergeable=true`; direct main/head comparison is 5 commits ahead / 43 behind because main has moved through continuity, docs and reviewer workflow commits. Current PR diff remains exactly three intended files and no merge conflict is reported. Keep Draft until review gates are complete; do not force-update branch without a concrete conflict or validation reason.
+- Manual review [#6227775111](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31#pullrequestreview-6227775111) is owner COMMENTED, not APPROVED. No successful independent Ultra report exists.
+- First Ultra trigger comment #7510959686 started [Run #48020046855](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48020046855), which ended `unexpected_internal_error`; no review COMMENT was published. Artifact #16149142644 records incomplete only. It remains unknown whether NVIDIA accepted/completed that request.
+- **No second Ultra inference has been initiated.** PR #34 merge authorizes the diagnostics code merge only; it is not blanket authorization for another provider request. Before a new marker/inference, obtain explicit owner authorization for one bounded attempt after the main workflow and current PR #31 checks are revalidated.
+
+### Latest browser context observation
+
+- The latest owner screenshot showing PR #34 merged also shows a Chrome tab titled **`dual ai studio 6`** open. This is only a tab observation; it does not prove the extension's selected ChatGPT conversation was switched from the previously verified `dual ai studio 5` or that bridge/history E2E passed.
+- No evidence in this screenshot suggests the v2.3.0 extension was reinstalled, replaced or had its settings changed. Continue preserving its existing ID `bblogjmaoligcidaldejplhjnodplnmm`, version and Loaded-from folder. Do not ask for reinstallation, credential rotation or reload without a specific technical need.
+
+### Updated next actions
+
+1. Revalidate main workflow file and current PR #31 head/validation after this merge (read-only; done for this checkpoint).
+2. Obtain explicit owner authorization before one additional bounded Ultra inference on PR #31; no duplicate/automatic retry.
+3. If the Ultra result is successfully published as advisory COMMENT/artifact, review findings and owner decision; keep PR #31 Draft until then.
+4. Separately complete the existing Chrome v2.3.0 functional loop: visible-history import counts, Nemotron response insertion, user-controlled Send, latest reply import, then one fresh public-safe browser-originated mission through verification, independent review and Draft PR.
+5. Keep `live_chrome_verified=false` until complete browser-to-Draft-PR-to-ChatGPT-feedback acceptance is evidenced.
+
 **End of canonical master continuity record.**
