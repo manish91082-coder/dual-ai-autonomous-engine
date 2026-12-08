@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.62
+> **Version:** 1.0.63
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -908,7 +908,17 @@ Latest extension source validation [Run #47897276322](https://github.com/manish9
 Manual source audit review [#6227775111](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31#pullrequestreview-6227775111) found no blocking defect in the exact three-file diff. **It is not an independent Nemotron Ultra review.** Ultra review and owner approval are still pending; PR #31 remains Draft/open/unmerged. No extension runtime, manifest, permissions, heartbeat, source archive, overlay or local Chrome profile changes were made. `live_chrome_verified=false` remains; actual live composer/history/insertion and a complete browser-originated mission remain the product acceptance gates.
 
 
-## 11. Current checkpoint — 2026-12-08 (v1.0.62)
+## 11. Current checkpoint — 2026-12-08 (v1.0.63)
+
+### Raw GitHub mergeability recheck — 2026-12-08 (v1.0.63)
+
+- After PR #33's artifact-action update and CI pass, a normalized GitHub connector response briefly reported `mergeable=false`. A fresh raw REST `GET /pulls/33` reports `mergeable=true` and `mergeable_state=clean`; trust the raw PR endpoint for the current mergeability check.
+- Current PR #33 head remains `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; raw API reports open, Draft, unmerged and cleanly mergeable. No reviews are recorded. CI Run #48012916815 is SUCCESS.
+- Compare against main reports PR branch is six main commits behind, with the same `.github/workflows/ci.yml` content on both sides; the additional main-side changes are the canonical continuity record. No conflict is reported by GitHub. Do not force-update/rebase the PR branch just to remove documentation-only ancestry drift.
+- No owner approval has been recorded. Retain Draft, do not merge, and do not trigger the PR #31 Ultra marker until the owner-governed merge happens.
+- Direct NVIDIA/Nemotron inference tools are not available in this assistant execution environment. The supported route remains the owner-triggered workflow after PR #33 is on `main`.
+
+
 
 ### PR #33 artifact-action refresh and hosted CI — 2026-12-08 (v1.0.62)
 
@@ -1211,4 +1221,5 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-08 | Fixed PR #33 model-review parser defect found by first hosted PR run; current-head GitHub CI now SUCCESS with 18/18 reviewer tests; advanced continuity to v1.0.60. | Initial run #47904962321 exposed six NameErrors from wrong extract_review return. Fixed in `69c772def7c5e8d83011a06e15be0ebf2566c5cc`. Latest run #48008523955 PASS: trusted engine safety, NVIDIA response-conformance, Ultra reviewer compile, 18/18 tests and credential scan. PR #33 Draft/open/unmerged/mergeable clean. PR #31 unchanged Draft/open/unmerged; no live Ultra inference or marker. Old AUTO-AGENT run #47900498877 remains queued with no jobs on PRODUCT Issue #9; no cancellation action available, not blocking PR #33. No immediate user action needed; future owner review of PR #33 remains the explicit governance gate. |
 | 2026-12-08 | Re-audited PR #33's complete workflow/Python gate and tested the connected Browser access boundary; advanced canonical continuity to v1.0.61. | Main before this docs commit `cab10f5f384b02f8f8ac2a6820cdc5400c5cb2d9`; PR #33 head `69c772def7c5e8d83011a06e15be0ebf2566c5cc`, CI Run #48008523955 SUCCESS, reviewer tests 18/18; PR #31 source validation #47897276322 SUCCESS, tests 16/16 + 32/32 + 6/6. Static security review found no blocking issue in the current review-only path. Browser tab listing sees the ChatGPT and extension tabs, but content access is denied by host policy, so live bridge E2E remains unverified. PR #33 remains Draft and requires owner review before merge; no Ultra inference/marker yet. |
 | 2026-12-08 | Refreshed the Ultra review workflow's artifact action to v7, added exact action-version regression coverage, and verified hosted CI; advanced continuity to v1.0.62. | PR #33 new head `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; official upload-artifact v7 release/API and input support checked; Run #48012916815 SUCCESS, reviewer suite 18/18 and credentials scan PASS. PR #33 remains Draft/open/unmerged/mergeable. PR #31 unchanged and its source-validation #47897276322 remains PASS (16/16 + 32/32 + 6/6). No Ultra inference, marker, live Chrome E2E, local profile change or merge. |
+| 2026-12-08 | Rechecked PR #33 using raw GitHub REST after an inconsistent normalized mergeability response; confirmed clean mergeability and no owner review yet; advanced continuity to v1.0.63. | Raw `GET /pulls/33`: open/Draft/unmerged, `mergeable=true`, `mergeable_state=clean`; head `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; Run #48012916815 PASS. Branch is six main commits behind but branch/main CI workflow files are identical and no conflict is reported. No review/approval, merge or Ultra trigger. |
 **End of canonical master continuity record.**
