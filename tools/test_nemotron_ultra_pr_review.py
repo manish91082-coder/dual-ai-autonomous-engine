@@ -256,7 +256,7 @@ class PublicationTests(unittest.TestCase):
         self.assertNotIn("github.event.pull_request.head.ref", workflow)
         self.assertIn("contents: read", workflow); self.assertIn("issues: write", workflow)
         self.assertNotIn("contents: write", workflow); self.assertNotIn("pull-requests: write", workflow)
-        self.assertIn("upload-artifact", workflow)
+        self.assertIn("actions/upload-artifact@v7", workflow)
 
 
 if __name__ == "__main__":
