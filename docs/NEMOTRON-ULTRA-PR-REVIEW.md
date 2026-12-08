@@ -2,6 +2,12 @@
 
 The read-only review workflow is defined in `.github/workflows/nemotron-ultra-pr-review.yml`. It starts only from a newly created PR conversation comment authored by `manish91082-coder` on PR #31 in the canonical repository. The workflow checks out trusted `main`, not the target PR branch.
 
+## Safe failure reporting and retry discipline
+
+Unexpected reviewer exceptions are reported using only a fixed stage identifier and the exception class. Exception messages, tracebacks, raw provider payloads, diffs, prompts and credentials must never be written to the report or Actions summary.
+
+An `incomplete` report with `unexpected_internal_error` does not establish whether the NVIDIA provider accepted or completed the inference request. Do not blindly post another marker or repeat inference. Inspect the sanitized stage/class evidence first, fix and validate the trusted reviewer path, then obtain an explicit owner decision before any additional provider attempt.
+
 ## Trigger marker
 
 After this workflow has been merged into `main`, obtain the current head SHA from PR #31 and post exactly one line as a comment on that PR:
