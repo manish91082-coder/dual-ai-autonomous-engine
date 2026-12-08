@@ -5,6 +5,11 @@ on:
     paths:
       - 'extension/**'
       - '.github/workflows/extension-source-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'extension/**'
+      - '.github/workflows/extension-source-validation.yml'
   workflow_dispatch:
 
 permissions:
