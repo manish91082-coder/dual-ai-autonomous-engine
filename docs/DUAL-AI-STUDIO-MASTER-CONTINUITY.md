@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.71
+> **Version:** 1.0.72
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1346,5 +1346,61 @@ There are no other open PRs in the live repository snapshot. PR #33 is merged an
 3. If the Ultra result is successfully published as advisory COMMENT/artifact, review findings and owner decision; keep PR #31 Draft until then.
 4. Separately complete the existing Chrome v2.3.0 functional loop: visible-history import counts, Nemotron response insertion, user-controlled Send, latest reply import, then one fresh public-safe browser-originated mission through verification, independent review and Draft PR.
 5. Keep `live_chrome_verified=false` until complete browser-to-Draft-PR-to-ChatGPT-feedback acceptance is evidenced.
+
+## 15. PR #31 merged; source validation post-merge hardening opened (2026-12-08, v1.0.72)
+
+### PR #31 owner merge confirmed
+
+- Owner merged [PR #31](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31) at `2026-12-08T08:54:33Z` (approximately 14:24:33 IST). Merge commit: `74d41b1dbab4196d3c42274b5f1267377c2bfd60`. GitHub API now reports PR #31 closed/merged, and `main` points to that merge commit.
+- Exact three changed paths are now on main: `extension/README.md`, `extension/tests/chatgpt-bridge-contract.test.cjs`, `extension/validate-v2.3.0.mjs`.
+- The pre-merge exact-head source-validation [Run #47897276322](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47897276322) passed: v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6; source archive/provenance, manifest/permissions, privacy/control-channel, syntax, assets, credential and artifact checks passed.
+- PR close event produced AUTO-AGENT trusted runtime validation Run #48024034914 with conclusion `skipped`; it is not a failed source-validation run. The extension-source-validation workflow had no `push` trigger, so no dedicated post-merge run was started on the PR #31 merge commit.
+- This merge was an owner decision. The earlier Ultra review Run #48020046855 had failed with `unexpected_internal_error`, no Ultra review COMMENT was published, and whether NVIDIA accepted/completed the request remains unknown. PR #31 is now closed, so the old PR #31-specific review marker path cannot be used to obtain a post-merge advisory report. Do not trigger or retry that request.
+
+### PR #35 — post-merge extension-source validation
+
+- Opened [Draft PR #35](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/35), branch `maintenance/extension-main-push-validation`, head `74a6fb59eb2946d5e7ed7f24ae2de5bb8b623ebf`; one changed file: `.github/workflows/extension-source-validation.yml`.
+- Adds a `push` trigger on `main` filtered to `extension/**` and the workflow file itself. Existing `pull_request` and manual `workflow_dispatch` triggers remain. This ensures future extension merges validate the actual merged main tree.
+- PR validation [Run #48024443836](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48024443836) **SUCCESS** on the PR #35 head, whose source tree includes PR #31's merged bridge implementation:
+  - v2.2.5 provenance and ZIP integrity PASS (14 entries, 13 regular files; pinned SHA verified);
+  - v2.2.6 source validation 16/16 PASS;
+  - v2.3.0 source validation 32/32 PASS;
+  - source-based ChatGPT bridge contract 6/6 PASS, including login UI, missing/hidden composer, malformed envelope and privacy checks;
+  - manifest/permission/host allowlists, JS syntax, workspace references, service-worker imports, privacy/control-channel and credential scans PASS;
+  - v2.2.6 and v2.3.0 inspection artifacts packaged successfully.
+- The standard trusted CI selector for this new maintenance branch skipped its main allowlist job; the dedicated extension-source-validation run is the authoritative validation of the exact one-file PR and merged extension tree.
+- PR #35 remains Draft/open/cleanly mergeable with no owner review. Owner action when ready: mark Ready and merge. Its merge push should trigger the new post-merge source validation; verify that run before declaring the feature complete.
+
+### Current PR inventory
+
+- PR #31: merged as `74d41b1dbab4196d3c42274b5f1267377c2bfd60`.
+- PR #34: merged as `009e69e8f419c30ab230e7d9d8ada740ddb98730`.
+- PR #33: merged as `2113ec24336cf5833ec9407d438707d6b4668152`.
+- PR #35: only current active project PR; Draft, one workflow file, latest source-validation PASS.
+- Legacy PR #2 remains an old Draft mission record and is not a dependency for current product acceptance; leave parked.
+- Legacy PR #4 remains an old Draft with dirty/conflicting merge state; its README refresh is superseded by Chrome-first PR #24; do not merge.
+- No other open PRs were present in the post-PR31 inventory before PR #35 was opened.
+
+### Independent review path after PR #31 closure
+
+- The dedicated `.github/workflows/nemotron-ultra-pr-review.yml` remains active on main (workflow ID `445216561`), but its current trigger and policy are hard-pinned to existing PR #31 and its exact three-file allowlist. It is no longer a usable review entry point for a closed PR.
+- The standard AUTO-ENG mission workflow `.github/workflows/auto-agent.yml` retains its built-in independent `review` job: it runs when the build reports `VERIFYING`, after fresh secret-free verification, and invokes the trusted orchestrator's review stage with the NVIDIA Actions secret. This is the intended independent-review path for a future fresh bounded AUTO-ENG mission.
+- No fresh mission has been submitted from the current Chrome session. Do not reuse exhausted Mission #5, Issue #23 or Issue #30. Keep the next mission public-safe and narrowly scoped, and prove issue/contract, bounded implementation, persisted state, secret-free verification, independent review, Draft PR and ChatGPT Go feedback/resume.
+- No new NVIDIA provider inference was started after the ambiguous PR #31 Ultra attempt.
+
+### Browser context observation — 2026-12-08
+
+- Latest owner screenshot shows PR #31 merged and a ChatGPT tab titled `dual ai studio 6`.
+- Connected Browser metadata independently lists tabs titled `gram setu 19`, `up election research 10`, `dual ai studio 6`, `Dual AI Studio` at the existing extension ID URL, and `Extensions`. This is tab metadata only; browser security policy blocked reading `chrome-extension://` and the ChatGPT tab page content, so no DOM/content or selector state was inferred from that connector attempt.
+- Keep the earlier 2026-12-08 owner screenshot and heartbeat #7510123336 as the durable v2.3.0 reconnect evidence: 3/3 NVIDIA model checks HTTP 200, canonical GitHub connected, ChatGPT visible session/composer detected for `dual ai studio 5`, and workspace list/13-message context visible. The newer tab titled `dual ai studio 6` does not by itself establish that the extension selector switched to conversation 6.
+- Existing extension v2.3.0 identity remains preserved; do not reinstall, reload, rotate keys or change the Loaded-from folder without a concrete need. Keep `live_chrome_verified=false` until real history import/insertion/user-controlled send, a fresh browser-originated mission, independent review and ChatGPT critique/resume are evidenced.
+
+### Next execution sequence
+
+1. Owner reviews/merges [PR #35](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/35). Verify its main-push source-validation run afterward; it should revalidate the PR #31 bridge tests in the merged main tree.
+2. Use the normal built-in AUTO-AGENT review job for the next fresh bounded mission; no manual trigger to closed PR #31 and no blind retry of Run #48020046855.
+3. Complete live extension history import/message counts, response insertion, user-controlled Send/reply import and visible mission status using the existing v2.3.0 installation. Respect the browser content-access boundary; ask the owner only for evidence/actions that cannot be performed through permitted tools.
+4. Execute one fresh public-safe browser-originated mission end-to-end through Nemotron, fresh secret-free verification, independent review, Draft PR, ChatGPT Go critique/controlled resume and extension-visible evidence.
+5. Close PRODUCT Issue #9 and set `live_chrome_verified=true` only after the full end-to-end acceptance trace exists.
 
 **End of canonical master continuity record.**
