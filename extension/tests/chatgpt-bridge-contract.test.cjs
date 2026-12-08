@@ -239,8 +239,9 @@ function createMessageNode({ role, text, id, position, keyedRole }) {
   };
 }
 
-function buildDataBridge({ messages = [], composer = null } = {}) {
+function buildDataBridge({ messages = [], composer = null, fastTimeout = false } = {}) {
   let messageListener;
+  let fakeNow = 0;
   const consoleCalls = [];
   const root = {
     innerText: "SYNTHETIC_VISIBLE_CONVERSATION",
@@ -290,6 +291,7 @@ function buildDataBridge({ messages = [], composer = null } = {}) {
     Node: { DOCUMENT_POSITION_FOLLOWING: 4, DOCUMENT_POSITION_PRECEDING: 2 },
     HTMLTextAreaElement: ContractTextArea,
     InputEvent: ContractInputEvent,
+    Date: { now: () => { if (!fastTimeout) return Date.now(); fakeNow += 20000; return fakeNow; } },
     setInterval,
     clearInterval,
     console: {
@@ -345,7 +347,7 @@ test("IMPORT_HISTORY returns visible messages in document order and deduplicates
   assert.equal(result.response.ok, true);
   assert.equal(result.response.totalVisible, 3, "Duplicate structural message IDs must be removed");
   assert.deepEqual(
-    result.response.messages.map(item => [item.role, item.text]),
+    Array.from(result.response.messages, item => [item.role, item.text]),
     [
       ["user", "User question"],
       ["assistant", "Assistant answer"],
@@ -365,7 +367,7 @@ test("IMPORT_HISTORY recognizes the current content-search-unit role markers", (
 
   assert.equal(result.response.ok, true);
   assert.deepEqual(
-    result.response.messages.map(item => item.role),
+    Array.from(result.response.messages, item => item.role),
     ["user", "assistant"],
   );
   assert.equal(result.response.totalVisible, 2);
@@ -393,7 +395,7 @@ test("IMPORT_HISTORY fails closed when no visible conversation messages exist", 
   const result = harness.send({ type: "DUAL_AI_IMPORT_HISTORY" });
 
   assert.equal(result.response.ok, false);
-  assert.deepEqual(result.response.messages, []);
+  assert.equal(result.response.messages.length, 0);
   assert.equal(result.response.totalVisible, 0);
   assert.match(result.response.error, /no conversation messages/i);
   assert.deepEqual(harness.consoleCalls, []);
@@ -452,7 +454,7 @@ test("FILL_PROMPT inserts text into the textarea but never presses Send", async 
 });
 
 test("FILL_PROMPT fails closed when the composer is absent and does not send anything", async () => {
-  const harness = buildDataBridge();
+  const harness = buildDataBridge({ fastTimeout: true });
   const result = await harness.sendAsync({
     type: "DUAL_AI_FILL_PROMPT",
     payload: { prompt: "This must not be sent.", files: [] },
