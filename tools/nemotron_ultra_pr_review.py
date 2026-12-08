@@ -401,8 +401,8 @@ def extract_review(payload: Any) -> dict[str, Any]:
         except (json.JSONDecodeError, ValueError):
             raise ProtocolError("provider_tool_arguments_invalid") from None
     else:
-        raise GateError("target_pr_rejected")
-    return pr_number, expected_head, trigger_comment_id
+        parsed = arguments
+    return sanitize_review(validate_review(parsed))
 
 
 def _decode_provider_response(raw: bytes) -> dict[str, Any]:
