@@ -238,6 +238,28 @@ class OrchestrationTests(unittest.TestCase):
         self.assertEqual(gh.comments, [])
 
 
+class DiagnosticsTests(unittest.TestCase):
+    def test_unexpected_failure_report_contains_only_stage_and_exception_class(self):
+        error = RuntimeError("private payload nvapi-ABCDEFGHIJKLMNOPQRSTUVWXYZ12345")
+        report = r.unexpected_failure_report("nvidia_inference", error)
+        serialized = json.dumps(report)
+        self.assertEqual(report["failure_stage"], "nvidia_inference")
+        self.assertEqual(report["failure_type"], "RuntimeError")
+        self.assertEqual(report["reason"], "unexpected_internal_error")
+        self.assertNotIn("private payload", serialized)
+        self.assertNotIn("nvapi-", serialized)
+
+    def test_stage_callback_records_safe_review_boundaries(self):
+        gh = FakeGitHub()
+        stages = []
+        r.run_review(event(), r.REPOSITORY, "998877", gh, "fake-secret",
+                     lambda *_: model_payload(), stages.append)
+        self.assertEqual(stages[0], "validate_event")
+        self.assertIn("nvidia_inference", stages)
+        self.assertIn("validate_model_response", stages)
+        self.assertEqual(stages[-1], "publish_comment")
+
+
 class PublicationTests(unittest.TestCase):
     def test_model_html_escaped_and_credential_redacted(self):
         data = model_payload(); args = json.loads(data["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
