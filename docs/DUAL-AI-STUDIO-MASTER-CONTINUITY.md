@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.75
+> **Version:** 1.0.76
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1459,4 +1459,35 @@ There are no other open PRs in the live repository snapshot. PR #33 is merged an
 7. Do not reuse exhausted Mission #5, Issue #23, Issue #30 or the closed PR #31 review trigger. Do not retry the ambiguous first PR #31 Ultra request. No new paid/provider inference is started by this checkpoint.
 8. Keep PRODUCT Issue #9 open and `live_chrome_verified=false` until complete browser-to-Draft-PR-to-ChatGPT-feedback acceptance is evidenced.
 
+## 17. Final current-head verification after continuity sync — 2026-12-08 (v1.0.76)
+
+### Current repository and owner gates
+
+- Latest main at checkpoint creation: `95d5598d68a73e81d06724f5f1a2eb4e2034003c`.
+- [PR #35](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/35): current head `aeb75fd164774cd42b7702c8667015b1a7f3439e`, current base `95d5598d68a73e81d06724f5f1a2eb4e2034003c`, exact one-file change to `.github/workflows/extension-source-validation.yml`; GitHub reports `mergeable=true` and `mergeable_state=clean`. Direct compare is 5 commits ahead / 0 behind at the latest main before this continuity refresh. Final synchronized-head extension source-validation [Run #48051136805](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48051136805) **SUCCESS**. Evidence: v2.2.5 provenance/ZIP, v2.2.6 16/16, v2.3.0 32/32, current bridge contract 6/6, manifest/permissions/assets/privacy/credentials and both artifacts all pass.
+- [PR #36](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/36): current head `42fb4a56e56fa7ef463ea0d7a49facc182c363af`, current base `95d5598d68a73e81d06724f5f1a2eb4e2034003c`, exact one-file change to `extension/tests/chatgpt-bridge-contract.test.cjs`; GitHub reports `mergeable=true` and `mergeable_state=clean`. Direct compare is 3 commits ahead / 0 behind at the latest main before this continuity refresh. Final synchronized-head extension source-validation [Run #48051156161](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48051156161) **SUCCESS**. Evidence: v2.2.5 provenance/ZIP, v2.2.6 16/16, v2.3.0 32/32, bridge contract **14/14**, manifest/permissions/assets/privacy/credentials and both artifacts all pass.
+- Both branches were synchronized to main commit `95d5598d68a73e81d06724f5f1a2eb4e2034003c` after this project's continuity v1.0.75 refresh. The v1.0.76 documentation refresh itself is the only new main-side change after that base; it does not overlap either PR's one-file diff.
+- **Owner merge sequence:** merge PR #35 first, then verify its new main push source-validation succeeds. Rebase/sync PR #36 to that resulting main if required; confirm its one-file diff and CI, then owner merges PR #36. Its merge should trigger source validation on the actual merged main tree, with bridge contract tests 14/14.
+- Current open project PRs are #35 and #36. Legacy PR #2/#4 remain parked and are not dependencies.
+
+### Restart reconnect — current interpretation
+
+- Owner reports successful reconnect after laptop restart. Browser metadata showed the existing `Dual AI Studio` workspace tab at the existing extension ID `bblogjmaoligcidaldejplhjnodplnmm`, plus the ChatGPT tab `dual ai studio 6`.
+- The previously captured direct screenshot remains the last explicit version evidence (v2.3.0, NVIDIA 3/3 HTTP 200, GitHub Connected and ChatGPT composer detected for `dual ai studio 5`). The new post-restart report establishes a successful owner reconnect and tab presence but does not expose a fresh version, selected-tab ID or message-import count.
+- The existing extension must be preserved as-is. No reinstall, key rotation, profile replacement or unneeded reload.
+- Browser policy still blocks direct inspection of `chrome-extension://` and ChatGPT page content through the connected Browser surface. No bypass attempts are allowed.
+
+### Final product acceptance next step
+
+After PR #35/#36 are owner-merged in the stated order and their main-push validations pass, use the existing extension UI on the selected `dual ai studio 6` conversation to prove:
+1. extension on-demand ChatGPT status/visible composer;
+2. actual visible-history import counts, order and de-duplication;
+3. latest assistant response import;
+4. prompt insertion with no automatic Send, followed by owner-controlled Send;
+5. response import back into the workspace and persistence after a normal navigation/reconnect;
+6. one fresh public-safe browser-originated mission, bounded Nemotron execution, fresh secret-free verification, built-in independent review, Draft PR, ChatGPT Go critique/controlled feedback, and extension-visible completion evidence.
+
+Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not reuse exhausted Mission #5, Issue #23 or Issue #30; do not retry the ambiguous PR #31 Ultra request; do not make a manual inference request in this checkpoint.
+
+| 2026-12-08 | Finalized PR #35 and PR #36 after synchronizing to Master Continuity v1.0.75; refreshed PR descriptions, Issue #9/#32 comments and the existing GitHub Watch prompt; advanced continuity to v1.0.76. | PR #35 head `aeb75fd164774cd42b7702c8667015b1a7f3439e`, one file, current-head Run #48051136805 SUCCESS; PR #36 head `42fb4a56e56fa7ef463ea0d7a49facc182c363af`, one test file, current-head Run #48051156161 SUCCESS (v2.2.6 16/16, v2.3.0 32/32, bridge 14/14). Owner reconnect after laptop restart recorded from user statement plus browser tab metadata; no current DOM/version overclaim. |
 **End of canonical master continuity record.**
