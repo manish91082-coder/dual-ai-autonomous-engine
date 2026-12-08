@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.63
+> **Version:** 1.0.64
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -908,7 +908,21 @@ Latest extension source validation [Run #47897276322](https://github.com/manish9
 Manual source audit review [#6227775111](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31#pullrequestreview-6227775111) found no blocking defect in the exact three-file diff. **It is not an independent Nemotron Ultra review.** Ultra review and owner approval are still pending; PR #31 remains Draft/open/unmerged. No extension runtime, manifest, permissions, heartbeat, source archive, overlay or local Chrome profile changes were made. `live_chrome_verified=false` remains; actual live composer/history/insertion and a complete browser-originated mission remain the product acceptance gates.
 
 
-## 11. Current checkpoint — 2026-12-08 (v1.0.63)
+## 11. Current checkpoint — 2026-12-08 (v1.0.64)
+
+### Project watch automation refreshed — 2026-12-08 (v1.0.64)
+
+- Existing scheduled task **Dual AI Studio GitHub Watch** (ID `Automation_b92fec7030548191b26359b29fe0b009`) was found to be stale: it monitored only PRs #7/#8/#10/#12 and Issues #9/#11, so it could miss the active PR #31/#33 and Issue #32 gates.
+- Updated the same task in place; no duplicate automation was created and its existing daily 08:30 Asia/Kolkata cadence, enabled status and project scope were retained.
+- New monitoring scope: read canonical continuity first; track main HEAD/version; Issues #9/#32; PR #33 owner review/approval/mergeability/head SHA/current-head CI; PR #31 current SHA/three-file allowlist/source-validation run; extension release and truthful live Chrome/NVIDIA acceptance evidence; relevant queued/failed/stale runs. When PR #33 is merged, verify workflow presence on main and PR #31 evidence, then report the next gated step.
+- Automation is read-only. It is explicitly prohibited from posting the Ultra trigger marker, invoking NVIDIA inference, marking PRs Ready, approving/reviewing, merging, deploying, changing credentials, modifying code or replacing Chrome.
+- Latest raw GitHub REST state: PR #33 is open/Draft/unmerged, `mergeable=true`, `mergeable_state=clean`, head `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; no owner review recorded. PR #31 is also open/Draft/unmerged, raw API `mergeable=true`, `mergeable_state=clean`, head `7f13dbdaa5aa04a851d015a462c32799f4b1d6ac`.
+- PR #33 current-head hosted CI [Run #48012916815](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48012916815) completed SUCCESS, including Ultra reviewer compile, 18/18 tests, trusted engine and NVIDIA response-conformance. The v7 artifact action is statically asserted by the unit test; the artifact upload itself has not yet run because the review workflow is not on main and no trigger has been sent.
+- PR #31 source-validation [Run #47897276322](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47897276322) remains SUCCESS: v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6 plus permission/privacy/archive/asset/credential checks.
+- Browser tab listing sees the ChatGPT and extension workspace tabs, but the Browser host policy prevents reading their page contents. No bypass was attempted; live ChatGPT handshake, composer/history/import/insertion and extension-side NVIDIA inference remain unverified, and `live_chrome_verified=false`.
+- The only pending user-side governance gate remains review/approval of PR #33. No key re-entry, script execution, extension reinstall, upload or permission change is required. Do not cross the Draft/merge boundary without owner approval.
+
+
 
 ### Raw GitHub mergeability recheck — 2026-12-08 (v1.0.63)
 
@@ -1222,4 +1236,5 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-08 | Re-audited PR #33's complete workflow/Python gate and tested the connected Browser access boundary; advanced canonical continuity to v1.0.61. | Main before this docs commit `cab10f5f384b02f8f8ac2a6820cdc5400c5cb2d9`; PR #33 head `69c772def7c5e8d83011a06e15be0ebf2566c5cc`, CI Run #48008523955 SUCCESS, reviewer tests 18/18; PR #31 source validation #47897276322 SUCCESS, tests 16/16 + 32/32 + 6/6. Static security review found no blocking issue in the current review-only path. Browser tab listing sees the ChatGPT and extension tabs, but content access is denied by host policy, so live bridge E2E remains unverified. PR #33 remains Draft and requires owner review before merge; no Ultra inference/marker yet. |
 | 2026-12-08 | Refreshed the Ultra review workflow's artifact action to v7, added exact action-version regression coverage, and verified hosted CI; advanced continuity to v1.0.62. | PR #33 new head `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; official upload-artifact v7 release/API and input support checked; Run #48012916815 SUCCESS, reviewer suite 18/18 and credentials scan PASS. PR #33 remains Draft/open/unmerged/mergeable. PR #31 unchanged and its source-validation #47897276322 remains PASS (16/16 + 32/32 + 6/6). No Ultra inference, marker, live Chrome E2E, local profile change or merge. |
 | 2026-12-08 | Rechecked PR #33 using raw GitHub REST after an inconsistent normalized mergeability response; confirmed clean mergeability and no owner review yet; advanced continuity to v1.0.63. | Raw `GET /pulls/33`: open/Draft/unmerged, `mergeable=true`, `mergeable_state=clean`; head `090dc4e425ececc0d2fa0f26b35e3ec93bba819a`; Run #48012916815 PASS. Branch is six main commits behind but branch/main CI workflow files are identical and no conflict is reported. No review/approval, merge or Ultra trigger. |
+| 2026-12-08 | Updated the existing daily GitHub Watch automation to include current PR #31/#33 and Issue #32 gates; retained its 08:30 IST schedule and read-only/no-trigger policy; advanced continuity to v1.0.64. | Automation `Automation_b92fec7030548191b26359b29fe0b009` updated in place; no duplicate task. Raw PR API confirms #33 and #31 open/Draft/unmerged/cleanly mergeable; PR #33 CI #48012916815 PASS (18/18), PR #31 validation #47897276322 PASS (16/16 + 32/32 + 6/6). No owner review, Ultra inference, trigger marker or live Chrome E2E. |
 **End of canonical master continuity record.**
