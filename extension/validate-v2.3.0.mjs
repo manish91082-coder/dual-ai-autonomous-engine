@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ext = path.dirname(fileURLToPath(import.meta.url));
-const src = path.join(ext, 'v2.3.0-working');
+const src = path.resolve(process.argv[2] || process.env.DUAL_AI_EXTENSION_SOURCE || path.join(ext, 'v2.3.0-working'));
 const fail = message => { throw new Error(message); };
 if (!fs.existsSync(src)) fail('Run extension/materialize-v2.3.0.mjs first.');
 const manifest = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8'));
@@ -54,7 +54,13 @@ for (const file of scanFiles) {
   const body = fs.readFileSync(path.join(src, file), 'utf8');
   if (credentialPatterns.some(pattern => pattern.test(body))) fail('Possible credential pattern in ' + file);
 }
-console.log('PASS runtime/test credential-pattern scan');
+const bridgeContractPath = path.join(ext, 'tests', 'chatgpt-bridge-contract.test.cjs');
+if (!fs.existsSync(bridgeContractPath)) fail('Missing source-based ChatGPT bridge contract test.');
+const bridgeContractSource = fs.readFileSync(bridgeContractPath, 'utf8');
+if (credentialPatterns.some(pattern => pattern.test(bridgeContractSource))) {
+  fail('Possible credential pattern in ChatGPT bridge contract test.');
+}
+console.log('PASS runtime and bridge-test credential-pattern scan');
 
 const test = spawnSync(process.execPath, [
   '--test',
@@ -64,5 +70,16 @@ const test = spawnSync(process.execPath, [
 ], { cwd: src, encoding: 'utf8' });
 process.stdout.write(test.stdout || '');
 if (test.status !== 0) fail('Regression tests failed: ' + test.stderr);
+const bridgeContractTest = spawnSync(process.execPath, ['--test', bridgeContractPath], {
+  cwd: ext,
+  encoding: 'utf8',
+  env: { ...process.env, DUAL_AI_EXTENSION_SOURCE: src }
+});
+process.stdout.write(bridgeContractTest.stdout || '');
+if (bridgeContractTest.status !== 0) {
+  fail('ChatGPT bridge contract tests failed: ' + bridgeContractTest.stderr);
+}
+console.log('PASS source-based ChatGPT bridge CHECK_STATUS contract tests');
+
 console.log('Dual AI Studio v2.3.0 validation: PASS');
 console.log('Offline validation only. Live Chrome and GitHub heartbeat remain opt-in and untested here.');
