@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.74
+> **Version:** 1.0.75
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1405,4 +1405,58 @@ There are no other open PRs in the live repository snapshot. PR #33 is merged an
 
 | 2026-12-08 | Synchronized PR #35 with latest main after the v1.0.72 continuity commit, re-ran the exact source validator, refreshed the owner checkpoint, and updated the existing GitHub Watch automation; advanced continuity to v1.0.73. | PR #35 final head `0da17674f6f2e234a3f4af576f314caa46ea9606`, current main base `e22b4184f659d1ae80bdde9c98f280a5c839bd8a`, one-file diff and clean mergeability. Final current-head extension-source-validation Run #48024770454 SUCCESS: v2.2.5 provenance/ZIP, v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6, privacy/manifest/assets/credential checks and both artifacts PASS. Existing Dual AI Studio GitHub Watch automation updated in place to treat PR #31 as merged, track PR #35 and future AUTO-AGENT review evidence, and prohibit trigger/inference/merge actions. |
 | 2026-12-08 | Completed final current-head sync and validation for PR #35; refreshed canonical continuity to v1.0.74. | PR #35 final head `40fe64960e0f4f59bf941dcffc0c8ec0d382b11d`, base main at sync `9d74eb482d635a7400677d45113377efc4c41095`, 3 ahead / 0 behind, exactly one workflow file; GitHub reports mergeable=true. Final current-head extension-source-validation [Run #48025097668](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48025097668) SUCCESS: v2.2.5 provenance, v2.2.6 16/16, v2.3.0 32/32, bridge contract 6/6, privacy/manifest/assets/credential checks and both artifacts PASS. PR #35 is the only current owner merge action. |
+## 16. Laptop restart reconnect + bridge functional contract expansion (2026-12-08, v1.0.75)
+
+### Owner-reported Chrome reconnect after laptop restart
+
+- The owner reports that the laptop restarted and the existing Chrome extension was reconnected successfully; continue the same product work without reinstalling, reloading, changing the Loaded-from folder, rotating keys or resetting workspace data.
+- Browser tab metadata after this restart lists:
+  - ChatGPT project tab titled `dual ai studio 6`.
+  - Existing extension workspace tab titled `Dual AI Studio`, URL scheme/path `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/workspace.html`.
+  - The extension ID in the tab URL matches the previously captured v2.3.0 install ID `bblogjmaoligcidaldejplhjnodplnmm`.
+- The most recent direct version evidence remains the earlier 2026-12-08 owner screenshot showing Dual AI Studio **v2.3.0**, 3/3 NVIDIA model checks HTTP 200, GitHub Connected/heartbeat and ChatGPT visible session/composer detected for `dual ai studio 5`. The new restart/reconnect report did not itself include a fresh version screenshot or internal extension-page content. Do not claim current post-restart version or composer/history state was re-read.
+- Browser content policy blocked reading the `chrome-extension://` page and the ChatGPT page content. Do not attempt to bypass this restriction via CDP, another browser surface or indirect page access. Current evidence establishes owner-reported reconnect plus extension-tab metadata, not full live DOM/E2E.
+- ChatGPT tab metadata now shows `dual ai studio 6`; the old screenshot's selected extension conversation was `dual ai studio 5`. Do not assume the extension selected-tab ID automatically changed after restart. In the next permitted user-visible acceptance, ensure the extension explicitly selects the intended `dual ai studio 6` tab and then performs its own on-demand bridge status check.
+
+### PR #35 — main-push source-validation gate
+
+- [PR #35](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/35) remains Draft/open/cleanly mergeable. Branch `maintenance/extension-main-push-validation`, current synced head `d7690743e4a21e475213ced080d75f0902ba3c32`, base main `c59bf3f2e6e550b4b8973552621189573203b9ca), 4 commits ahead / 0 behind, exactly one changed file `.github/workflows/extension-source-validation.yml`.
+- Current-head source-validation [Run #48050413134](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48050413134) **SUCCESS**. It passed v2.2.5 provenance/ZIP, v2.2.6 16/16, v2.3.0 32/32, the then-current bridge suite 6/6, manifest/permissions, syntax, assets, privacy, credentials and both inspection artifacts.
+- The added `push` trigger on `main` for `extension/**` or the workflow itself is the intended mechanism to validate the actual merged tree after future extension changes.
+- Owner review/Ready/merge remains required. After it merges, verify the source-validation workflow actually runs on the main push and succeeds before merging the next extension test PR.
+
+### PR #36 — source-contract tests for real bridge actions
+
+- Opened [Draft PR #36](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/36), branch `feature/bridge-history-handoff-contracts`, current head `03a187ba881b99581f15e08e9e9a1d5557fe6a1f`, based on main `c59bf3f2e6e550b4b8973552621189573203b9ca`, two commits ahead / zero behind, exactly one changed file: `extension/tests/chatgpt-bridge-contract.test.cjs`.
+- The new tests execute the actual freshly reconstructed v2.3.0 `chatgpt-bridge.js` in an isolated Node VM. No production runtime file, manifest, permissions, Chrome profile, credentials, model route or local workspace is changed.
+- The six previous status/metadata checks remain, and eight new tests cover:
+  1. `DUAL_AI_IMPORT_HISTORY` document order, whitespace normalization and structural-ID deduplication;
+  2. current `data-content-search-unit-key` user/assistant role markers;
+  3. the 80-message history cap with truthful `totalVisible`;
+  4. fail-closed empty history;
+  5. `DUAL_AI_IMPORT_LAST` selecting the latest assistant message even if a later user message exists;
+  6. fail-closed when no assistant response is visible;
+  7. `DUAL_AI_FILL_PROMPT` inserting into textarea, focusing and dispatching input while never pressing Send;
+  8. fail-closed missing composer with no send.
+- First PR validation [Run #48050725181](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48050725181) failed because three test assertions compared arrays created in the VM realm using host-realm deep equality. The test harness was corrected to normalize values into host arrays, and the missing-composer negative test now uses a simulated clock rather than waiting 15 seconds. No product/runtime bug was found by this initial failure.
+- Corrected current-head source-validation [Run #48050883504](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48050883504) **SUCCESS**:
+  - v2.2.5 provenance and ZIP PASS;
+  - v2.2.6 suite 16/16 PASS;
+  - v2.3.0 suite 32/32 PASS;
+  - ChatGPT bridge contract suite **14/14 PASS**;
+  - manifest/permissions, syntax, workspace assets, privacy and credential scans PASS;
+  - both inspection artifacts packaged.
+- PR #36 remains Draft/open/cleanly mergeable. It does not prove live Chrome import or end-to-end behavior. Owner review/merge remains required.
+
+### Owner merge sequence and product acceptance sequence
+
+1. **First merge PR #35** after owner review. Verify its new main-push extension-source-validation run succeeds on the main merge commit.
+2. Sync/revalidate PR #36 against the resulting main if needed; then owner reviews and merges PR #36. Verify the push-triggered main source-validation run succeeds with bridge contract 14/14.
+3. In the existing reconnected extension, explicitly select the intended `dual ai studio 6` tab; use the extension's on-demand Connect/Check Status control. Capture the actual post-restart version and connected/composer status from the extension UI. Do not reinstall or reload.
+4. Run the owner-visible `IMPORT_HISTORY` action and record actual imported user/assistant counts, deduplication and selected conversation identity. This reads rendered visible DOM only, not hidden/server-side ChatGPT history.
+5. Verify `IMPORT_LAST` imports the latest visible assistant answer; verify `FILL_PROMPT` inserts the intended controlled handoff into the composer and the user presses Send manually. Import the reply back and verify persistence. No auto-send.
+6. Only after these actions pass, run one fresh public-safe browser-originated mission through bounded Nemotron implementation, fresh secret-free verification, the normal AUTO-AGENT built-in independent review job, Draft PR creation, ChatGPT Go critique/controlled feedback and extension-visible final evidence.
+7. Do not reuse exhausted Mission #5, Issue #23, Issue #30 or the closed PR #31 review trigger. Do not retry the ambiguous first PR #31 Ultra request. No new paid/provider inference is started by this checkpoint.
+8. Keep PRODUCT Issue #9 open and `live_chrome_verified=false` until complete browser-to-Draft-PR-to-ChatGPT-feedback acceptance is evidenced.
+
 **End of canonical master continuity record.**
