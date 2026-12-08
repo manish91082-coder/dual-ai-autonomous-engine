@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.77
+> **Version:** 1.0.78
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1555,5 +1555,54 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Existing Daily GitHub Watch automation remains active and read-only, now tracking the merged #35/#36 push validations, current main/continuity, the restart reconnect evidence boundaries and the first live Chrome acceptance step. Its next scheduled audit remains 2026-12-09 08:30 IST.
 
 | 2026-12-08 | Owner merged PR #35 and #36. Verified both post-merge source-validation push runs; Run #48051973832 on exact PR #36 merge commit passed 16/16 + 32/32 + 14/14 and both inspection artifacts. Updated root README, extension README post-restart acceptance guide, Issue #9 and Issue #32 tracker comments, and Daily GitHub Watch. Advanced canonical Master Continuity to v1.0.77. | PR #35 merge 0515792f9e19551ddc5c90a23ec30faa3f784820, post-merge Run #48051840731 SUCCESS. PR #36 merge 4a631d12ce023242a117e0bbe9a0863012524864, post-merge Run #48051973832 SUCCESS. Current main after docs: c8bbb2f02ce36618039038d0a4dbfff51f495fe6. Only legacy PR #2/#4 remain open. Live Chrome E2E is still pending. |
+
+
+## 19. Live post-restart ChatGPT bridge handshake and workspace-import safety (2026-12-08, v1.0.78)
+
+### New owner screenshot — dual ai studio 6 connection confirmed
+
+- Latest screenshot shows the existing Dual AI Studio workspace page at extension ID bblogjmaoligcidaldejplhjnodplnmm.
+- ChatGPT Go displays Connected · visible session.
+- The ChatGPT conversation selector explicitly shows dual ai studio 6; the owner clicked Connect selected tab.
+- The extension status line confirms: Connected to dual ai studio 6. Composer detected.
+- Visible DOM diagnostic markers: roles=0 (legacy role nodes), turn-key=2, content-search=4. The zero legacy-role count is not itself a connection failure. The bridge source's collectVisibleMessages() also recognizes role-specific data-content-search-unit-key and data-chatgpt-search-unit-key selectors, plus ancestor-aware fallbacks. However, those marker counts alone do not prove a message was imported.
+- NVIDIA status in the screenshot remains 3/3 models verified. The connection-settings panel shows heartbeat Enabled; last heartbeat 2026-12-08 4:55:58 PM.
+- Project Context shows 13 messages in the currently active workspace.
+- No evidence yet that Import visible history was clicked. The bottom toast says import will read messages from this selected conversation; this is a prompt/next-action notice, not import success.
+
+### Critical workspace-target check before history import
+
+- The active local workspace shown in the left sidebar is titled 'sabse latest cutting edge advance...' and its Project Context contains an AI-agent architecture goal with 13 messages. It is not clearly the Dual AI Studio product E2E workspace.
+- Source inspection of the merged v2.3.0 artifact confirms workspace.js importChatGPTHistory() appends each imported message via addMessage() into the global activeThread. importChatGPTLast() likewise appends the latest assistant reply into activeThread. These functions do not automatically create or choose a workspace matching the ChatGPT tab.
+- Therefore DO NOT click Import visible history or Import latest reply while an unrelated or uncertain workspace is selected. This would risk mixing the dual ai studio 6 conversation with another project's local transcript.
+- Safe next action: close the Connection Settings modal, click New workspace in the left sidebar, and use Project Context → Edit to set the dedicated workspace goal: 'Complete Dual AI Studio product E2E: verify live ChatGPT Go bridge, visible history import, latest reply import, controlled prompt insertion with owner-pressed Send, workspace persistence, then one fresh public-safe Nemotron mission through secret-free verification, independent review, Draft PR and ChatGPT Go critique/controlled feedback.'
+- After confirming this dedicated workspace is active and its goal is visible, click Import visible history. Capture the resulting toast and imported messages. If import fails, capture the full diagnostic text; do not retry repeatedly.
+
+### Import diagnostics interpretation
+
+- The bridge contract tests now verify 14 behaviors against the actual materialized v2.3.0 chatgpt-bridge.js, including history ordering/deduplication, current role markers, 80-message cap, latest assistant reply, manual-send-only prompt insertion and fail-closed cases.
+- Screenshot diagnostics roles=0 / turn-key=2 / content-search=4 show the newer page layout is present. The bridge supports content-search-unit role suffixes and ancestor fallbacks, so the next actual Import visible history operation is the decisive live test.
+- The workspace UI currently displays the toast count for imported messages; the bridge result also contains totalVisible and diagnostic data. Record actual imported count and visible user/assistant roles from the new workspace transcript. Do not infer count from DOM marker counts.
+
+### Current verification boundaries
+
+- Live ChatGPT handshake to dual ai studio 6: VERIFIED by owner screenshot. Composer detected; visible session connected.
+- NVIDIA UI 3/3: VERIFIED by owner screenshot.
+- Existing extension ID: VERIFIED unchanged in screenshot/tab URL.
+- Actual post-restart extension version: prior direct screenshot evidence says v2.3.0; this latest screenshot does not visibly display the version number. Do not claim a fresh version re-read.
+- Visible history import into the intended Dual AI Studio workspace: NOT YET VERIFIED.
+- Latest assistant reply import: NOT YET VERIFIED.
+- Controlled FILL_PROMPT into the selected chat and manual owner Send: NOT YET VERIFIED.
+- Workspace persistence after import: NOT YET VERIFIED.
+- Fresh browser-originated AUTO-ENG mission, secret-free verification, independent review, Draft PR and ChatGPT Go feedback/resume: NOT YET VERIFIED.
+- Keep live_chrome_verified=false and PRODUCT Issue #9 open until the full path is evidenced.
+
+### Documentation updates in this checkpoint
+
+- Root README now records the dual ai studio 6 connected screenshot, diagnostics, NVIDIA/heartbeat status, the active-workspace mismatch and the requirement to choose a dedicated workspace before import.
+- extension/README.md now warns that imports append to activeThread and documents the dedicated workspace precondition before visible-history import.
+- Canonical main before this continuity update: 72655dfabdb6000197d1fe924b5211717c4e8503.
+
+| 2026-12-08 | Recorded the live screenshot-confirmed bridge handshake to dual ai studio 6 (Connected · visible session, Composer detected; roles=0, turn-key=2, content-search=4; NVIDIA 3/3; heartbeat enabled). Source-inspected the actual v2.3.0 workspace.js and found that history/latest-reply imports append to activeThread. Added a hard operational guard: create/select a dedicated Dual AI Studio workspace before importing; do not contaminate the currently selected 'sabse latest cutting edge advance...' workspace. Updated README and extension README. | No code/runtime changes; no import or inference triggered. Live history import remains the next user-visible action. Master Continuity advanced to v1.0.78. |
 
 **End of canonical master continuity record.**
