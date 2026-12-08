@@ -102,9 +102,31 @@ Dual AI Studio distinguishes three different connection states:
 2. **Bridge status checked:** when the user chooses **Connect selected tab**, the extension injects the visible-page `chatgpt-bridge.js` on demand and sends `DUAL_AI_CHECK_STATUS`. The bridge reports `composerReady` and `signedInLikely`. The workspace displays `connected · visible tab` only when a visible composer exists and no login/sign-up control is detected. This is a DOM-based sign-in heuristic, not proof of an authenticated API session.
 3. **Live browser E2E:** requires separate confirmation that the intended signed-in conversation is selected, the bridge handshake succeeds, visible-history import works for rendered messages, response insertion works, and the user remains in control of pressing Send. No hidden server-side history is accessed and no message is auto-sent.
 
-The clean-runner validator also executes `tests/chatgpt-bridge-contract.test.cjs` against the **actual freshly materialized** `chatgpt-bridge.js`, loaded in an isolated Node VM with a mocked Chrome message listener and minimal DOM. The test covers the signed-in-likely, login-CTA, missing-composer and irrelevant-message cases. It uses Node built-ins only and makes no network requests.
+The clean-runner validator executes `tests/chatgpt-bridge-contract.test.cjs` against the **actual freshly materialized** `chatgpt-bridge.js`, loaded in an isolated Node VM with a mocked Chrome message listener and minimal DOM. The current bridge contract suite has **14 tests** and covers:
+
+- `DUAL_AI_CHECK_STATUS`: visible composer, login CTA, missing/hidden composer and malformed/irrelevant envelopes.
+- `DUAL_AI_IMPORT_HISTORY`: document order, whitespace normalization, structural-ID deduplication, current content-search-unit role markers, an 80-message return cap with truthful `totalVisible`, and empty-history fail-closed behavior.
+- `DUAL_AI_IMPORT_LAST`: latest visible assistant message, even when a later user message is present; no-assistant fail-closed behavior.
+- `DUAL_AI_FILL_PROMPT`: textarea insertion, focus and input event, no Send click, and missing-composer fail-closed behavior.
+
+Tests use Node built-ins only and make no network requests. The merged main-push source-validation run [#48051973832](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48051973832) passed all 14 bridge tests against the materialized v2.3.0 source, plus v2.2.6 16/16 and v2.3.0 32/32 suites.
 
 These are synthetic source-contract tests. They do **not** prove the owner's live Chrome tab, active composer, ChatGPT sign-in state, visible-history import or current browser E2E. Keep `live_chrome_verified=false` until those owner-session checks and a complete browser-to-Draft-PR mission pass.
+
+## Post-restart ChatGPT bridge acceptance
+
+After an ordinary laptop/Chrome restart, preserve the existing unpacked extension and Chrome profile. Do not reinstall, change the Loaded-from folder, rotate credentials, or reload the extension merely to refresh a ChatGPT tab.
+
+1. Open the existing **Dual AI Studio** workspace tab.
+2. Open Settings → **ChatGPT Go**. Use **Refresh tabs**.
+3. In **ChatGPT conversation tab**, explicitly choose the intended conversation (currently the owner has a tab titled `dual ai studio 6`). Confirm the displayed `Selected:` title/URL identifies that exact conversation.
+4. Choose **Connect selected tab**. A successful bridge status should display `connected · visible tab` and `Composer detected`. A tab appearing in the selector alone is only tab discovery.
+5. Choose **Import visible history**. Record `totalVisible`, imported count, selected conversation identity and visible user/assistant counts. The bridge reads only currently rendered DOM messages, capped to the latest 80; it does not access hidden/server-side history.
+6. After a fresh ChatGPT answer exists, choose **Import latest reply** and confirm it appears in the workspace.
+7. To hand a workspace/Nemotron response to ChatGPT, choose **Send this to ChatGPT**. Confirm the expected prompt is inserted in the selected conversation. The owner must review and press Send manually; the extension bridge never clicks Send.
+8. After ChatGPT replies, choose **Import latest reply** and verify the response appears in the same workspace. Navigate/reopen the workspace normally and verify persistence.
+
+Record the observed results and screenshot evidence in PRODUCT Issue #9. Do not set `live_chrome_verified=true` merely because the composer is detected or the offline 14-test suite passes. Full acceptance also requires one fresh browser-originated mission, secret-free verification, independent review, Draft PR, ChatGPT Go critique/controlled feedback and extension-visible completion evidence.
 
 ## Validation boundaries
 
