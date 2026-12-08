@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.59
+> **Version:** 1.0.60
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 2” screenshot and live GitHub inspection.
 
@@ -908,7 +908,7 @@ Latest extension source validation [Run #47897276322](https://github.com/manish9
 Manual source audit review [#6227775111](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/31#pullrequestreview-6227775111) found no blocking defect in the exact three-file diff. **It is not an independent Nemotron Ultra review.** Ultra review and owner approval are still pending; PR #31 remains Draft/open/unmerged. No extension runtime, manifest, permissions, heartbeat, source archive, overlay or local Chrome profile changes were made. `live_chrome_verified=false` remains; actual live composer/history/insertion and a complete browser-originated mission remain the product acceptance gates.
 
 
-## 11. Current checkpoint — 2026-12-08 (v1.0.59)
+## 11. Current checkpoint — 2026-12-08 (v1.0.60)
 
 ### Fresh continuation audit — 2026-12-08 (v1.0.57)
 
@@ -941,6 +941,17 @@ Manual source audit review [#6227775111](https://github.com/manish91082-coder/du
 - Local mirrored Python compile passed and local offline tests passed 19/19, including a duplicate trigger marker located on a later page of the PR comment history. This is local evidence only, not GitHub Actions evidence.
 - PR #31 remains unchanged, Draft/open/unmerged. No Nemotron Ultra inference has been invoked and no trigger marker posted. No local Chrome, extension runtime, manifest, permissions, credentials or deployment settings changed. `live_chrome_verified=false` stays unchanged.
 - Next: obtain a real PR-head CI check for #33 and resolve any failure before considering owner review; do not mark ready or merge on the strength of the main-push run.
+
+### PR #33 hosted CI defect fix — 2026-12-08 (v1.0.60)
+
+- The first actual PR-head validation [Run #47904962321](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/47904962321) ran the dedicated tests and exposed a real `NameError` in `extract_review()`: an event-gate return tuple had mistakenly remained in the model-response extraction function. Six of 18 test cases errored; the other twelve passed. This was an implementation defect, not a user-side blocker.
+- Fixed in PR #33 commit `69c772def7c5e8d83011a06e15be0ebf2566c5cc`: the parser now sets the parsed arguments when the provider supplies a dict, then returns `sanitize_review(validate_review(parsed))`.
+- The subsequent current-head PR validation [Run #48008523955](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48008523955) completed SUCCESS. Actual job-step evidence: trusted engine compile/safety suite PASS; NVIDIA response-conformance compile/tests PASS; read-only Ultra reviewer compile PASS; reviewer tests **18/18 PASS**; credential scan PASS.
+- Current PR #33: head `69c772def7c5e8d83011a06e15be0ebf2566c5cc`, exact five authorized files, open/Draft/unmerged, GitHub `mergeable=true` and `mergeable_state=clean`. PR description and Issue #32 now record the initial caught defect and the subsequent passing run. No inference has been sent to Nemotron Ultra yet.
+- Current PR #31 remains unchanged at head `7f13dbdaa5aa04a851d015a462c32799f4b1d6ac`, open/Draft/unmerged. No exact review marker was posted and no Ultra review comment was generated.
+- One old AUTO-AGENT workflow run `47900498877` remains in GitHub status `queued` since `2026-12-07T19:25:49Z`; its event belongs to the PRODUCT tracker Issue #9, not an `[AUTO-ENG]` implementation mission, and the Jobs API returns no jobs. It is not blocking PR #33 CI. Available GitHub connector actions in this execution environment do not expose workflow-run cancellation, so do not claim it was cancelled. The main AUTO-AGENT job gate rejects this PRODUCT issue title; no evidence shows a model job started from that queued run.
+- **User action:** nothing is currently required to unblock engineering or CI. The one future human governance step is owner review/approval of Draft PR #33 before it can be merged to `main`; that is intentionally retained and is not an engineering delay. Once merged, the assistant can post the SHA-pinned marker on PR #31 and invoke the review workflow, then bring its evidence back for the owner's PR #31 decision.
+- No Chrome/local-profile/extension runtime/manifest/permissions/secret changes. `live_chrome_verified=false` remains. No auto-send, auto-approval, merge, deployment, or OpenAI API spend.
 
 ### Project goal and definition of success
 
@@ -1170,4 +1181,5 @@ Issue [#9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues
 | 2026-12-08 | Re-audited live main/PR #31, verified the two-commit documentation-only base drift, confirmed the latest source-validation job PASS, and opened PRODUCT Issue #32 for an owner-triggered read-only Nemotron Ultra review path; advanced canonical continuity to v1.0.57. | Main before this continuity update: `1d2fed0fca4de54df22b868969bc22a8ee9002f1`; PR #31 head `7f13dbdaa5aa04a851d015a462c32799f4b1d6ac`, open/Draft/unmerged/mergeable, exact three-file allowlist; compare from its base to main shows only the continuity document changed (two commits). Run #47897276322 source-validation job SUCCESS; tests remain 16/16, 32/32 and 6/6. AUTO-AGENT Ultra review is build-gated and has no existing-PR review-only mode. Issue #32 records owner-only marker trigger, SHA pinning, data-only diff review, strict schema, COMMENT-only output and no checkout/execution/auto-approval. No local Chrome or extension changes; live E2E and independent Ultra review remain pending. |
 | 2026-12-08 | Implemented the owner-triggered read-only Ultra review path under PRODUCT Issue #32, opened Draft PR #33, added pagination/duplicate-trigger coverage and a base-branch CI bootstrap; advanced continuity to v1.0.58. | Main before this continuity update: `65e19844c4a66dcebf576f4b8ee18aa9e7acfd48`; PR #33 head `7c5202975c3627eff6d7ba8e213c9540d217c6e4`, exact five files, Draft/open/unmerged. Local mirrored compile and unit suite 19/19 PASS; pushed branch includes 18 test methods. Main CI allowlist and test steps now include the dedicated branch, but GitHub Actions API has not surfaced a current-head check run, so hosted CI is pending/unverified. No Ultra inference or PR #31 trigger; PR #31 remains Draft. No extension/Chrome/runtime/secret change, auto-approval, merge or deployment. |
 | 2026-12-08 | Verified the main CI bootstrap run and corrected the review-gate CI evidence boundary; advanced canonical continuity to v1.0.59. | Main-push Run #47904814031 PASS on bootstrap commit `65e19844c4a66dcebf576f4b8ee18aa9e7acfd48`: allowlist JSON, trusted runtime checksum, engine compile/safety, source archive audit and credential scan succeeded. Reviewer-specific compile/tests were skipped for push event. PR #33 latest head `7c5202975c3627eff6d7ba8e213c9540d217c6e4` remains Draft/open/unmerged and has no GitHub PR-head check-run record; local mirrored compile/tests 19/19 passed. No Ultra inference or PR #31 marker; PR #31 unchanged. |
+| 2026-12-08 | Fixed PR #33 model-review parser defect found by first hosted PR run; current-head GitHub CI now SUCCESS with 18/18 reviewer tests; advanced continuity to v1.0.60. | Initial run #47904962321 exposed six NameErrors from wrong extract_review return. Fixed in `69c772def7c5e8d83011a06e15be0ebf2566c5cc`. Latest run #48008523955 PASS: trusted engine safety, NVIDIA response-conformance, Ultra reviewer compile, 18/18 tests and credential scan. PR #33 Draft/open/unmerged/mergeable clean. PR #31 unchanged Draft/open/unmerged; no live Ultra inference or marker. Old AUTO-AGENT run #47900498877 remains queued with no jobs on PRODUCT Issue #9; no cancellation action available, not blocking PR #33. No immediate user action needed; future owner review of PR #33 remains the explicit governance gate. |
 **End of canonical master continuity record.**
