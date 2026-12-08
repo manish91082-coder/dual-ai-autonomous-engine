@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.78
+> **Version:** 1.0.79
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1604,5 +1604,52 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Canonical main before this continuity update: 72655dfabdb6000197d1fe924b5211717c4e8503.
 
 | 2026-12-08 | Recorded the live screenshot-confirmed bridge handshake to dual ai studio 6 (Connected · visible session, Composer detected; roles=0, turn-key=2, content-search=4; NVIDIA 3/3; heartbeat enabled). Source-inspected the actual v2.3.0 workspace.js and found that history/latest-reply imports append to activeThread. Added a hard operational guard: create/select a dedicated Dual AI Studio workspace before importing; do not contaminate the currently selected 'sabse latest cutting edge advance...' workspace. Updated README and extension README. | No code/runtime changes; no import or inference triggered. Live history import remains the next user-visible action. Master Continuity advanced to v1.0.78. |
+
+
+## 20. ChatGPT Memory / Library cleanup audit (2026-12-08, v1.0.79)
+
+### Product surface distinction
+
+- The owner screenshot's exact warning is: 'Your file library is full. New files won't be saved to your library, but you can still use them in this chat.' This is Library file-storage capacity, not proof that the Memory summary is full and not proof that chat-history storage is full.
+- Current OpenAI Help Center Library guidance says ChatGPT Go Library storage is up to 4 GB; actual used/remaining quota must be checked in the user's Library → Manage/Settings → Storage UI. File storage is separate from chat/message limits and Memory summary.
+- Chats, Memory summary and Library files are separate data stores. Deleting a chat does not necessarily delete a separately saved Library copy. Library deletion does not itself delete the original chat. Chat deletion is irreversible from the user's account view and is scheduled for permanent deletion within 30 days under the stated retention exceptions.
+- Improved Memory is reviewed/edited under Settings → Personalization → Memory summary. The assistant cannot directly modify or clear this account-level summary. Full removal of a specific remembered detail requires the user to update the summary and remove the original chat and every other source containing that detail (including Library files, archived chats and connected apps). Do not clear all memories as part of a Dual AI Studio-only cleanup.
+
+### Dual AI Studio Library inventory
+
+- A title-focused Library search for Dual AI Studio exports returned only one matching saved export: `dual ai studio 1.json`, 1,028,113 bytes (~1.03 MB), created 2026-12-06 17:44 UTC; it contains 82 messages from the original `dual ai studio 1` conversation, dated 2026-12-06 04:46–16:16 UTC.
+- The JSON was read in full. Its content is historical development from early Nemotron connector research through extension versions v1.2.0, v2.0.0, v2.1.0–v2.1.2 and v2.2.0–v2.2.5, plus the first AUTO-ENG architecture and GitHub orchestration decisions. The current canonical repository, Master Continuity and merged PR history supersede those old implementation states. The original conversation itself is not deleted by removing this exported JSON.
+- Title search did not find `dual ai studio 2.json`, `3.json`, `4.json`, `5.json` or `6.json` in the personal Library. This does not prove those original chat conversations are absent from ChatGPT history; only their saved export files were not found in Library.
+- The file-management API rejected deletion of `dual ai studio 1.json` with `project_library_mutation_unsupported` because the item is Project-scoped/protected. No Library files or chat conversations were deleted. The user must use the visible ChatGPT Library UI to select/delete the export, or use an authorized Project lifecycle surface if it is a Project attachment. Do not retry the personal-Library delete endpoint against protected Project items.
+- The Library inventory's largest files are predominantly other project assets (AISTS archives up to ~200 MB, an ETHUSDT CSV ~159 MB, videos ~163 MB/~84 MB, UP Election archives ~75 MB, GramSetu packages/HTML ~16–20 MB). They belong to other projects; do not delete them as part of Dual AI Studio cleanup. Some matching-name/size copies exist across project folders, but equal filename/size is not byte-level proof of duplication; leave them untouched pending the owning project's own canonical-source audit.
+
+### Chat threads and recommended retention
+
+| Item | Evidence / value | Cleanup decision |
+|---|---|---|
+| `dual ai studio 1` | Export exists, 82 messages, historical v1.2–v2.2.5 and initial AUTO-ENG design; current repo/continuity supersede operational state | Candidate for user deletion after confirming continuity link opens; chat not deleted by assistant |
+| `dual ai studio 2` | No Library export located; actual chat content not accessible through available tools in this session | Do not claim audited/deleted; user may archive first or manually review/delete |
+| `dual ai studio 3` | No Library export located; actual chat content not accessible through available tools in this session | Do not claim audited/deleted; user may archive first or manually review/delete |
+| `dual ai studio 4` | No Library export located; actual chat content not accessible through available tools in this session | Do not claim audited/deleted; user may archive first or manually review/delete |
+| `dual ai studio 5` | No Library export located; actual chat content not accessible through available tools in this session; prior bridge/reconnect context partially reflected in canonical continuity | Do not claim audited/deleted; keep until owner confirms any unique evidence is captured, then user may delete |
+| `dual ai studio 6` | Current active thread and current bridge acceptance workflow | KEEP |
+| Master Continuity + GitHub repo/Issues | Current canonical online project state, extension v2.3.0 evidence boundaries, PR/CI/bridge contract history | KEEP; primary source of truth |
+
+### User-side cleanup path
+
+1. **Library files:** click Library in the ChatGPT left sidebar → use search for `dual ai studio 1.json` → select its checkbox → Delete → review/confirm. If the item appears under a Project/Space rather than personal Library, manage it within that Project/Space's own files surface; personal Library deletion is not available for Project attachments. Check Library → Manage/Settings → Storage after deletion; Trash items are excluded from the main Library storage total under current Help guidance.
+2. **Chats:** for each old chat, use its `...` menu → Delete → confirm. Deleting is permanent from account view and is scheduled for permanent deletion within 30 days, subject to retention exceptions. If the delete dialog offers an 'also delete files uploaded/created in this chat' checkbox, select it only for files no longer required; separately saved Library files may still need deleting in Library. Archive only hides a conversation and does not free its chat retention/storage.
+3. **Memory summary:** Settings → Personalization → Memory summary. Replace obsolete Dual AI Studio version-level details with a short pointer to the canonical Master Continuity link and current extension ID/version status. Do not clear unrelated project memories. The user must make this account-level change; the assistant cannot execute it.
+4. Preserve the current `dual ai studio 6` conversation until the live bridge and final product acceptance are complete, or until its state is fully represented in the canonical GitHub continuity.
+
+### Current account-side deletion status
+
+- No ChatGPT chats were deleted or archived by the assistant.
+- No Memory summary was edited or cleared by the assistant.
+- No Library files were deleted: the only Dual AI Studio export delete attempt was blocked by Project-scope protection.
+- Exact recoverable cleanup target identified: `dual ai studio 1.json` (1.03 MB) in Library/Project-scoped saved files. Deleting this export alone will not delete the original chat.
+- Do not claim the Library-full warning has been resolved; the overall storage quota and remaining usage must be checked in the UI. The largest storage consumers visible in inventory are mostly non-Dual-AI project archives and media.
+
+| 2026-12-08 | Audited ChatGPT Library and the saved Dual AI Studio 1 export (82 messages). Distinguished file Library capacity from Memory summary and chat history. Found only one Dual AI Studio saved export (1.03 MB); no exports for 2–6. Personal Library delete API refused the Project-scoped item; no deletion was made. Identified large unrelated project assets and left them untouched. Recorded exact manual cleanup procedures and retention decisions. | Library-full status not resolved; user-side Library/chat/Memory controls required. v1.0.79. |
 
 **End of canonical master continuity record.**
