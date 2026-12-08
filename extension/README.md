@@ -117,10 +117,12 @@ These are synthetic source-contract tests. They do **not** prove the owner's liv
 
 After an ordinary laptop/Chrome restart, preserve the existing unpacked extension and Chrome profile. Do not reinstall, change the Loaded-from folder, rotate credentials, or reload the extension merely to refresh a ChatGPT tab.
 
+Before importing anything, confirm the **active workspace** in the left sidebar and the **selected ChatGPT conversation** in Settings. Both are independent selections. History and latest-reply imports are appended to the active local workspace (the current implementation calls addMessage on activeThread); they do not create a separate workspace automatically. If the active workspace is for another goal, click **New workspace**, then use **Project Context → Edit** to set the Dual AI Studio product goal before importing. Never mix the Dual AI Studio conversation into a different project workspace by accident.
+
 1. Open the existing **Dual AI Studio** workspace tab.
 2. Open Settings → **ChatGPT Go**. Use **Refresh tabs**.
 3. In **ChatGPT conversation tab**, explicitly choose the intended conversation (currently the owner has a tab titled `dual ai studio 6`). Confirm the displayed `Selected:` title/URL identifies that exact conversation.
-4. Choose **Connect selected tab**. A successful bridge status should display `connected · visible tab` and `Composer detected`. A tab appearing in the selector alone is only tab discovery.
+4. Choose **Connect selected tab**. After success, record the selected title and diagnostics. The legacy `roles` count may be zero while newer `turn-key` / `content-search` markers exist; do not infer history success from these counts. A successful bridge status should display `connected · visible tab` and `Composer detected`. A tab appearing in the selector alone is only tab discovery.
 5. Choose **Import visible history**. Record `totalVisible`, imported count, selected conversation identity and visible user/assistant counts. The bridge reads only currently rendered DOM messages, capped to the latest 80; it does not access hidden/server-side history.
 6. After a fresh ChatGPT answer exists, choose **Import latest reply** and confirm it appears in the workspace.
 7. To hand a workspace/Nemotron response to ChatGPT, choose **Send this to ChatGPT**. Confirm the expected prompt is inserted in the selected conversation. The owner must review and press Send manually; the extension bridge never clicks Send.
