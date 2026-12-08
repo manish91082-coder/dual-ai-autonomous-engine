@@ -604,10 +604,21 @@ def run_review(
     github: Any,
     nvidia_api_key: str,
     nvidia_call: Callable[[str, dict[str, Any]], dict[str, Any]] = call_nvidia_once,
+    stage_callback: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
+    def mark_stage(value: str) -> None:
+        if stage_callback is not None:
+            stage_callback(value)
+
+    mark_stage("validate_event")
     pr_number, expected_head, trigger_comment_id = validate_event(event, repository)
+
+    mark_stage("fetch_initial_pr")
     pr_before = github.get_json(f"/pulls/{pr_number}")
+    mark_stage("validate_initial_pr")
     validate_pr(pr_before, expected_head)
+
+    mark_stage("fetch_prior_comments")
     prior_comments: list[dict[str, Any]] = []
     for page in range(1, 11):
         page_items = github.get_json(f"/issues/{pr_number}/comments?per_page=100&page={page}")
@@ -618,15 +629,26 @@ def run_review(
             break
     else:
         raise GateError("prior_comment_history_exceeds_limit")
+
+    mark_stage("check_duplicate_trigger")
     marker = f"<!-- DUAL-AI-ULTRA-REVIEW-RESULT trigger_comment_id={trigger_comment_id} -->"
     if any(isinstance(item.get("body"), str) and marker in item["body"] for item in prior_comments):
         raise GateError("trigger_comment_already_processed")
+
+    mark_stage("fetch_changed_files")
     files = get_all_pr_files(github, pr_number)
+    mark_stage("validate_changed_files")
     validate_changed_files(files)
+
+    mark_stage("fetch_current_head_validation")
     ci_run = _get_run_record(github, expected_head)
+
+    mark_stage("fetch_task_contract")
     issue = github.get_json(f"/issues/{SPEC_ISSUE}")
     if not isinstance(issue, dict):
         raise GateError("task_contract_unavailable")
+
+    mark_stage("prepare_review_context")
     pr_body = _safe_text(pr_before.get("body", ""))
     issue_body = _safe_text(issue.get("body", ""))
     diff = github.get_text(f"/pulls/{pr_number}", "application/vnd.github.v3.diff")
@@ -634,14 +656,23 @@ def run_review(
         raise GateError("diff_exceeds_limit")
     diff_hash = sha256_text(diff)
     user_prompt = build_user_prompt(pr_number, expected_head, pr_body, issue_body, diff, ci_run)
+
+    mark_stage("nvidia_inference")
     payload = nvidia_call(nvidia_api_key, build_nvidia_request(user_prompt))
+
+    mark_stage("validate_model_response")
     review = extract_review(payload)
+
     # Pin check after inference; stale output is discarded and never posted.
+    mark_stage("recheck_pr_head")
     pr_after = github.get_json(f"/pulls/{pr_number}")
     validate_pr(pr_after, expected_head)
+
+    mark_stage("recheck_validation_run")
     ci_run_after = _get_run_record(github, expected_head)
     if ci_run_after["id"] != ci_run["id"]:
         raise GateError("validation_evidence_changed_during_review")
+
     report = {
         "schema_version": 1,
         "status": "completed",
@@ -657,9 +688,9 @@ def run_review(
         "human_decision_required": True,
         "pr_code_executed": False,
     }
+    mark_stage("publish_comment")
     github.post_comment(pr_number, render_comment(report))
     return report
-
 
 def write_report(path: str, report: dict[str, Any]) -> None:
     target = Path(path)
@@ -683,8 +714,27 @@ def write_summary(report: dict[str, Any]) -> None:
         f"- Model: {MODEL}",
         "- Publication mode: issue_comment only; no review-state, source, merge or deployment mutation.",
     ]
+    if report.get("failure_stage"):
+        lines.append(f"- Safe failure stage: {report['failure_stage']}")
+    if report.get("failure_type"):
+        lines.append(f"- Safe failure class: {report['failure_type']}")
     with open(summary_path, "a", encoding="utf-8") as summary:
         summary.write("\n".join(lines) + "\n")
+
+
+def unexpected_failure_report(stage: Any, exc: BaseException) -> dict[str, Any]:
+    """Return safe diagnostics without exception messages, tracebacks, or payload data."""
+    safe_stage = stage if isinstance(stage, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", stage) else "unknown"
+    exception_name = type(exc).__name__
+    safe_exception = exception_name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", exception_name) else "Exception"
+    return {
+        "schema_version": 1,
+        "status": "incomplete",
+        "reason": "unexpected_internal_error",
+        "failure_stage": safe_stage,
+        "failure_type": safe_exception,
+        "human_decision_required": True,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -693,29 +743,41 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", required=True, help="Sanitized JSON report output path")
     args = parser.parse_args(argv)
     report: dict[str, Any]
+    stage = "load_event_payload"
+
+    def set_stage(value: str) -> None:
+        nonlocal stage
+        stage = value
+
     try:
         event_text = Path(args.event).read_text(encoding="utf-8")
+        set_stage("parse_event_payload")
         event = json.loads(event_text)
         repository = os.environ.get("GITHUB_REPOSITORY", "")
         run_id = os.environ.get("GITHUB_RUN_ID", "")
+        set_stage("read_provider_credential")
         github_token = os.environ.get("GITHUB_TOKEN", "")
         nvidia_api_key = os.environ.get("NVIDIA_API_KEY", "")
         if not nvidia_api_key:
             raise GateError("nvidia_credential_unavailable")
+        set_stage("initialize_github_client")
         github = GitHubClient(github_token, repository)
-        report = run_review(event, repository, run_id, github, nvidia_api_key)
+        report = run_review(event, repository, run_id, github, nvidia_api_key, stage_callback=set_stage)
         exit_code = 0
     except GateError as exc:
-        report = {"schema_version": 1, "status": "blocked", "reason": str(exc), "human_decision_required": True}
+        report = {"schema_version": 1, "status": "blocked", "reason": str(exc),
+                  "failure_stage": stage, "failure_type": "GateError", "human_decision_required": True}
         exit_code = 2
     except ProtocolError as exc:
-        report = {"schema_version": 1, "status": "incomplete", "reason": str(exc), "human_decision_required": True}
+        report = {"schema_version": 1, "status": "incomplete", "reason": str(exc),
+                  "failure_stage": stage, "failure_type": "ProtocolError", "human_decision_required": True}
         exit_code = 2
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        report = {"schema_version": 1, "status": "incomplete", "reason": "local_input_or_output_error", "human_decision_required": True}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        report = {"schema_version": 1, "status": "incomplete", "reason": "local_input_or_output_error",
+                  "failure_stage": stage, "failure_type": type(exc).__name__, "human_decision_required": True}
         exit_code = 2
-    except Exception:
-        report = {"schema_version": 1, "status": "incomplete", "reason": "unexpected_internal_error", "human_decision_required": True}
+    except Exception as exc:
+        report = unexpected_failure_report(stage, exc)
         exit_code = 2
     try:
         write_report(args.report, report)
@@ -723,7 +785,10 @@ def main(argv: list[str] | None = None) -> int:
     except OSError:
         print("Review report could not be written.", file=sys.stderr)
         return 2
-    print(json.dumps({"status": report.get("status"), "reason": report.get("reason", "none"), "report_written": True}, sort_keys=True))
+    print(json.dumps({"status": report.get("status"), "reason": report.get("reason", "none"),
+                      "failure_stage": report.get("failure_stage", "none"),
+                      "failure_type": report.get("failure_type", "none"),
+                      "report_written": True}, sort_keys=True))
     return exit_code
 
 
