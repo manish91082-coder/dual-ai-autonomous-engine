@@ -73,7 +73,7 @@ Read extension/README.md before preparing or installing an update. The extension
 - dual-ai-studio-v2.2.6-unpacked-inspection
 - dual-ai-studio-v2.3.0-unpacked-inspection
 
-The workflow can be run from **Actions → Dual AI Studio extension source validation → Run workflow**, or it runs on a PR that changes extension/**. These are inspection artifacts, not silent updates. The current manifest explicitly records live_chrome_verified=false; the installed Windows profile has not been updated or claimed verified by CI.
+The workflow can be run from **Actions → Dual AI Studio extension source validation → Run workflow**, or it runs on a PR that changes extension/**. These are inspection artifacts, not silent updates. Owner screenshots on 2026-12-08 and fresh Issue #13 heartbeat #7510123336 confirm the existing Windows unpacked extension is enabled at v2.3.0 under ID `bblogjmaoligcidaldejplhjnodplnmm`; all three NVIDIA model checks displayed PASS · HTTP 200, the canonical GitHub repository was Connected, and the selected `dual ai studio 5` ChatGPT Go tab displayed Connected / Composer detected. The existing workspace list reappeared with Project Context showing 13 messages. This verifies the reconnect snapshot, not a complete history-import/insertion/send or browser-to-Draft-PR mission. The current manifest intentionally remains `live_chrome_verified=false` until full product acceptance, including a workspace backup/hash audit, is complete. No reinstall or credential rotation is required for the captured working state.
 
 ## Start a bounded engineering mission
 
