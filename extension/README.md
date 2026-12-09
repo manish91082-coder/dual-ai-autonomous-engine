@@ -82,7 +82,7 @@ Owner-supplied Chrome screenshots dated 2026-12-08, together with fresh GitHub I
 4. Download and inspect the approved v2.3.0 CI artifact. Verify the manifest is Manifest V3, version 2.3.0, and has no unexpected key or update_url. Check the permission/host allowlists and successful CI workflow summary.
 5. Copy the approved package into the **same Loaded from directory**. Do not use Load unpacked on a different folder when preserving the current extension identity is required.
 6. Re-open Chrome, use Reload in chrome://extensions, and immediately verify the extension ID, version, service-worker errors, connection state and workspace/history. If the ID changes, the service worker errors, or workspace data is missing, stop and restore the backup.
-7. The NVIDIA browser key is held in chrome.storage.session and may be cleared by browser restart/reload. Re-import it from the user's protected local copy through the extension Settings. Do not paste it into ChatGPT, GitHub, a repository file or an issue.
+7. Legacy v2.3.0 only: the optional direct-NVIDIA browser key is held in chrome.storage.session and may be cleared by browser restart/reload. This key is NOT required for autonomous Nemotron missions, which use the existing GitHub Actions NVIDIA_API_KEY repository secret. Do not re-enter it just to run an autonomous mission. If using the optional legacy NVIDIA-only UI, it may require re-provisioning after restart; the v2.4.0 goal is to move any retained local key to the OS credential broker.
 8. Keep the GitHub control channel OFF unless the user separately opts in after reviewing the public-data disclosure.
 
 Do not uninstall/reinstall, change the Loaded from folder, overwrite the installation before a backup, or claim the update succeeded based only on CI. A GitHub release or artifact cannot silently replace a Windows unpacked extension folder.
@@ -120,6 +120,20 @@ These are synthetic source-contract tests. They do **not** prove the owner's liv
 - **Project Context → Edit** changes the workspace goal independently of its display title. This is the supported way to set the durable project objective in v2.3.0.
 - Do not type a desired workspace label into the message composer and press Run joint task just to rename it; that submits a real task to the selected model mode.
 - For a clean Product E2E workspace, keep the current default title temporarily, save the correct Project Context goal, and import the intended ChatGPT history only when this workspace is active. The first imported user message may become the display title automatically. A manual rename control is a future UX enhancement, not an existing v2.3.0 capability.
+
+## Credential persistence requirement (goal-once, no repeated setup)
+
+**Never ask the owner to re-enter a key/token for each mission or normal restart.** The initial v2.4.0 bootstrap must provision/validate credentials once and then reuse/refresh them automatically.
+
+- Existing v2.3.0 GitHub PAT remains in local Chrome-profile data during migration. Do not reset it or prompt for it on routine startup.
+- Target v2.4.0+: a repo-only GitHub App is installed once; its private key is held in Windows Credential Manager by the Native Messaging host. The host mints/cache/renews one-hour installation access tokens. The extension receives only a short-lived scoped token in memory when required; no repeated PAT entry.
+- Existing GitHub App installation tokens automatically expire after one hour; Native host must renew them silently/on demand. The private key does not expire automatically and is rotated/revoked only on compromise, owner request or planned security rotation.
+- All autonomous Nemotron calls use the already-configured GitHub Actions NVIDIA_API_KEY secret. This one repository secret is injected for eligible jobs; do not ask for the key in the extension on every run.
+- Existing v2.3.0 direct-NVIDIA browser key is stored in chrome.storage.session and can be cleared by restart/reload. It is a legacy manual feature and must not gate Autonomous missions. If direct local calls are retained in v2.4.0, migrate the key to an OS-protected broker and never return the raw key through Native Messaging.
+- Codex CLI signs in once through the ChatGPT Go account and caches its auth locally. Prefer an OS credential store/keyring; the CLI refreshes ChatGPT session tokens automatically during use. If explicitly logged out/revoked, pause once for re-auth; otherwise no repeat login.
+- A readiness panel reports only booleans/timestamps (GITHUB_AUTH_READY, NVIDIA_ACTIONS_SECRET_PRESENT, CODEX_AUTH_READY). No token, private key, auth JSON or secret value is displayed or logged.
+- Credential setup and canonical Project Rules/Goal are one-time. Each new mission inherits policy and rules from GitHub Issue contract + Master Continuity automatically.
+- If an actual credential is revoked, lost, compromised or access is removed, pause safely and request one repair. Never silently broaden permissions, retry forever or fall back to paid API.
 
 ## Goal-once automation path (planned; implementation tracked by [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37))
 
