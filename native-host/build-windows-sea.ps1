@@ -18,6 +18,22 @@ if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
 }
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$PackageFiles = @(
+  "dual-ai-studio-native-host.exe",
+  "com.dual_ai_studio.native_host.json",
+  "build-info.json",
+  "SHA256SUMS.txt",
+  "native-host-installer.psm1",
+  "install-native-host.ps1",
+  "uninstall-native-host.ps1",
+  "rollback-native-host.ps1"
+)
+$UnexpectedOutput = @(Get-ChildItem -LiteralPath $OutputDirectory -Force | Where-Object { $PackageFiles -notcontains $_.Name })
+if ($UnexpectedOutput.Count -gt 0) { throw "OUTPUT_DIRECTORY_CONTAINS_UNOWNED_FILES" }
+foreach ($PackageFile in $PackageFiles) {
+  $Existing = Join-Path $OutputDirectory $PackageFile
+  if (Test-Path -LiteralPath $Existing) { Remove-Item -LiteralPath $Existing -Force }
+}
 
 $BuildRoot = Join-Path ([System.IO.Path]::GetTempPath()) "dual-ai-studio-sea-$NodeVersion"
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
@@ -87,10 +103,6 @@ $Manifest | ConvertTo-Json -Depth 5 | Set-Content -Path $ManifestPath -Encoding 
 
 $HashExe = (Get-FileHash -Path $HostExe -Algorithm SHA256).Hash.ToLowerInvariant()
 $HashManifest = (Get-FileHash -Path $ManifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
-@(
-  "$HashExe  dual-ai-studio-native-host.exe"
-  "$HashManifest  com.dual_ai_studio.native_host.json"
-) | Set-Content -Path (Join-Path $OutputDirectory "SHA256SUMS.txt") -Encoding ascii
 
 $BuildInfo = @{
   nodeVersion = $NodeVersion
@@ -103,5 +115,36 @@ $BuildInfo = @{
   installState = "NOT_REGISTERED"
 }
 $BuildInfo | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $OutputDirectory "build-info.json") -Encoding utf8
+
+$InstallerSourceFiles = @(
+  "native-host-installer.psm1",
+  "install-native-host.ps1",
+  "uninstall-native-host.ps1",
+  "rollback-native-host.ps1"
+)
+foreach ($InstallerFile in $InstallerSourceFiles) {
+  $SourcePath = Join-Path $ScriptDirectory $InstallerFile
+  if (-not (Test-Path -LiteralPath $SourcePath -PathType Leaf)) { throw "NATIVE_INSTALLER_SOURCE_MISSING" }
+  Copy-Item -LiteralPath $SourcePath -Destination (Join-Path $OutputDirectory $InstallerFile) -Force
+}
+
+$ChecksumFiles = @(
+  "dual-ai-studio-native-host.exe",
+  "com.dual_ai_studio.native_host.json",
+  "build-info.json",
+  "native-host-installer.psm1",
+  "install-native-host.ps1",
+  "uninstall-native-host.ps1",
+  "rollback-native-host.ps1"
+)
+$ChecksumLines = foreach ($ChecksumFile in $ChecksumFiles) {
+  $Hash = (Get-FileHash -LiteralPath (Join-Path $OutputDirectory $ChecksumFile) -Algorithm SHA256).Hash.ToLowerInvariant()
+  "$Hash  $ChecksumFile"
+}
+[System.IO.File]::WriteAllLines(
+  (Join-Path $OutputDirectory "SHA256SUMS.txt"),
+  [string[]]$ChecksumLines,
+  [System.Text.ASCIIEncoding]::new()
+)
 
 Write-Output "WINDOWS_SEA_BUILD_PASS"
