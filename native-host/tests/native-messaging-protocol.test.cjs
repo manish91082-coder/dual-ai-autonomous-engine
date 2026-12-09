@@ -82,6 +82,9 @@ test('error response contains an allowlisted code only, never diagnostic or secr
     protocolVersion: 1, requestId: REQUEST_ID, ok: false, code: 'CREDENTIALS_BLOCKED',
   });
   errorCode(() => makeErrorResponse(REQUEST_ID, 'private-token-value'), 'INVALID_REQUEST');
+  for (const code of ['WSL_UNAVAILABLE', 'CODEX_CONFIG_INVALID', 'CODEX_EXEC_TIMEOUT', 'CODEX_EXEC_FAILED', 'CODEX_OUTPUT_INVALID', 'REVIEW_BUNDLE_INVALID', 'REVIEW_BUNDLE_UNAVAILABLE']) {
+    assert.equal(makeErrorResponse(REQUEST_ID, code).code, code);
+  }
 });
 test('health response exposes only non-secret readiness booleans', () => {
   assert.deepEqual(makeHealthResponse(REQUEST_ID, {
