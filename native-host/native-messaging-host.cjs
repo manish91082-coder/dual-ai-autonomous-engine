@@ -12,7 +12,7 @@ const {
   makeReviewResponse,
 } = require('./native-messaging-protocol.cjs');
 
-const HOST_VERSION = '0.1.0';
+const HOST_VERSION = '0.2.0';
 const ALLOWED_ERRORS = new Set([
   'INVALID_FRAME', 'INVALID_REQUEST', 'UNSUPPORTED_PROTOCOL', 'STALE_REQUEST',
   'REPLAYED_REQUEST', 'REPLAY_CACHE_FULL', 'UNSUPPORTED_ACTION', 'REVIEW_SCOPE_INVALID',
