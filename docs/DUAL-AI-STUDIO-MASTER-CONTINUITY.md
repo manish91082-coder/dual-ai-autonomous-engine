@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.83
+> **Version:** 1.0.84
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1845,5 +1845,49 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep `live_chrome_verified=false`; keep Issue #9 open. Do not open another ChatGPT thread for this immediate audit exchange. Do not re-import history or run a new joint task.
 
 | 2026-12-09 | Owner screenshot confirms Nemotron audit completion in the dedicated Product E2E workspace: count 10→12, Nemotron Analysis Complete, ChatGPT Review Manual send, Cross-audit Ready. Nemotron critique flags unsupported assumptions/version claims, missing project requirements and unsafe backup advice; these remain findings to reconcile, not verified facts. Next action is click Send this to ChatGPT once, verify prompt is inserted into dual ai studio 6, owner manually sends, then import latest ChatGPT reply once. No fresh mission has been submitted. | Main before checkpoint 0acb0cfe72bdbf112b20bc2ff4b0136b7de68b8a. Master Continuity v1.0.83. |
+
+
+## 25. Nemotron audit independently reconciled against source and GitHub evidence (2026-12-09, v1.0.84)
+
+### Primary evidence inspected in this reconciliation
+
+- Current main before this checkpoint: `4b75a670f596cd8f3eb62405c5f4609bb49ac22b`; canonical continuity v1.0.83.
+- Main source-validation run [#48241157899](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48241157899) completed SUCCESS on code SHA `006855afa9db45e4b467a1197191248814440ad8`. It published the exact v2.3.0 inspection ZIP artifact ID `16253389000`, which was downloaded and directly inspected during this reconciliation.
+- Exact current main test file `extension/tests/chatgpt-bridge-contract.test.cjs`, blob SHA `6c94b63433a97f4851fcaefb23e8694143ea8e4a`, contains 14 tests. Exact source-based contract includes history order/deduplication/current role markers/80-message cap/fail-closed behavior, latest assistant selection/fail-closed, and FILL_PROMPT insertion without Send.
+- GitHub continuity history confirms v1.0.81 commit `d522afa8d5ce3569dcad0920099fd1f0a72ec62c`, v1.0.82 commit `0acb0cfe72bdbf112b20bc2ff4b0136b7de68b8a`, and v1.0.83 commit `4b75a670f596cd8f3eb62405c5f4609bb49ac22b`. These version increments were real saved commits, not invented labels.
+
+### Nemotron audit findings — reconciled
+
+| Nemotron claim | Ground-truth result |
+|---|---|
+| No evidence that workspace.js/workspace.html were inspected | Incorrect. Exact files were extracted from inspection artifact #16253389000 produced by successful run #48241157899; workspace.html and workspace.js were directly inspected. The earlier answer should have exposed the artifact/run links and exact source paths for auditability. |
+| No manual rename control | Supported by inspected workspace.html (title is display-only `strong#threadTitle`) and workspace.js UI bindings (no rename handler). `createThread()` initializes title to `New workspace`. |
+| 42-character title behavior fabricated | Incorrect. workspace.js `addMessage()` sets title via `shorten(text, 42)` for the first user message while title is New workspace; `shorten()` uses `slice(0,n)`. The first imported user message can therefore set the title. |
+| 0-message count unverified | Incorrect for the screenshot checkpoint. The owner screenshot visibly showed Conversation memory = 0 in the newly created workspace. Later screenshot counts 10 then 12. |
+| Connected/visible tab and NVIDIA 3/3 unverified | Incorrect for the screenshot checkpoint. The owner screenshot visibly showed ChatGPT Go connected · visible tab and NVIDIA 3/3 models verified. These are UI-status observations, not independent provider API/console logs. |
+| `dual ai studio 6` selection stale/unverified | Overstated. An immediately preceding owner Settings screenshot explicitly selected `dual ai studio 6`, showed Connected to dual ai studio 6 and Composer detected. Reconfirm selected tab before future handoff if session changed. |
+| `Run joint task` is undefined/hallucinated | Incorrect. The owner screenshot visibly shows a `Run joint task` button; workspace.js binds `runButton` to `runCurrentMode()`. It is a real action and may start the selected collaboration mode, so it should not be clicked just to rename a workspace. |
+| 80-message cap unsupported | Incorrect. Extracted chatgpt-bridge.js handles IMPORT_HISTORY with `messages.slice(-80)`; current main test suite includes an 85-message test asserting that only the latest 80 are returned while totalVisible remains 85. |
+| Master Continuity v1.0.81 fabricated | Incorrect. GitHub commit history includes the v1.0.81 commit `d522afa8d5ce3569dcad0920099fd1f0a72ec62c`. The prior answer's weakness was omitting the commit hash/link in that turn, not the version being nonexistent. |
+| Saved on GitHub unsupported | Incorrect. v1.0.81 was a real commit; the subsequent v1.0.82 and v1.0.83 commits are also verifiable. A direct commit link should accompany future status claims. |
+| Composer clear via Ctrl+A/Backspace could destroy unsaved work | Valid safety warning. Future instructions must first tell the owner to preserve/copy any draft and only clear text explicitly confirmed to be disposable. The prior instruction was too broad. |
+| Import without backup/rollback is unsafe | Partially valid. Imports append into activeThread, so a wrong active workspace can cause cross-project contamination. The owner had created a dedicated empty workspace before importing, which reduced overwrite risk, but a clear pre-import backup/export safeguard should be documented for non-empty workspaces. |
+| Scope/acceptance criteria missing | Partially valid. The earlier response did name latest-reply import, controlled handoff, persistence and fresh mission/Draft PR, but did not define sufficiently precise pass/fail criteria for each stage. Current Issue #9 now defines those gates. |
+
+### Why Nemotron's audit missed valid evidence
+
+- The extension supplied a shared text transcript. That transcript did not include the original screenshots, GitHub tool results, source artifact ZIP or commit history used by ChatGPT. The audit therefore treated evidence omitted from its input as evidence that did not exist. Its criticism is useful as a request for better evidence links, but claims of fabrication are not supported.
+- Audit scope should distinguish: (a) evidence not supplied to Nemotron, (b) evidence actually absent, and (c) technical claims disproven by source. Do not conflate them.
+
+### Live state after this audit exchange
+
+- Dedicated Product E2E workspace is active; the owner screenshot sequence showed 0 messages, then 10 after visible-history import, then 12 after Nemotron audit. Exact import toast and per-role counts remain unrecorded.
+- Nemotron audit completed. The current user message is wrapped in the exact bridge-generated prefix from workspace.js `handleMessageAction()`: 'You are collaborating with NVIDIA Nemotron...' / independent technical input. The owner reports it came from the extension. It is now present in the ChatGPT conversation, providing strong evidence that the Nemotron-to-ChatGPT composer insertion and owner-controlled message submission leg occurred. The exact composer screenshot/manual click is not separately captured; classify as strong message-delivery evidence.
+- The assistant's present reconciliation response is the ChatGPT feedback to be imported back into the active workspace. The next step is **Import latest reply exactly once**, after confirming ChatGPT Settings still targets `dual ai studio 6` and the dedicated Product E2E local workspace remains active. Source `importChatGPTLast()` appends the latest assistant answer without duplicate detection; only click once, and verify count changes from 12 to 13 plus visible ChatGPT-source message. Do not import history again.
+- The current chat message being imported is the answer to the Nemotron audit. After import, reconcile each Nemotron objection with current main source/CI/continuity evidence and mark it verified, incorrect or partially valid.
+- Then navigate away and reopen the dedicated local workspace; verify Project Context, all 13 messages and their sources remain. Export the workspace transcript and hash it if the UI offers export; this proves transcript persistence, not a full IndexedDB/database backup unless the export includes all records and metadata.
+- A fresh AUTO-ENG mission is still not submitted. Keep Issue #9 open and `live_chrome_verified=false` until persistence, fresh public-safe Nemotron mission, secret-free verification, built-in independent review, Draft PR and ChatGPT feedback/resume all pass.
+
+| 2026-12-09 | Independently reconciled the Nemotron audit against actual v2.3.0 inspection artifact #16253389000 from successful Actions run #48241157899, current main source tests, continuity commit history and owner screenshots. Corrected false positives: 42-char auto-title, 80-message cap, UI connection/model status, 0-message screenshot, Run joint task UI, and v1.0.81 commit all have evidence. Accepted valid warnings: composer clearing needs a save/copy guard; workspace import needs a backup/active-workspace guard; status claims should cite primary evidence; acceptance criteria need explicit pass/fail. Nemotron audit prompt arrived in ChatGPT via the bridge-generated collaboration prefix. Current assistant reconciliation is ready for one Import latest reply. | Main before checkpoint 4b75a670f596cd8f3eb62405c5f4609bb49ac22b. Master Continuity v1.0.84. |
 
 **End of canonical master continuity record.**
