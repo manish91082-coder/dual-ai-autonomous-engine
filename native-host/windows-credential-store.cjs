@@ -11,7 +11,7 @@ class WindowsCredentialStoreError extends Error {
 }
 function fail(code) { throw new WindowsCredentialStoreError(code); }
 
-const CREDENTIAL_NATIVE_SOURCE = String.raw\`
+const CREDENTIAL_NATIVE_SOURCE = String.raw`
 using System;
 using System.Runtime.InteropServices;
 public static class DualAIStudioCredentialNative {
@@ -94,54 +94,54 @@ public static class DualAIStudioCredentialNative {
         }
     }
 }
-\`;
+`;
 
 function encodePowerShell(script) {
   return Buffer.from(script, 'utf16le').toString('base64');
 }
 function readScript(target) {
-  return \`$ErrorActionPreference = 'Stop'
+  return `$ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
-\${CREDENTIAL_NATIVE_SOURCE}
+${CREDENTIAL_NATIVE_SOURCE}
 '@
 try {
-  $value = [DualAIStudioCredentialNative]::ReadBase64('\${target}')
+  $value = [DualAIStudioCredentialNative]::ReadBase64('${target}')
   [Console]::Out.Write($value)
   exit 0
 } catch {
   if ($_.Exception.Message -eq 'CREDENTIAL_NOT_FOUND') { [Console]::Error.Write('CREDENTIAL_NOT_FOUND'); exit 30 }
   [Console]::Error.Write('CREDENTIAL_STORE_READ_FAILED')
   exit 31
-}\`;
+}`;
 }
 function writeScript(target) {
-  return \`$ErrorActionPreference = 'Stop'
+  return `$ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
-\${CREDENTIAL_NATIVE_SOURCE}
+${CREDENTIAL_NATIVE_SOURCE}
 '@
 try {
   $encoded = [Console]::In.ReadToEnd().Trim()
-  [DualAIStudioCredentialNative]::WriteBase64('\${target}', $encoded)
+  [DualAIStudioCredentialNative]::WriteBase64('${target}', $encoded)
   [Console]::Out.Write('OK')
   exit 0
 } catch {
   [Console]::Error.Write('CREDENTIAL_STORE_WRITE_FAILED')
   exit 32
-}\`;
+}`;
 }
 function deleteScript(target) {
-  return \`$ErrorActionPreference = 'Stop'
+  return `$ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
-\${CREDENTIAL_NATIVE_SOURCE}
+${CREDENTIAL_NATIVE_SOURCE}
 '@
 try {
-  [DualAIStudioCredentialNative]::Delete('\${target}')
+  [DualAIStudioCredentialNative]::Delete('${target}')
   [Console]::Out.Write('OK')
   exit 0
 } catch {
   [Console]::Error.Write('CREDENTIAL_STORE_DELETE_FAILED')
   exit 33
-}\`;
+}`;
 }
 function validatePrivateKey(pem) {
   if (typeof pem !== 'string' || pem.length < 100 || Buffer.byteLength(pem, 'utf8') > MAX_CREDENTIAL_BYTES) fail('GITHUB_APP_PRIVATE_KEY_INVALID');
