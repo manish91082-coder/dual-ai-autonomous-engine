@@ -24,3 +24,12 @@ Run runtime tests with `node --test native-host/tests/native-messaging-host.test
 - `build-windows-sea.ps1` downloads the official Node.js v24.24.0 Windows x64 executable, verifies the published SHA-256, bundles the host with pinned esbuild 0.28.2, prepares a CommonJS SEA, removes the upstream Authenticode signature before injection, injects with pinned postject 1.0.0-alpha.6, and writes a fixed-origin manifest plus SHA-256 package metadata.
 - CI smoke launches the resulting `.exe` with the exact origin, sends a health frame and confirms false readiness; a wrong origin must exit non-zero with no stdout bytes.
 - This is a build artifact only. The scripts do not create a GitHub App, provision a credential, register HKCU, or change the owner's Chrome profile. The per-user installer/uninstaller is a separate next step.
+
+## Fixed WSL Codex read-only review adapter (implementation in progress)
+
+- `codex-wsl-review-adapter.cjs` is a separate adapter module. It accepts only an exact Issue/PR/head review payload and obtains a public-safe review bundle from an injected GitHub data loader.
+- It refuses to start Codex until both fresh secret-free verification and Nemotron Ultra review are successful. The bundle is pinned to the current PR head SHA, repository, changed-file allowlist, and exact GitHub evidence URLs; oversized or secret-like data is rejected.
+- It invokes only a configured absolute WSL Codex executable through `wsl.exe` argument arrays (no shell command interpolation), and uses `codex exec --sandbox read-only --ask-for-approval never --ignore-user-config --ignore-rules --ephemeral --output-schema ... --output-last-message ... --json`.
+- The review workspace contains only `review-input.json` and the output schema, not a checked-out repository or project scripts. Codex is instructed to treat the content as untrusted evidence and not execute code/tests, use tools, or access the network. Read-only Codex sandbox networking remains disabled by default.
+- Only schema-valid `PASS`, `NEEDS_CHANGES`, or `BLOCKED` output is returned. Findings must refer to exact changed-file paths and evidence URLs from the supplied GitHub bundle. Raw stdout/stderr, auth details, and token values are never returned.
+- The adapter is not yet connected to `sea-entrypoint.cjs` or the live extension. A real GitHub App review-bundle loader, one-time GitHub App credential broker wiring and the extension background client remain separate integration gates.
