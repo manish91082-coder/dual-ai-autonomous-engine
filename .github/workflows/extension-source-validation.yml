@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'extension/**'
+      - 'native-host/**'
       - '.github/workflows/extension-source-validation.yml'
   push:
     branches: [main]
     paths:
       - 'extension/**'
+      - 'native-host/**'
       - '.github/workflows/extension-source-validation.yml'
   workflow_dispatch:
 
@@ -46,6 +48,9 @@ jobs:
         run: node extension/materialize-v2.3.0.mjs
       - name: Validate v2.3.0 source, privacy and control-channel regressions
         run: node extension/validate-v2.3.0.mjs
+      - name: Test local GitHub App token provider (Native Messaging foundation)
+        run: node --test native-host/tests/github-app-token-provider.test.cjs
+
       - name: Report safe v2.3.0 extension identity fields
         run: |
           node --input-type=module <<'NODE' >> "$GITHUB_STEP_SUMMARY"
