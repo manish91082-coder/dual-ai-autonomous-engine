@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.92
+> **Version:** 1.0.93
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2359,5 +2359,56 @@ Start test-first, without altering v2.3.0 runtime:
 - Do not ask for repeated keys/tokens. Preserve current PAT until migration; autonomous Nemotron uses the existing GitHub Actions NVIDIA_API_KEY secret; future Codex sign-in is one-time local setup with automatic refresh. Genuine revocation/lost credentials/quota pauses safely.
 
 | 2026-12-09 | Continued from v1.0.91 and PR #41. PR #41 Windows Credential Manager adapter had a cold-runner cleanup timeout at 5s; reviewed PR #42 exact 11-line fix, marked it Ready after Linux + actual Windows credential round-trip both passed, and merged it as `9f428ad64780645745e3fa89248433a5b9050687`. Post-merge main source-validation #48318534003 SUCCESS. Updated next implementation gate: stdio Native Messaging host runtime and tests, then Windows executable/manifest/registry installer, WSL Codex, extension integration. No user credentials/machine touched. Master Continuity v1.0.92. |
+
+
+## 35. Native Messaging stdio host runtime opened in Draft PR #43 (2026-12-09, v1.0.93)
+
+### Current canonical main / PR state
+
+- Main HEAD remains [`9f428ad64780645745e3fa89248433a5b9050687`](https://github.com/manish91082-coder/dual-ai-autonomous-engine/commit/9f428ad64780645745e3fa89248433a5b9050687).
+- PR #43 is open Draft, branch `feat/issue-37-native-messaging-host-runtime`, head `cbc020c66b3ed66d3c0ed5e61a1ebb58548b8355`, currently mergeable.
+- Source-validation run [#48319977944](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48319977944) was IN_PROGRESS at this checkpoint. No claim of test success/merge is made yet.
+
+### PR #43 scope
+
+- Added `native-host/native-messaging-host.cjs`, a process-level stdio runtime over the already-merged strict `native-messaging-protocol.cjs`.
+- Implements stream reassembly for arbitrary chunk boundaries, multiple frames in a stream, serial request/response ordering, bounded frame handling, protocol validation, replay guard and redacted error responses.
+- Default `health` returns `githubAuthReady=false`, `codexAuthReady=false`; real readiness adapters are not wired.
+- `review_mission` fails closed with `REVIEW_BLOCKED` when Codex adapter is absent. It never emits a fake PASS or launches model inference.
+- Added `native-host/tests/native-messaging-host.test.cjs` with 13 test cases and `native-host/README.md` describing the boundary.
+- Exact PR head commit: `cbc020c66b3ed66d3c0ed5e61a1ebb58548b8355`.
+
+### PR #43 merge gate
+
+1. Verify Linux source validation and Windows native-host test jobs both pass for exact head SHA.
+2. Review tests for chunk framing, multiple messages, ordered asynchronous responses, replay rejection, 128 KiB cap, invalid UTF-8/JSON, partial EOF, exact issue/PR/head SHA, handler-error redaction and fail-closed no-Codex behavior.
+3. Merge only after both platform jobs and source diff review pass. Do not merge merely because PR is mergeable.
+
+### Next sequence after PR #43
+
+- Build genuine Windows native executable/launcher and host manifest. Chrome Native Messaging host manifest path must resolve to an executable, not `.cmd`, PowerShell script or user-controlled command.
+- Add per-user Windows HKCU NativeMessagingHosts installer/uninstaller with exact `allowed_origins` for `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/`, plus backup/rollback.
+- Add fixed WSL Codex CLI `codex exec` review adapter, read-only sandbox, exact issue/PR/head pin, strict output schema and quota pause.
+- Only later add `nativeMessaging` permission, service-worker bridge, background alarm polling and automatic GitHub feedback/resume to a same-ID v2.4.0 candidate.
+- Preserve current installed v2.3.0 extension, extension ID, current PAT, Chrome profile and workspace IndexedDB; no live installation change until reviewed candidate and owner-approved backup/rollback test.
+
+### Current project status
+
+| Component | State |
+|---|---|
+| GitHub App token provider | Merged PR #39; 16/16 tests |
+| Strict Native Messaging protocol | Merged PR #40; 15/15 tests |
+| Windows Credential Manager adapter | Merged PR #41; ephemeral Windows write/read/delete round-trip passed |
+| Cold-start timeout fix | Merged PR #42; PR Windows + Linux checks and post-merge main validation #48318534003 success |
+| Stdio Native Messaging host runtime | Draft PR #43; CI in progress |
+| Windows executable/manifest/registry installer | Pending |
+| WSL Codex adapter | Pending |
+| Extension Native Messaging permission/background alarms | Pending; v2.3.0 unchanged |
+| Automatic Codex feedback/resume | Pending |
+| Fresh one-goal mission / full E2E | Not started |
+
+- Issue #37 is the active automation implementation tracker. Issue #9 is product North Star. Both remain OPEN; `live_chrome_verified=false`.
+
+| 2026-12-09 | Continued from PR #42 merge and v1.0.92. Created Draft PR #43 adding fail-closed Node stdio Native Messaging host runtime plus 13 tests and native-host README. CI #48319977944 was in progress at checkpoint; PR remains Draft/mergeable and is not merged. Updated Issues #37/#9 with exact branch/head and next gate. No Codex invocation, NVIDIA inference, credential provisioning or live extension change. | Main `9f428ad64780645745e3fa89248433a5b9050687`; PR #43 head `cbc020c66b3ed66d3c0ed5e61a1ebb58548b8355`. Master Continuity v1.0.93. |
 
 **End of canonical master continuity record.**
