@@ -123,6 +123,9 @@ test('configured review adapter returns a result pinned to exact issue, PR and S
       return {
         outcome: 'NEEDS_CHANGES',
         summary: 'One evidence-backed issue needs correction.',
+        commentUrl: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001',
+        resumeMarkerPosted: true,
+        alreadyPublished: false,
         findings: [{
           code: 'missing_test',
           severity: 'medium',
@@ -137,6 +140,8 @@ test('configured review adapter returns a result pinned to exact issue, PR and S
   assert.equal(response.result.issueNumber, 37);
   assert.equal(response.result.pullRequestNumber, 43);
   assert.equal(response.result.headSha, SHA);
+  assert.equal(response.result.resumeMarkerPosted, true);
+  assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
 });
 
 test('handler errors are redacted and never serialize private error details', async () => {
