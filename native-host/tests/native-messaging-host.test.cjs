@@ -53,7 +53,7 @@ test('health defaults to false readiness until real adapters are configured', as
     requestId: ID1,
     ok: true,
     result: {
-      hostVersion: '0.1.0',
+      hostVersion: '0.2.0',
       githubAuthReady: false,
       codexAuthReady: false,
     },
@@ -182,7 +182,7 @@ test('oversized frame header fails closed and does not invoke a handler', async 
   const responses = await runHost([header], {
     getHealth: async () => {
       called = true;
-      return { hostVersion: '0.1.0', githubAuthReady: false, codexAuthReady: false };
+      return { hostVersion: '0.2.0', githubAuthReady: false, codexAuthReady: false };
     },
   });
   assert.equal(responses.length, 1);
@@ -198,7 +198,7 @@ test('handler results are serialized in request order even when the first handle
       started.push('start');
       if (started.length === 1) await new Promise(resolve => setTimeout(resolve, 25));
       started.push('finish');
-      return { hostVersion: '0.1.0', githubAuthReady: false, codexAuthReady: false };
+      return { hostVersion: '0.2.0', githubAuthReady: false, codexAuthReady: false };
     },
   });
   assert.deepEqual(responses.map(item => item.requestId), [ID1, ID2]);
