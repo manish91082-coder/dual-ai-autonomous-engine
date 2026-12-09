@@ -160,6 +160,7 @@ try {
     Install-DualAIStudioNativeHost -PackageDirectory $packageTampered -InstallRoot (Join-Path $base 'install-tampered') -RegistryPath ($testRegistryBase + '\Tampered') -TestMode
   } 'PACKAGE_CHECKSUM_MISMATCH'
 
+  Set-TestDefaultValue -RegistryPath $registryPath -Value 'C:\Foreign\com.dual_ai_studio.native_host.json'
   Assert-ThrowsCode {
     Uninstall-DualAIStudioNativeHost -InstallRoot $installRoot -RegistryPath $registryPath -TestMode
   } 'FOREIGN_REGISTRATION_CONFLICT'
