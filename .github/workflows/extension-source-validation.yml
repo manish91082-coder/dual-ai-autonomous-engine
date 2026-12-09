@@ -50,6 +50,12 @@ jobs:
         run: node extension/validate-v2.3.0.mjs
       - name: Test local GitHub App token provider (Native Messaging foundation)
         run: node --test native-host/tests/*.test.cjs
+      - name: Set up Python for bounded AUTO-AGENT controller tests
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test bounded AUTO-AGENT owner/App-bot continuation policy
+        run: python -m unittest discover -s tools -p "test_auto_agent_autocontinue.py" -v
 
       - name: Report safe v2.3.0 extension identity fields
         run: |
@@ -92,6 +98,12 @@ jobs:
           node-version: '24'
       - name: Test native host and real ephemeral Windows Credential Manager round-trip
         run: node --test native-host/tests/*.test.cjs
+      - name: Set up Python for bounded AUTO-AGENT controller tests
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test bounded AUTO-AGENT owner/App-bot continuation policy
+        run: python -m unittest discover -s tools -p "test_auto_agent_autocontinue.py" -v
 
       - name: Build pinned Windows Node SEA native host
         shell: pwsh

@@ -82,6 +82,9 @@ test('error response contains an allowlisted code only, never diagnostic or secr
     protocolVersion: 1, requestId: REQUEST_ID, ok: false, code: 'CREDENTIALS_BLOCKED',
   });
   errorCode(() => makeErrorResponse(REQUEST_ID, 'private-token-value'), 'INVALID_REQUEST');
+  for (const code of ['WSL_UNAVAILABLE', 'CODEX_CONFIG_INVALID', 'CODEX_EXEC_TIMEOUT', 'CODEX_EXEC_FAILED', 'CODEX_OUTPUT_INVALID', 'REVIEW_BUNDLE_INVALID', 'REVIEW_BUNDLE_UNAVAILABLE']) {
+    assert.equal(makeErrorResponse(REQUEST_ID, code).code, code);
+  }
 });
 test('health response exposes only non-secret readiness booleans', () => {
   assert.deepEqual(makeHealthResponse(REQUEST_ID, {
@@ -95,6 +98,8 @@ test('review result echoes exact issue/PR/head pin and bounded evidence referenc
   const req = request('review_mission', { issueNumber: 37, pullRequestNumber: 39, headSha: HEAD_SHA, reviewCycle: 1 });
   const response = makeReviewResponse(req, {
     outcome: 'NEEDS_CHANGES', summary: 'One test fixture needs an explicit error assertion.',
+    commentUrl: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001',
+    resumeMarkerPosted: true, alreadyPublished: false,
     findings: [{ code: 'missing_negative_test', severity: 'medium',
       file: 'native-host/tests/example.test.cjs',
       evidenceRef: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/39' }],
@@ -103,10 +108,13 @@ test('review result echoes exact issue/PR/head pin and bounded evidence referenc
   assert.equal(response.result.pullRequestNumber, 39);
   assert.equal(response.result.headSha, HEAD_SHA);
   assert.equal(response.result.outcome, 'NEEDS_CHANGES');
+  assert.equal(response.result.resumeMarkerPosted, true);
+  assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
+  assert.equal(response.result.alreadyPublished, false);
 });
 test('review result rejects path traversal, non-GitHub evidence URL and excess findings', () => {
   const req = request('review_mission', { issueNumber: 37, pullRequestNumber: 39, headSha: HEAD_SHA, reviewCycle: 1 });
-  const base = { outcome: 'PASS', summary: 'Verified.', findings: [] };
+  const base = { outcome: 'PASS', summary: 'Verified.', findings: [], commentUrl: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001', resumeMarkerPosted: false, alreadyPublished: false };
   errorCode(() => makeReviewResponse(req, { ...base, findings: [{
     code: 'unsafe_path', severity: 'high', file: '../secret.txt', evidenceRef: null }] }), 'INVALID_REQUEST');
   errorCode(() => makeReviewResponse(req, { ...base, findings: [{

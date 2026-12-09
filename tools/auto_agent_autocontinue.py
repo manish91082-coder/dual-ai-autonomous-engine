@@ -85,9 +85,25 @@ def should_continue(
         return False, "per_run_dispatch_lock_required", None
     if any(config.get(flag) is not False for flag in ("auto_send", "auto_merge", "auto_deploy")):
         return False, "forbidden_automatic_action_enabled", None
-    if actor not in {owner, OWNER_BOT}:
-        return False, "actor_not_authorized", None
     user = issue.get("user") if isinstance(issue.get("user"), dict) else {}
+    if actor not in {owner, OWNER_BOT}:
+        app_bot = os.environ.get("DUAL_AI_STUDIO_APP_BOT_LOGIN", "")
+        event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+        comment_login = os.environ.get("GITHUB_COMMENT_LOGIN", "")
+        comment_type = os.environ.get("GITHUB_COMMENT_TYPE", "")
+        comment_body = os.environ.get("GITHUB_COMMENT_BODY", "")
+        issue_number = issue.get("number")
+        app_bot_valid = bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}\[bot\]", app_bot))
+        marker_pattern = (
+            rf"^<!-- AUTO-AGENT-RESUME -->\s*"
+            rf"<!-- DUAL-AI-CODEX-REVIEW:{issue_number}:[1-9][0-9]*:[0-9a-f]{{40}}:[12] -->"
+        )
+        if not (
+            app_bot_valid and actor == app_bot and event_name == "issue_comment" and
+            comment_login == app_bot and comment_type == "Bot" and
+            re.match(marker_pattern, comment_body)
+        ):
+            return False, "actor_not_authorized", None
     if user.get("login") != owner or not str(issue.get("title", "")).startswith("[AUTO-ENG]"):
         return False, "issue_not_owner_auto_eng", None
     if issue.get("state") != "open":

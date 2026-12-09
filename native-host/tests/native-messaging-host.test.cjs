@@ -53,7 +53,7 @@ test('health defaults to false readiness until real adapters are configured', as
     requestId: ID1,
     ok: true,
     result: {
-      hostVersion: '0.1.0',
+      hostVersion: '0.2.0',
       githubAuthReady: false,
       codexAuthReady: false,
     },
@@ -123,6 +123,9 @@ test('configured review adapter returns a result pinned to exact issue, PR and S
       return {
         outcome: 'NEEDS_CHANGES',
         summary: 'One evidence-backed issue needs correction.',
+        commentUrl: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001',
+        resumeMarkerPosted: true,
+        alreadyPublished: false,
         findings: [{
           code: 'missing_test',
           severity: 'medium',
@@ -137,6 +140,11 @@ test('configured review adapter returns a result pinned to exact issue, PR and S
   assert.equal(response.result.issueNumber, 37);
   assert.equal(response.result.pullRequestNumber, 43);
   assert.equal(response.result.headSha, SHA);
+  assert.equal(response.result.resumeMarkerPosted, true);
+  assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
+  assert.equal(response.result.alreadyPublished, false);
+  assert.equal(response.result.resumeMarkerPosted, true);
+  assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
 });
 
 test('handler errors are redacted and never serialize private error details', async () => {
@@ -175,7 +183,7 @@ test('oversized frame header fails closed and does not invoke a handler', async 
   const responses = await runHost([header], {
     getHealth: async () => {
       called = true;
-      return { hostVersion: '0.1.0', githubAuthReady: false, codexAuthReady: false };
+      return { hostVersion: '0.2.0', githubAuthReady: false, codexAuthReady: false };
     },
   });
   assert.equal(responses.length, 1);
@@ -191,7 +199,7 @@ test('handler results are serialized in request order even when the first handle
       started.push('start');
       if (started.length === 1) await new Promise(resolve => setTimeout(resolve, 25));
       started.push('finish');
-      return { hostVersion: '0.1.0', githubAuthReady: false, codexAuthReady: false };
+      return { hostVersion: '0.2.0', githubAuthReady: false, codexAuthReady: false };
     },
   });
   assert.deepEqual(responses.map(item => item.requestId), [ID1, ID2]);
