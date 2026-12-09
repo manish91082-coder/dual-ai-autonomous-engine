@@ -7,6 +7,7 @@ const { createGitHubReviewBundleLoader } = require('./github-review-bundle-loade
 const { createCodexWslReviewAdapter } = require('./codex-wsl-review-adapter.cjs');
 const { createGitHubReviewCommentPublisher } = require('./github-review-comment-publisher.cjs');
 const { createNativeMessagingHost } = require('./native-messaging-host.cjs');
+const { createCodexWslAuthProbe } = require('./codex-auth-probe.cjs');
 
 const HOST_VERSION = '0.2.0';
 const REPOSITORY = Object.freeze({ owner: 'manish91082-coder', name: 'dual-ai-autonomous-engine' });
@@ -84,6 +85,12 @@ function createGoalOnceRuntime(options = {}) {
     env: options.env,
     now: options.now,
   });
+  const codexAuthProbe = options.codexAuthProbe || createCodexWslAuthProbe({
+    distribution: config.wslDistribution,
+    codexPath: config.codexPath,
+    wslExe: options.wslExe,
+    spawnSyncImpl: options.spawnSyncImpl,
+  });
   const publisher = options.publisher || createGitHubReviewCommentPublisher({
     tokenProvider,
     appBotLogin: config.appBotLogin,
@@ -96,6 +103,9 @@ function createGoalOnceRuntime(options = {}) {
     // credentials must never consume a ChatGPT-plan review allowance.
     try { await tokenProvider.getInstallationToken(); }
     catch { fail('CREDENTIALS_BLOCKED'); }
+    let codexReady = false;
+    try { codexReady = (await codexAuthProbe()) === true; } catch {}
+    if (!codexReady) fail('CODEX_AUTH_BLOCKED');
     let report;
     try {
       report = await codexAdapter.reviewMission(payload);
@@ -134,9 +144,7 @@ function createGoalOnceRuntime(options = {}) {
       githubAuthReady = true;
     } catch {}
     let codexAuthReady = false;
-    if (typeof options.codexAuthProbe === 'function') {
-      try { codexAuthReady = (await options.codexAuthProbe()) === true; } catch {}
-    }
+    try { codexAuthReady = (await codexAuthProbe()) === true; } catch {}
     return {
       hostVersion: HOST_VERSION,
       githubAuthReady,
