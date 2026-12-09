@@ -1,12 +1,12 @@
 # Dual AI Studio
 
-**A Chrome-first Dual Intelligence Engineering Ecosystem.** Dual AI Studio connects a browser cockpit, an interactive ChatGPT Go architect/reviewer, bounded NVIDIA Nemotron engineering, and GitHub-hosted execution into one evidence-backed workflow.
+**A Chrome-first, goal-once Dual Intelligence Engineering Ecosystem.** Dual AI Studio connects its browser cockpit, bounded NVIDIA Nemotron engineering, a ChatGPT-plan-backed local Codex reviewer, and GitHub orchestration into one evidence-backed workflow.
 
 The **Chrome Manifest V3 extension is the primary user-facing cockpit**. GitHub is the durable coordination and project-memory plane, not the product's only interface.
 
 ## Product goal
 
-A user provides a goal from the existing Chrome extension and/or the signed-in ChatGPT Go tab. Dual AI Studio then carries that goal through a controlled, auditable engineering loop:
+A user submits one public-safe goal from the existing Chrome extension. After the one-time local Codex bootstrap, Dual AI Studio carries that goal through a controlled, auditable engineering loop without per-step ChatGPT Send or manual reply-import clicks:
 
 1. Capture the goal and deliberately selected context in the browser.
 2. Write a public-safe GitHub Issue with a machine-readable contract and acceptance criteria.
@@ -15,9 +15,9 @@ A user provides a goal from the existing Chrome extension and/or the signed-in C
 5. Verify the proposed changes on a fresh runner that receives no model secret.
 6. Ask NVIDIA Nemotron Ultra to independently review the acceptance criteria.
 7. Open an evidence-backed Draft PR when the contract is satisfied.
-8. Bring the proposed result back to the active ChatGPT Go session for critique and controlled feedback/resume.
-9. Surface progress, blockers, errors and proof in the Chrome cockpit.
-10. Keep final merge and production deployment under explicit human approval.
+8. Ask the local Codex CLI, authenticated with the user's ChatGPT Go account, to review the exact Draft PR/mission evidence in a read-only scratch workspace.
+9. If Codex reports eligible changes, post structured feedback to the GitHub Issue and resume the existing bounded Nemotron workflow automatically.
+10. Surface Nemotron/Codex status, blockers, errors and evidence in the Chrome cockpit; keep final merge and production deployment under explicit human approval.
 
 **Definition of done:** one real public-safe goal completes this browser-to-Draft-PR-to-review loop, with preserved extension identity/workspace, independent verification, visible evidence and human-controlled final approval. A green CI check, a receiver trigger, a connected badge or a model response by itself is not product completion.
 
@@ -26,14 +26,27 @@ A user provides a goal from the existing Chrome extension and/or the signed-in C
 | Component | Responsibility |
 |---|---|
 | Chrome Manifest V3 extension | Primary cockpit: browser interaction, connection status, controlled context handoff, model controls, GitHub mission/status and visible results |
-| ChatGPT Go | Interactive architect, researcher, specification author, critic and review partner in the signed-in session |
+| ChatGPT Go / Codex CLI | Plan-backed local Codex reviewer, using the owner's existing ChatGPT Go sign-in and usage allowance |
 | NVIDIA Nemotron | Bounded mission triage and implementation worker in GitHub Actions |
 | NVIDIA Nemotron Ultra | Independent high-reasoning review against acceptance criteria and evidence |
 | GitHub | Shared durable coordination plane: issues/contracts, comments, branches, commits, mission state, run history, evidence and Draft PRs |
 | GitHub Actions | Ephemeral execution, bounded automation and fresh secret-free verification |
 
-ChatGPT Go is an interactive session in this design, **not** an unattended background/API worker. No OPENAI_API_KEY, extra OpenAI API spend or paid model fallback is required. The browser extension does not silently submit messages or approve production actions.
+**Automation design:** use the official Codex CLI local client signed in to the user's existing ChatGPT Go account. This is not the same as driving the dual ai studio 6 ChatGPT web transcript; it is a separate supported Codex client using the ChatGPT plan's Codex allowance. No OPENAI_API_KEY, OpenAI Platform API billing or paid fallback is used. Codex quota limits apply. The extension does not scrape ChatGPT web pages or auto-send browser messages.
 
+## Goal-once automation target (tracked by Issue #37)
+
+**Target experience:** enter one goal and submit once in the extension Autonomous mode. Thereafter GitHub/Nemotron and local ChatGPT-plan Codex review run without manual ChatGPT Send, Import latest reply or per-step status clicks.
+
+- Existing GitHub Actions remains the Nemotron build + fresh secret-free verification + Nemotron Ultra reviewer + Draft PR execution plane.
+- A new, one-time-installed Chrome Native Messaging host will let the MV3 service worker invoke a bounded local Codex CLI review in the user's existing WSL environment.
+- Codex CLI signs in once with the owner's ChatGPT Go account. `codex exec` returns schema-validated review output. The Codex process is read-only and receives only public-safe issue/PR diff and test/review evidence.
+- The extension retains its existing GitHub token in trusted local extension storage and posts Codex's sanitized structured result to the Issue. The Native Messaging host never receives the GitHub PAT, NVIDIA key or browser transcript.
+- Eligible `NEEDS_CHANGES` results can trigger the existing bounded AUTO-AGENT resume contract. Codex review is capped at two cycles per mission; Go quota exhaustion pauses, with no API-key or paid-model fallback.
+- The Codex host is event-driven, not an always-on local server. Chrome and the PC must be running for local Codex review; if offline, the review remains pending until the local host is available. Nemotron's GitHub-hosted jobs can continue independently.
+- Do not register a persistent self-hosted runner to this public repository. Do not place ChatGPT OAuth cache in GitHub, Issues, Actions secrets, artifacts or commits.
+- This architecture is **planned, not shipped** in v2.3.0. The current web bridge's manual Send/import actions remain available as legacy interactive functions but are not the desired automated mission path.
+- After the one-time bootstrap, owner approval remains required only for final merge/production deployment, not for intermediate AI handoffs.
 ## Repository map
 
 | Path | Purpose |
