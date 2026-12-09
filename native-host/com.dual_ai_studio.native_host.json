@@ -1,0 +1,9 @@
+{
+  "name": "com.dual_ai_studio.native_host",
+  "description": "Dual AI Studio Native Messaging Host",
+  "path": "dual-ai-studio-native-host.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/"
+  ]
+}

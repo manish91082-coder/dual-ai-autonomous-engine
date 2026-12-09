@@ -92,3 +92,18 @@ jobs:
           node-version: '24'
       - name: Test native host and real ephemeral Windows Credential Manager round-trip
         run: node --test native-host/tests/*.test.cjs
+
+      - name: Build pinned Windows Node SEA native host
+        shell: pwsh
+        run: ./native-host/build-windows-sea.ps1 -OutputDirectory "$env:RUNNER_TEMP/dual-ai-studio-native-host"
+      - name: Smoke-test packaged Windows native host executable
+        shell: pwsh
+        run: node native-host/tests/windows-sea-smoke.cjs "$env:RUNNER_TEMP/dual-ai-studio-native-host/dual-ai-studio-native-host.exe"
+      - name: Package Windows SEA host artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dual-ai-studio-native-host-windows-x64
+          path: ${{ runner.temp }}/dual-ai-studio-native-host/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 9
