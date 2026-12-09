@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.94
+> **Version:** 1.0.95
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2442,5 +2442,60 @@ Start test-first, without altering v2.3.0 runtime:
 - Only after exact-head CI success and review should PR #43 be marked Ready. Do not merge automatically; this checkpoint keeps it Draft.
 
 | 2026-12-09 | Reviewed Draft PR #43 code after initial CI success. Found a weak invalid-UTF8 fixture whose too-short length header prevented decoder coverage; corrected it to a valid two-byte malformed UTF-8 sequence. Added slow Writable/backpressure test ensuring response order. PR head updated to `bba6e6c830423acebbd34991b511df120cbb5991`; new Ubuntu/Windows validation runs #48320421832/#48320421925 queued. No merge pending exact-head CI. Master Continuity v1.0.94. |
+
+
+## 37. Native Messaging stdio runtime merged; next Windows SEA executable/installer (2026-12-09, v1.0.95)
+
+### Current main
+
+- `main` HEAD: [`d622c82d426e3761bb9cd3708a9c5a6053d839ae`](https://github.com/manish91082-coder/dual-ai-autonomous-engine/commit/d622c82d426e3761bb9cd3708a9c5a6053d839ae).
+- PR #43 merged; canonical issues #9 and #37 remain OPEN.
+- Exact-head PR CI [#48320421832](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48320421832) SUCCESS on head `bba6e6c830423acebbd34991b511df120cbb5991`; both Linux validation and Windows `test-windows-credential-store` jobs passed.
+- Post-merge main source-validation [#48320726099](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48320726099) SUCCESS on merge SHA.
+
+### PR #43 completed
+
+- Added `native-host/native-messaging-host.cjs` stdio runtime, 14 tests and `native-host/README.md`.
+- Runtime parses 4-byte LE frames through the merged 128 KiB protocol, supports fragmented/multiple input frames and serialized response order, uses the replay/freshness guard and redacted status-only errors.
+- Default health readiness is false until real adapters are configured. Missing Codex adapter returns `REVIEW_BLOCKED`; no fake PASS.
+- Code review found and fixed a weak UTF-8 negative test (too-short header was rejected before UTF-8 decoder). The corrected fixture reaches strict UTF-8 decoding. Added slow-Writable output backpressure test.
+- PR #43 merged as `d622c82d426e3761bb9cd3708a9c5a6053d839ae`.
+
+### Cumulative Issue #37 foundations
+
+| PR | Deliverable | Evidence |
+|---|---|---|
+| #38 | v2.3.0 credential baseline; PAT remains stored/reused, session NVIDIA key clears on update; 4 new / 36 combined tests | merged `76cf8ebc`; main #48311800847 SUCCESS |
+| #39 | pure GitHub App RS256 token provider; repo scoping, 5-min refresh, dedupe, redacted failures | 16/16 tests; merged `56a117d7`; main/trusted #48313273757/#48313273864 SUCCESS |
+| #40 | strict Native Messaging protocol/framing/schema/replay | 15/15 tests; merged `5030ca79`; main/trusted #48314303797/#48314303636 SUCCESS |
+| #41 | Windows Credential Manager adapter using CredRead/Write/Delete; real ephemeral Windows round-trip | merged `dfc28a3c`; cold 5-second cleanup timeout later fixed by #42 |
+| #42 | bounded 20-second Windows cold-start timeout | merged `9f428ad6`; Linux+Windows PR #48316399729 SUCCESS; main #48318534003 SUCCESS |
+| #43 | fail-closed stdio Native Messaging runtime; 14 tests | merged `d622c82d`; exact-head Linux+Windows #48320421832 SUCCESS; main #48320726099 SUCCESS |
+
+### Next exact step: Windows native executable/package and installer
+
+Official Chrome Native Messaging requires a host manifest with `name`, `description`, executable `path`, `type: stdio` and exact no-wildcard `allowed_origins`; on Windows Chrome reads the host manifest path from a current-user or machine registry key. Chrome supplies the caller extension origin as a host command-line argument. See [Chrome Native Messaging docs](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging).
+
+Official Node v24 SEA workflow uses `--experimental-sea-config`, an exact same-version Node binary and an injector such as `postject`; the single-file entry must be bundled because file-based `require()` is not available in the embedded main script. Build and inject on Windows, remove/handle the original Authenticode signature as documented, verify binary version/hash, then smoke test. See [Node v24.22.2 SEA docs](https://nodejs.org/download/release/v24.22.2/docs/api/single-executable-applications.html) and [Node postject instructions](https://github.com/nodejs/postject).
+
+Implementation tasks:
+1. Add a dedicated CommonJS SEA entrypoint that validates the first caller-origin argument equals exactly `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/` and accepts only Chrome's optional bounded `--parent-window=<decimal>` argument. Reject unexpected args and never use them as executable/command paths.
+2. Bundle host runtime + protocol + required modules with pinned esbuild; create Node v24 Windows x64 SEA using pinned Node version, pinned postject version and reproducible hashes. Do not ship a second unverified runtime download.
+3. Add a manifest template with fixed host name such as `com.dual_ai_studio.native_host`, stdio transport and exact extension origin. Installer substitutes/sets the verified absolute `path` to the generated EXE; no wildcard origin.
+4. Add an idempotent current-user installer/uninstaller. Register only `HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.dual_ai_studio.native_host`; back up any prior manifest/registry value before replacement; uninstall removes only this host registration and its own files, never Codex credentials, GitHub PAT or Chrome workspaces.
+5. Windows CI: build SEA, verify executable exists and hash, launch the EXE with exact extension origin and test `health` request/response over binary stdin/stdout; launch with wrong origin and assert fail closed; execute install/uninstall against an isolated test registry key; ensure stdout contains framed JSON only, stderr has no secrets.
+6. Only after packaging/installer passes, implement fixed Codex WSL adapter, then extension `nativeMessaging` permission/worker/alarm integration as a same-ID-preserving v2.4.0 candidate.
+
+### Remaining major gates
+
+- Windows native executable, manifest, per-user install/uninstall/rollback: pending.
+- Codex CLI local WSL read-only adapter, auth/usage/quota states: pending.
+- Extension background mission polling and native bridge, credential broker wiring: pending.
+- GitHub automatic structured Codex feedback and bounded AUTO-AGENT resume: pending.
+- Same-ID v2.4.0 candidate, backup/rollback and fresh goal-once public-safe mission E2E: pending.
+
+- Keep installed v2.3.0 unchanged. No App private key provisioned, no PAT rotated, no Codex login, no user registry/Chrome modified, no NVIDIA/Codex inference. `live_chrome_verified=false`.
+
+| 2026-12-09 | PR #43 merged as `d622c82d426e3761bb9cd3708a9c5a6053d839ae`; exact-head CI #48320421832 passed on Linux and Windows; post-merge main validation #48320726099 SUCCESS. Added/merged fail-closed stdio Native Messaging host runtime plus 14 tests. Reviewed UTF-8 negative test and corrected it; added backpressure ordering coverage. Updated Issues #37/#9. Next is a pinned Node v24 Windows SEA executable, exact-origin Chrome host manifest and idempotent HKCU installer/uninstaller, followed by Codex WSL adapter and v2.4.0 extension integration. Current installed v2.3.0 and credentials unchanged. Master Continuity v1.0.95. |
 
 **End of canonical master continuity record.**
