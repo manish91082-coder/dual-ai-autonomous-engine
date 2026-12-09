@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.89
+> **Version:** 1.0.90
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2173,5 +2173,64 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep Issue #9 and Issue #37 open. Keep `live_chrome_verified=false`. Do not ask the owner to re-enter current credentials merely to continue design/implementation. Any bootstrap operation will be a one-time, clearly scoped setup, followed by automated reuse.
 
 | 2026-12-09 | Owner explicitly required no repeated keys/tokens/setup after one goal and rules submission until completion. Audited current extension docs: GitHub PAT is local Chrome-profile data; browser NVIDIA key is in chrome.storage.session and can clear on restart; autonomous Nemotron Actions use the separately configured NVIDIA_API_KEY repository secret. Codex official auth docs confirm local cached sign-in and automatic token refresh. Added durable credential lifecycle: one-time repo-only GitHub App installation/private key in Windows Credential Manager, auto-renewed one-hour installation tokens, persistent Actions NVIDIA secret reuse, Codex local credential cache/refresh, credential health preflight, pause-on-real-revocation/quota and restart acceptance tests. Updated Issues #9/#37 and README/ACTIONS-SETUP/extension README. This is a v2.4.0+ implementation requirement, not current runtime behavior. No credentials requested, read, rotated or moved. | Pre-update main `8703de1b4fb9bdcb23f45f2a07f63a9deec7212b`. Master Continuity v1.0.89. |
+
+
+## 32. Credential lifecycle baseline tests merged and post-merge CI green (2026-12-09, v1.0.90)
+
+### Implementation completed
+
+- Created [Draft PR #38](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/38) on branch `test/issue-37-credential-lifecycle-baseline`.
+- Added `extension/tests/credential-lifecycle-baseline.test.cjs`, a Node VM harness that executes the exact materialized v2.3.0 `background.js` against mocked Chrome storage/runtime and GitHub fetch responses.
+- Wired the test into `extension/validate-v2.3.0.mjs`; the existing source validation now requires the test file, scans it for credential patterns, and executes it against the exact reconstructed source.
+- PR #38 was marked Ready after its CI passed, then squash-merged as [commit 76cf8ebc574d43e8c90ec3516c3d41859bd960ea](https://github.com/manish91082-coder/dual-ai-autonomous-engine/commit/76cf8ebc574d43e8c90ec3516c3d41859bd960ea).
+
+### Tests and evidence
+
+- New credential baseline tests: 4/4 PASS locally.
+- Combined v2.3.0 existing runtime/control tests + new credential tests: 36/36 PASS locally.
+- PR source validation [Run #48311537053](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48311537053): SUCCESS.
+- Post-merge main source validation [Run #48311800847](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48311800847): SUCCESS on merge SHA `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`. Exact v2.2.6/v2.3.0 reconstruction, source/privacy checks, new baseline test, existing regressions and artifacts all passed.
+
+### Exact facts now protected by CI
+
+1. v2.3.0 manifest does not yet include `nativeMessaging`; this release is still the legacy interactive/partial-autonomy release, not the goal-once Codex runtime.
+2. Existing GitHub PAT is persisted in `chrome.storage.local`; `SAVE_GITHUB_CONFIG` reuses the existing PAT when the token input is blank; update handler does not remove the saved PAT; startup handler does not remove it.
+3. The v2.3.0 update handler explicitly clears direct NVIDIA keys from `chrome.storage.session`. Chrome also clears session storage on restart/reload. This browser-side key is therefore not durable and must not be a dependency of autonomous GitHub Actions missions.
+4. Autonomous Nemotron jobs use the separate GitHub Actions repository secret `NVIDIA_API_KEY`; this secret value was not read. It is reused by eligible jobs without re-entering it per mission.
+5. The tests use sentinel strings only; no real PAT, NVIDIA key, Codex auth, private key or API secret was accessed.
+
+### Issues and trackers updated
+
+- [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37): marked the credential baseline test milestone complete and established the next implementation gate.
+- [Issue #9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9): added 4/4 baseline tests, 36/36 combined tests, post-merge CI evidence and link to next gate.
+- PR #38 is merged; no open implementation PR created yet.
+
+### Next work — continue Issue #37 at pure Node GitHub App token provider
+
+Start test-first, without altering v2.3.0 runtime:
+
+1. Implement a pure Node `GitHubAppTokenProvider` interface for the future Native Messaging host. Private key comes only from an injected OS credential-store adapter; never through extension messages or GitHub.
+2. Unit-test RS256 JWT claim generation, short-lived App JWT, repository-only installation token request, minimum `issues:write` permission, returned expiry validation, token cache reuse before the safety window, automatic refresh at/inside the window, and concurrent request deduplication.
+3. Test missing private key, revoked app/installation, HTTP 401/403, network failure and malformed/expired token response. All errors must be redacted/status-only; no token/private key in logs, status or serialized response.
+4. Only after pure provider tests pass, build the Windows Credential Manager adapter, Native Messaging host/protocol, and extension service-worker integration. Then test restart, short-lived token renewal, Codex auth reuse, NVIDIA Actions-secret reuse, queued offline review and no-per-mission prompt behavior.
+5. Preserve the existing v2.3.0 PAT until GitHub App migration passes all current workflows; do not rotate or delete it prematurely.
+6. Produce a same-ID-preserving v2.4.0 candidate with backup/rollback plan. Do not install or reload the owner's live extension until review and owner-controlled upgrade.
+
+### Current project state (truthful)
+
+| Component | Status |
+|---|---|
+| v2.3.0 baseline credential regression test | Merged and post-merge CI PASS |
+| Existing GitHub PAT preservation/reuse | Verified in current source tests |
+| Browser NVIDIA session-key durability | Known limitation, not required by GitHub Actions path |
+| GitHub Actions NVIDIA secret reuse | Existing workflow design, actual secret not read |
+| GitHub App key in Windows Credential Manager + token auto-renewal | Not implemented |
+| Codex Go auth bootstrap/refresh integration | Codex client supports cached login; local bootstrap and extension integration pending |
+| Native Messaging host/protocol | Not implemented |
+| Extension background automatic mission polling/feedback | Not implemented |
+| Fresh public-safe goal-once mission | Not started |
+- Keep Issue #9 and Issue #37 open; keep `live_chrome_verified=false`. No credentials were requested, read, rotated, moved or re-provisioned. No NVIDIA/Codex model inference was used.
+
+| 2026-12-09 | PR #38 merged (test-only) as `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`. New 4/4 credential baseline tests and combined 36/36 local tests passed. CI PR run #48311537053 SUCCESS and post-merge main run #48311800847 SUCCESS. Updated Issues #9/#37. Next task is test-first pure Node GitHub App installation-token provider for the Native Messaging host; no runtime code/credentials changed. | Main before merge `2199f7bedc31be27bf836910796fa8d0df319b97`; merged main `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`. Master Continuity v1.0.90. |
 
 **End of canonical master continuity record.**
