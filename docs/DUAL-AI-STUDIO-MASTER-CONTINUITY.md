@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.88
+> **Version:** 1.0.89
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2100,5 +2100,78 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Do not import history or latest reply again. Do not create a mission, invoke NVIDIA inference, post an Ultra marker, operate/reload Chrome, alter credentials, review/merge PRs or deploy.
 - Next engineering work is implementation under Issue #37, beginning with the fixed Native Messaging protocol/schema and security tests, then host/WSL launcher, service-worker integration and bounded alarm polling. First prove the no-inference smoke test before any fresh model-consuming mission.
 - The v2.2.6 maintenance branch's latest head/run must be re-queried before making any claim about its current CI state.
+
+
+## 30. Non-repeating credentials and rules: one-time setup, automatic reuse/renewal (2026-12-09, v1.0.89)
+
+### Product requirement
+
+- After one-time bootstrap and one goal/rules submission, no per-mission or ordinary restart manual operations: no repeated GitHub token paste, NVIDIA key paste, Codex login, rules/context re-entry, manual ChatGPT Send/import, manual issue-comment feedback or per-step refresh.
+- This means **zero repeated setup during normal operation**, not an unsafe guarantee that credentials can never expire/revoke or usage quotas can never run out. Genuine revocation, compromise, lost local credential store or exhausted plan quota pauses safely and reports one redacted actionable state.
+- Project goal, rules, security boundaries and acceptance criteria are canonical in the GitHub [Product Issue #9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9), [automation Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37) and this Master Continuity. Missions inherit these automatically; the owner does not paste them each time.
+
+### Current v2.3.0 credentials: preserve, do not re-enter routinely
+
+- Current extension documentation records the existing repository-scoped GitHub fine-grained PAT as local Chrome-profile data. Preserve the current working token during compatibility; do not ask the owner to paste it again, rotate it or reset Chrome profile data without a concrete auth failure.
+- Current extension documentation records the optional direct-NVIDIA browser key in `chrome.storage.session`, which can be cleared on browser restart/reload. This is a real v2.3.0 limitation for the optional interactive NVIDIA-only UI; it must **not** gate the goal-once autonomous mission path.
+- Autonomous Nemotron Actions use the existing repository secret `NVIDIA_API_KEY`, configured once in GitHub repository settings and injected by GitHub for eligible workflow jobs. The browser NVIDIA key is not the same credential. No per-run/per-mission re-entry is required for the Actions path.
+- Do not ask for any credential in chat, public issue, comment, README, repository file, artifact or log.
+
+### Target v2.4.0+ durable credential architecture
+
+**GitHub:**
+- Migrate away from routine PAT use to a repository-only GitHub App installation. One-time owner bootstrap: create/install the app only on `manish91082-coder/dual-ai-autonomous-engine`, grant minimum permissions derived from actual REST endpoints, and provision the App private key once into Windows Credential Manager through the reviewed Native Messaging installer.
+- Native host reads the App private key only from the OS credential store, signs short-lived App JWTs and mints repository-scoped installation access tokens. GitHub App installation tokens expire after one hour; the host caches them until near expiry and silently renews. The extension receives only a short-lived scoped token in memory as needed; it is never persisted in Chrome storage or logged.
+- App private keys do not automatically expire, but they remain highly sensitive and must be revoked/rotated on compromise or planned security rotation. If the app installation is revoked, the key is lost, or permissions change, pause once and request re-provisioning. Do not loop prompts.
+- Preserve the current PAT until App integration passes all API/mission tests. Revoke it only after confirming no v2.3.0 compatibility path or other approved workflow still depends on it.
+
+**NVIDIA:**
+- All autonomous Nemotron work uses the existing GitHub Actions `NVIDIA_API_KEY` repository secret, reused automatically by the workflow. This is provisioned once; rotate only if compromised/revoked or NVIDIA reports invalid credentials.
+- Do not use the transient v2.3.0 browser key for autonomous missions. If an optional direct/local NVIDIA feature remains in v2.4.0, its key must be stored in the OS-protected credential broker and used only via a fixed allowlisted native action; the raw key must never return to the extension or appear in project data.
+
+**ChatGPT Go / Codex:**
+- Sign in once to local Codex CLI with the existing ChatGPT Go account. Prefer the supported OS credential store/keyring. If unavailable, retain the protected local Codex auth cache with strict OS file permissions. Never move Codex auth to GitHub/extension storage.
+- OpenAI documents that Codex login is cached locally and ChatGPT session tokens are refreshed automatically during use before expiry. Explicit logout, account revocation or deleting local auth requires one re-login; routine refresh does not.
+- ChatGPT Go includes Codex CLI but not Codex Cloud; plan limits still apply. Quota exhaustion sets `PAUSED_CODEX_QUOTA` and waits; never ask for a new API key or fall back to paid OpenAI API/model.
+
+### One-time bootstrap and per-mission behavior
+
+1. One-time bootstrap validates GitHub App installation/key presence, existing NVIDIA Actions secret presence (without reading its value), and Codex ChatGPT sign-in. All readiness checks are boolean/status-only.
+2. On each mission, automatically load the canonical goal/rules, renew any expiring GitHub installation token, verify NVIDIA Actions-secret presence through workflow outcome and confirm Codex auth health. Do not display or log secret values.
+3. After Windows/Chrome restart, rebuild only ephemeral in-memory tokens from the protected credential broker. Durable credentials remain in OS credential storage or GitHub repository secrets. Mission state remains in GitHub.
+4. No manual per-step UI clicks, key/token paste, ChatGPT Send/import, issue-comment feedback or repeated goal/rules entry. If Chrome/PC is offline when local Codex review is due, leave review queued and resume once the Native Messaging host is online.
+5. Genuine auth revocation/loss/compromise produces one paused state such as `CREDENTIALS_BLOCKED` or `PAUSED_CODEX_AUTH`; Codex quota exhaustion produces `PAUSED_CODEX_QUOTA`. No endless retry, silent permission expansion or paid fallback.
+
+### Credential and continuity acceptance tests
+
+- Restart Chrome and Windows. Existing mission status is recovered; GitHub App installation access token is automatically re-minted; NVIDIA Actions job still uses the configured repo secret; Codex CLI resumes with cached ChatGPT Go auth without manual sign-in.
+- Let a GitHub App installation token expire; the credential broker silently mints a new one and an approved repository API operation succeeds.
+- Verify no long-lived credential appears in extension storage, Native Messaging request/response, Issues, PR comments, logs, artifacts or Git commits. Only a time-limited, repository-scoped GitHub installation token may briefly exist in extension memory.
+- Simulate missing/revoked GitHub App install, missing NVIDIA Actions secret, revoked Codex auth and Codex quota exhaustion. Each pauses once with a redacted status and no secret disclosure or infinite retries.
+- Verify project goal/rules are inherited from Issue #9/#37 and continuity without owner re-entry.
+- Preserve v2.3.0 extension identity/workspaces and existing PAT compatibility until v2.4.0 migration is approved and passes regression tests.
+
+### GitHub documentation and issue updates
+
+- Updated [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37) with the full credential lifecycle design, GitHub App token renewal, NVIDIA Actions-secret separation, Codex auth refresh, preflight states and restart/quota/revocation tests.
+- Updated [Issue #9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9) with the non-repeating credential/rules requirement as a mandatory goal-once acceptance gate.
+- Updated root README, ACTIONS-SETUP and extension README with current v2.3.0 credential facts and target v2.4.0 behavior. Documentation commits: README `d79fdae9e2b945545534d3688284a1c4c2c2f9a6`, Actions setup `26c2e75db64a6007651578daa318057b85e76458`, extension README `cf2ba2d223ef42f44f9426b687da0f2fa9efa54a`, then credential-flow clarification commits README `7b669a1968bd2548803ae59eae92988453b11342`, Actions setup `bf7ae853397726f25f35e35d36095c1c07393956`, extension README `8703de1b4fb9bdcb23f45f2a07f63a9deec7212b`.
+- Current v2.3.0 runtime has **not** changed. No PAT was rotated, no key was requested, no Codex sign-in was run, no extension was reloaded and no credential was moved.
+
+### Current implementation status
+
+| Capability | State |
+|---|---|
+| Existing v2.3.0 GitHub PAT reuse during compatibility | Current documented behavior; preserve |
+| NVIDIA Actions secret reused by Nemotron jobs | Existing workflow model; secret value not read |
+| v2.3.0 browser NVIDIA key surviving restart | Not durable; stored in chrome.storage.session |
+| GitHub App private key in Windows Credential Manager + automatic one-hour token renewal | Planned under Issue #37; not implemented |
+| Codex cached sign-in and automatic refresh | Official Codex client capability; local one-time sign-in still pending |
+| End-to-end credential preflight/readiness dashboard | Planned under Issue #37; not implemented |
+| Zero repeated credential/rules setup after one-time bootstrap | Acceptance requirement; not yet proven |
+
+- Keep Issue #9 and Issue #37 open. Keep `live_chrome_verified=false`. Do not ask the owner to re-enter current credentials merely to continue design/implementation. Any bootstrap operation will be a one-time, clearly scoped setup, followed by automated reuse.
+
+| 2026-12-09 | Owner explicitly required no repeated keys/tokens/setup after one goal and rules submission until completion. Audited current extension docs: GitHub PAT is local Chrome-profile data; browser NVIDIA key is in chrome.storage.session and can clear on restart; autonomous Nemotron Actions use the separately configured NVIDIA_API_KEY repository secret. Codex official auth docs confirm local cached sign-in and automatic token refresh. Added durable credential lifecycle: one-time repo-only GitHub App installation/private key in Windows Credential Manager, auto-renewed one-hour installation tokens, persistent Actions NVIDIA secret reuse, Codex local credential cache/refresh, credential health preflight, pause-on-real-revocation/quota and restart acceptance tests. Updated Issues #9/#37 and README/ACTIONS-SETUP/extension README. This is a v2.4.0+ implementation requirement, not current runtime behavior. No credentials requested, read, rotated or moved. | Pre-update main `8703de1b4fb9bdcb23f45f2a07f63a9deec7212b`. Master Continuity v1.0.89. |
 
 **End of canonical master continuity record.**
