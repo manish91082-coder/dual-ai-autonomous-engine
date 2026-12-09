@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { PassThrough } = require('node:stream');
+const { PassThrough, Writable } = require('node:stream');
 const {
   encodeFrame,
   decodeFrame,
@@ -155,7 +155,7 @@ test('handler errors are redacted and never serialize private error details', as
 });
 
 test('invalid UTF-8 within a valid length-prefixed frame returns a redacted frame error', async () => {
-  const invalid = Buffer.from([1, 0, 0, 0, 0xff]);
+  const invalid = Buffer.from([2, 0, 0, 0, 0xc3, 0x28]);
   const [response] = await runHost([invalid]);
   assert.equal(response.ok, false);
   assert.equal(response.code, 'INVALID_FRAME');
@@ -196,6 +196,24 @@ test('handler results are serialized in request order even when the first handle
   });
   assert.deepEqual(responses.map(item => item.requestId), [ID1, ID2]);
   assert.deepEqual(started, ['start', 'finish', 'start', 'finish']);
+});
+
+
+test('output backpressure is respected while preserving response order', async () => {
+  const input = new PassThrough();
+  const received = [];
+  const output = new Writable({
+    highWaterMark: 1,
+    write(chunk, _encoding, callback) {
+      received.push(Buffer.from(chunk));
+      setTimeout(callback, 5);
+    },
+  });
+  const host = createNativeMessagingHost({ input, output, now: () => NOW });
+  input.end(Buffer.concat([encodeFrame(request(ID1)), encodeFrame(request(ID2))]));
+  await host.done;
+  const responses = decodeFrames(Buffer.concat(received));
+  assert.deepEqual(responses.map(item => item.requestId), [ID1, ID2]);
 });
 
 test('malformed JSON is answered safely and a following valid frame still works', async () => {
