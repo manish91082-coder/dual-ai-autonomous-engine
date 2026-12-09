@@ -46,7 +46,11 @@ function fakeAdapter({ bundleData = bundle(), output = report(), exitCode = 0, s
     env: { SystemRoot: 'C:\\Windows', USERPROFILE: 'C:\\Users\\Test', GITHUB_TOKEN: 'SHOULD_NOT_PASS', NVIDIA_API_KEY: 'SHOULD_NOT_PASS' },
     execFileSyncImpl(file, args, options) {
       calls.execFile.push({ file, args, options });
-      return args.at(-1);
+      const input = args.at(-1);
+      if (input.startsWith('/')) return input;
+      const drive = input[0].toLowerCase();
+      const rest = input.slice(2).replace(/\\/g, '/');
+      return '/mnt/' + drive + rest;
     },
     spawnImpl(file, args, options) {
       calls.spawn.push({ file, args, options });
