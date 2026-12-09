@@ -62,7 +62,7 @@ function fakeAdapter({ bundleData = bundle(), output = report(), exitCode = 0, s
       child.stdin.on('finish', () => {
         const outputIndex = args.indexOf('--output-last-message');
         if (exitCode === 0) {
-          fs.writeFileSync(args[outputIndex + 1], JSON.stringify(output));
+          fs.writeFileSync(wslToHostPath(args[outputIndex + 1]), JSON.stringify(output));
         }
         setTimeout(() => {
           if (stderr) child.stderr.write(stderr);
@@ -73,6 +73,11 @@ function fakeAdapter({ bundleData = bundle(), output = report(), exitCode = 0, s
     },
   });
   return { adapter, calls, tempRoot };
+}
+function wslToHostPath(value) {
+  const match = /^\\/mnt\\/([a-z])\\/(.*)$/i.exec(value);
+  if (!match) return value;
+  return match[1].toUpperCase() + ':\\\\' + match[2].replace(/\\//g, '\\\\');
 }
 function clean(testContext, tempRoot) {
   testContext.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
