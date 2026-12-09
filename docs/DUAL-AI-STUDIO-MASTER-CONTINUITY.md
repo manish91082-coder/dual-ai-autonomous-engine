@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.98
+> **Version:** 1.0.99
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2630,5 +2630,43 @@ Implementation tasks:
 - Issues #9 and #37 remain OPEN. `live_chrome_verified=false`. Do not request repeated keys/tokens; do not change current v2.3.0 credentials or installation.
 
 | 2026-12-09 | Opened Draft PR #45 for fail-closed per-user HKCU Native Messaging installer/uninstaller/rollback. Initial Windows CI found a PowerShell syntax defect in the installer ownership-marker validator and duplicate function blocks; repaired the marker SHA validation block and reduced the module to one canonical definition per function. Exact-head run #48329238855 SUCCESS on head `482f711b37b052b1cad11b5419a23109aca03fca`: Ubuntu source validation success; Windows 63/63 runtime/Credential Manager tests, SEA build, parser check, isolated HKCU install/idempotency/update/rollback/forced-failure/foreign-owner/tamper/uninstall tests, actual EXE origin smoke all pass. Downloaded artifact #16298620296, inspected exact 8 files, PE32+ AMD64 EXE, exact extension origin, build-info `NOT_REGISTERED`, all SHA256SUMS OK. PR #45 remains Draft/unmerged and package is not installed on owner PC. Updated Issues #37/#9. Master Continuity v1.0.98. |
+
+
+## 32. Resumed from owner screenshot: PR #45 exact-head installer acceptance confirmed; no live registration (2026-12-09, v1.0.99)
+
+### Fresh GitHub state read after the interrupted ChatGPT response
+
+- Canonical repository: `manish91082-coder/dual-ai-autonomous-engine`.
+- Main HEAD at audit time: `c824369eb1e4ae140e79c131c90d6359580cb4ef`.
+- Master Continuity before this checkpoint: v1.0.98; blob SHA `46e9d348646478aa9e95dc847ed42a5f9c2b7189`.
+- PR [#45](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/45), title `[DRAFT] Add fail-closed per-user HKCU Native Messaging installer`, remains OPEN, Draft=true, merged=false, mergeable=true, head `482f711b37b052b1cad11b5419a23109aca03fca`, 8 changed files, 18 commits, no submitted review yet.
+- Exact-head Actions run [#48329238855](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48329238855) is SUCCESS. Both `validate-extension-source` (Ubuntu) and `test-windows-credential-store` (Windows) jobs passed. The trusted AUTO-AGENT validator associated with this PR was skipped by workflow gating; it is not a failed build.
+- Windows validation included 63/63 Node native-host + actual ephemeral Windows Credential Manager tests, pinned Node v24.24.0 SEA build, PowerShell AST parse, isolated HKCU installer install/idempotency/update backup/rollback/forced registry-write failure rollback/foreign-registration/unowned-folder/checksum-tamper/uninstall tests, and real executable correct-origin health / wrong-origin fail-closed smoke.
+- Actions artifact [#16298620296](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48329238855) named `dual-ai-studio-native-host-windows-x64` is available, size 36,076,571 bytes. Two additional v2.2.6/v2.3.0 inspection artifacts were also emitted.
+- PR author comment #7555132618 reports the ZIP was downloaded/extracted and the eight-file layout, PE32+ AMD64 executable, all seven SHA256SUMS entries and exact extension-origin manifest were verified. Executable hash `b19d41e156866c400d559eb79258963533b83eea1673f8ba3ac7b50a7456c837` matches build-info and SHA256SUMS.
+- The manifest/build-info deliberately reports `installState=NOT_REGISTERED`. The package is built/tested, not installed.
+
+### Independent code/package boundary review
+
+- Inspected the PR #45 diff and current head source for `native-host/native-host-installer.psm1`, Windows acceptance tests, build script, manifest and README.
+- Installer targets only current-user HKCU `Software\\Google\\Chrome\\NativeMessagingHosts\\com.dual_ai_studio.native_host`; default install root is under `%LOCALAPPDATA%\\Programs\\Dual AI Studio\\Native Host`; no HKLM/admin elevation.
+- Package layout/hash/Node version/PE signature/host name/stdio type/path/exact allowlisted extension origin are checked before filesystem/registry changes. Install stages beside target and validates before move; owner marker + exact file set/hashes govern update/uninstall; foreign registration/unowned directories/reparse points/tampered files fail closed; rollback and failure recovery paths exist.
+- CI writes only to GUID-isolated `HKCU\\Software\\DualAIStudio\\TestRuns\\<guid>`; it does not touch the real Chrome native-host registry location. Owner's Windows registry, Chrome profile, current extension v2.3.0, PAT, NVIDIA credentials, Codex auth and workspace data have not been touched.
+- Supply-chain caveat retained: SHA256SUMS is inside the artifact and detects corruption/mismatch, but is not a publisher signature or independent provenance attestation. Obtain only artifact #16298620296 from the intended repository/run/commit; separate attestation is a later hardening requirement.
+- PR #45 only provides per-user native-host install/uninstall/rollback. It does not yet register anything on the owner's machine, add extension `nativeMessaging` permission, implement WSL Codex, create/provision a GitHub App, connect background alarms/polling, or deliver v2.4.0 goal-once automation.
+
+### Next gate and user-operation boundary
+
+1. Keep PR #45 Draft until owner has reviewed the code, exact-head CI and artifact provenance. It is mergeable and its two required jobs passed, but no owner review/approval is recorded. Link: [PR #45](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/45).
+2. **Do not run the installer yet.** Even after PR #45 is merged, the live v2.3.0 extension has no `nativeMessaging` permission/client; registering the host now would not complete the automation path. Wait until WSL Codex adapter, GitHub App credential broker and same-ID-preserving v2.4.0 extension integration are ready, then do one coordinated backup/bootstrap.
+3. After PR #45 merge, implement the fixed WSL Codex read-only adapter (one fixed `codex exec`, ChatGPT Go cached sign-in, exact issue/PR SHA, schema result, timeout, concurrency lock, quota/auth pause, no shell/network/arbitrary command).
+4. Implement the one-time GitHub App private-key broker in Windows Credential Manager and auto-renew repository-only installation tokens; preserve current v2.3.0 PAT until migration passes all compatibility tests. Existing Actions `NVIDIA_API_KEY` remains configured once and is reused by Nemotron.
+5. Integrate extension `nativeMessaging` permission, background Native Messaging client, durable bounded Chrome alarms/GitHub polling, idempotent review/feedback/resume and credential readiness. Preserve extension ID `bblogjmaoligcidaldejplhjnodplnmm`, IndexedDB and workspaces.
+6. Build/test same-ID v2.4.0 candidate, test upgrade/rollback and credential reuse across Windows/Chrome restart, then perform one coordinated bootstrap. No per-mission key/token entry or ChatGPT Send/import clicks.
+7. Only then run one fresh public-safe goal-once E2E mission and set `live_chrome_verified=true` only with linked evidence.
+
+- Do not install PR #45 artifact now, do not reload/reinstall v2.3.0, do not register Chrome host key, do not provision credentials and do not run any model inference for this installer checkpoint.
+
+| 2026-12-09 | Resumed after owner screenshot showing connection interrupted at PR #45. Re-queried exact PR #45 API, comments, files, exact-head checks/jobs and Actions artifacts. Confirmed PR remains Draft/open/mergeable/unmerged; exact-head run #48329238855 passes both Ubuntu and Windows jobs; 63/63 Windows/runtime/credential tests and isolated HKCU lifecycle + real EXE origin smoke pass; artifact #16298620296 is present and reports NOT_REGISTERED. Independently inspected diff and installer source. No live machine/profile/credentials touched. Determined installer must NOT be run now because v2.3.0 lacks nativeMessaging client; next code gates are WSL Codex adapter, GitHub App credential broker, extension background integration and coordinated v2.4.0. Master Continuity v1.0.99. |
 
 **End of canonical master continuity record.**
