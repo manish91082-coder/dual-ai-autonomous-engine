@@ -105,26 +105,32 @@ function makeHealthResponse(requestId, status) {
 }
 function makeReviewResponse(request, report) {
   if (!request || request.action !== 'review_mission') fail('INVALID_REQUEST');
-  if (!exactKeys(report, ['outcome', 'summary', 'findings'])) fail('INVALID_REQUEST');
+  if (!exactKeys(report, ['outcome', 'summary', 'findings', 'commentUrl', 'resumeMarkerPosted', 'alreadyPublished'])) fail('INVALID_REQUEST');
   if (!['PASS', 'NEEDS_CHANGES', 'BLOCKED'].includes(report.outcome)) fail('INVALID_REQUEST');
   if (typeof report.summary !== 'string' || report.summary.length > 4000) fail('INVALID_REQUEST');
   if (!Array.isArray(report.findings) || report.findings.length > 30) fail('INVALID_REQUEST');
+  const issueNumber = request.payload.issueNumber;
+  const commentPattern = new RegExp('^https://github\\.com/manish91082-coder/dual-ai-autonomous-engine/issues/' + issueNumber + '#issuecomment-[0-9]+$');
+  if (typeof report.commentUrl !== 'string' || !commentPattern.test(report.commentUrl) ||
+      typeof report.resumeMarkerPosted !== 'boolean' || typeof report.alreadyPublished !== 'boolean') fail('INVALID_REQUEST');
+  if (report.resumeMarkerPosted && (report.outcome !== 'NEEDS_CHANGES' || request.payload.reviewCycle !== 1)) fail('INVALID_REQUEST');
   const findings = report.findings.map(finding => {
     if (!exactKeys(finding, ['code', 'severity', 'file', 'evidenceRef'])) fail('INVALID_REQUEST');
     if (typeof finding.code !== 'string' || !/^[a-z0-9_]{1,48}$/.test(finding.code)) fail('INVALID_REQUEST');
     if (!['info', 'low', 'medium', 'high', 'critical'].includes(finding.severity)) fail('INVALID_REQUEST');
     if (finding.file !== null && (typeof finding.file !== 'string' || finding.file.length > 240 ||
-        finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\'))) fail('INVALID_REQUEST');
+        finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\\\'))) fail('INVALID_REQUEST');
     if (finding.evidenceRef !== null && (typeof finding.evidenceRef !== 'string' ||
-        finding.evidenceRef.length > 240 || !/^https:\/\/(?:github\.com|api\.github\.com)\//.test(finding.evidenceRef))) fail('INVALID_REQUEST');
+        finding.evidenceRef.length > 240 || !/^https:\\/\\/(?:github\\.com|api\\.github\\.com)\\//.test(finding.evidenceRef))) fail('INVALID_REQUEST');
     return { code: finding.code, severity: finding.severity, file: finding.file, evidenceRef: finding.evidenceRef };
   });
   return {
     protocolVersion: PROTOCOL_VERSION, requestId: request.requestId, ok: true,
     result: {
-      outcome: report.outcome, issueNumber: request.payload.issueNumber,
-      pullRequestNumber: request.payload.pullRequestNumber, headSha: request.payload.headSha,
-      summary: report.summary, findings,
+      outcome: report.outcome, issueNumber, pullRequestNumber: request.payload.pullRequestNumber,
+      headSha: request.payload.headSha, summary: report.summary, findings,
+      commentUrl: report.commentUrl, resumeMarkerPosted: report.resumeMarkerPosted,
+      alreadyPublished: report.alreadyPublished,
     },
   };
 }
