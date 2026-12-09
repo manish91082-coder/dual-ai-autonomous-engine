@@ -122,7 +122,7 @@ function makeReviewResponse(request, report) {
     if (finding.file !== null && (typeof finding.file !== 'string' || finding.file.length > 240 ||
         finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\'))) fail('INVALID_REQUEST');
     if (finding.evidenceRef !== null && (typeof finding.evidenceRef !== 'string' ||
-        finding.evidenceRef.length > 240 || !/^https:\/\/(?:github\.com|api\.github\.com)\//.test(finding.evidenceRef))) fail('INVALID_REQUEST');
+        finding.evidenceRef.length > 240 || !(finding.evidenceRef.startsWith('https://github.com/') || finding.evidenceRef.startsWith('https://api.github.com/'))) fail('INVALID_REQUEST');
     return { code: finding.code, severity: finding.severity, file: finding.file, evidenceRef: finding.evidenceRef };
   });
   return {
