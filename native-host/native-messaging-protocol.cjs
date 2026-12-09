@@ -121,8 +121,13 @@ function makeReviewResponse(request, report) {
     if (!['info', 'low', 'medium', 'high', 'critical'].includes(finding.severity)) fail('INVALID_REQUEST');
     if (finding.file !== null && (typeof finding.file !== 'string' || finding.file.length > 240 ||
         finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\'))) fail('INVALID_REQUEST');
-    if (finding.evidenceRef !== null && (typeof finding.evidenceRef !== 'string' ||
-        finding.evidenceRef.length > 240 || !(finding.evidenceRef.startsWith('https://github.com/') || finding.evidenceRef.startsWith('https://api.github.com/')))) fail('INVALID_REQUEST');
+    if (finding.evidenceRef !== null) {
+      if (typeof finding.evidenceRef !== 'string') fail('INVALID_REQUEST');
+      if (finding.evidenceRef.length > 240) fail('INVALID_REQUEST');
+      const githubEvidence = finding.evidenceRef.startsWith('https://github.com/');
+      const apiEvidence = finding.evidenceRef.startsWith('https://api.github.com/');
+      if (!githubEvidence && !apiEvidence) fail('INVALID_REQUEST');
+    }
     return { code: finding.code, severity: finding.severity, file: finding.file, evidenceRef: finding.evidenceRef };
   });
   return {
