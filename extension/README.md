@@ -121,6 +121,28 @@ These are synthetic source-contract tests. They do **not** prove the owner's liv
 - Do not type a desired workspace label into the message composer and press Run joint task just to rename it; that submits a real task to the selected model mode.
 - For a clean Product E2E workspace, keep the current default title temporarily, save the correct Project Context goal, and import the intended ChatGPT history only when this workspace is active. The first imported user message may become the display title automatically. A manual rename control is a future UX enhancement, not an existing v2.3.0 capability.
 
+## Goal-once automation path (planned; implementation tracked by [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37))
+
+The v2.3.0 release is **not yet fully unattended**. Its current ChatGPT bridge supports visible-tab connection, `FILL_PROMPT`, `IMPORT_HISTORY` and `IMPORT_LAST` as explicit interactive controls. It does not silently press ChatGPT Send or import replies. Those controls remain a legacy/manual interactive path and must not be misrepresented as goal-once automation.
+
+The target is one goal submission in Autonomous mode, followed by:
+1. GitHub Issue/contract creation.
+2. Bounded Nemotron build in GitHub Actions.
+3. Fresh secret-free verification and existing Nemotron Ultra review.
+4. Automatic read-only Codex CLI review using the user's ChatGPT Go plan, invoked locally through a Chrome Native Messaging host.
+5. Sanitized Codex result posted to GitHub by the extension background using the existing trusted local GitHub token.
+6. Eligible structured feedback triggers the existing bounded AUTO-AGENT resume path.
+7. Extension displays final status, findings and Draft PR without web-chat Send/import clicks.
+
+One-time bootstrap is required: install the native host/manifest, add `nativeMessaging` permission in a reviewed extension update, install Codex CLI in WSL, and sign in once with the ChatGPT Go account. Keep Codex auth local; never copy it into GitHub. The native host must expose only a fixed, read-only review action with strict schema/size/time limits. It must not receive the GitHub PAT or NVIDIA key.
+
+This is not Codex Cloud: Go includes Codex CLI but not Codex Cloud. Local Codex review requires the PC, internet and Chrome to be running; GitHub/Nemotron jobs may wait for the local reviewer when the device is offline. Codex plan usage limits apply; no API-key fallback.
+
+Do not register a self-hosted runner to this public repository and do not use ChatGPT-managed Codex credentials inside public-repository CI. The existing v2.3.0 manual bridge remains available as a fallback/diagnostic mode until the automated Native Messaging path is implemented and proven.
+## Legacy interactive bridge diagnostic (not the target autonomous path)
+
+The following steps are for troubleshooting the existing v2.3.0 ChatGPT web bridge only. They are not required for the goal-once automation acceptance being implemented under Issue #37.
+
 ## Post-restart ChatGPT bridge acceptance
 
 After an ordinary laptop/Chrome restart, preserve the existing unpacked extension and Chrome profile. Do not reinstall, change the Loaded-from folder, rotate credentials, or reload the extension merely to refresh a ChatGPT tab.
