@@ -8,7 +8,7 @@ This directory contains the protocol, credential-provider and native-host compon
 
 At this milestone, `health` deliberately returns both credential readiness booleans as false unless a real readiness adapter is injected. `review_mission` returns `REVIEW_BLOCKED` until a Codex adapter is implemented. This is intentional fail-closed behavior; no placeholder PASS or model inference is used.
 
-Run runtime tests with `node --test native-host/tests/native-messaging-host.test.cjs`. This JavaScript module is not yet a Windows native executable or installed Chrome host. The Windows executable/launcher, manifest, current-user registry installer and Codex WSL adapter remain separate implementation steps.
+Run runtime tests with `node --test native-host/tests/native-messaging-host.test.cjs`. The pinned Windows SEA executable is built and smoke-tested in CI, but the current package is not yet registered on the owner's Chrome profile. The HKCU installer scripts are currently being validated in a dedicated PR.
 
 ## Security boundaries
 
@@ -24,3 +24,29 @@ Run runtime tests with `node --test native-host/tests/native-messaging-host.test
 - `build-windows-sea.ps1` downloads the official Node.js v24.24.0 Windows x64 executable, verifies the published SHA-256, bundles the host with pinned esbuild 0.28.2, prepares a CommonJS SEA, removes the upstream Authenticode signature before injection, injects with pinned postject 1.0.0-alpha.6, and writes a fixed-origin manifest plus SHA-256 package metadata.
 - CI smoke launches the resulting `.exe` with the exact origin, sends a health frame and confirms false readiness; a wrong origin must exit non-zero with no stdout bytes.
 - This is a build artifact only. The scripts do not create a GitHub App, provision a credential, register HKCU, or change the owner's Chrome profile. The per-user installer/uninstaller is a separate next step.
+
+## Per-user Windows installer (PR #45 candidate)
+
+The Windows artifact now includes:
+- `dual-ai-studio-native-host.exe`
+- `com.dual_ai_studio.native_host.json`
+- `build-info.json` and `SHA256SUMS.txt`
+- `native-host-installer.psm1`
+- `install-native-host.ps1`, `uninstall-native-host.ps1`, and `rollback-native-host.ps1`
+
+The installer design is deliberately per-user and fail-closed:
+- Default install root: `%LOCALAPPDATA%\\Programs\\Dual AI Studio\\Native Host`.
+- The only production registry location is `HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.dual_ai_studio.native_host`. It writes the absolute manifest path as the default value; it does not use HKLM or require administrator rights.
+- It validates the expected package file set, SHA-256 records, Node build metadata, PE executable header, native-host name, stdio type and the exact existing extension origin before filesystem or registry changes.
+- It stages beside the target directory, validates the staged copy, and only then moves it into place. Existing installations are updated only when both the manifest registration and the owner marker/hashes prove they belong to this product.
+- Upgrade preserves the previous owned folder and a rollback sidecar. Rollback restores the selected backup and keeps the replaced version as a separate recovery folder.
+- Uninstall removes only this product's exact registry default value and its verified owned install directory. It leaves backups, unrelated registry values, GitHub App credentials, Codex login, the existing v2.3.0 PAT and Chrome workspaces untouched.
+- Foreign registry values, unowned install directories, reparse points, altered hashes, unknown package files and ownership mismatches stop without overwriting/deleting them.
+
+The Windows CI job runs `tests/windows-native-host-installer.test.ps1` only under a GUID-isolated `HKCU\\Software\\DualAIStudio\\TestRuns\\<guid>` subtree. It does not register the real Chrome host key. The tests cover install, idempotency, update backup, rollback, injected registry failure, foreign registration conflict, unowned folder refusal, checksum tampering and uninstall ownership checks.
+
+**Not yet installed on the owner's machine.** The artifact's `installState` remains `NOT_REGISTERED` until the owner deliberately runs the installer. Do not run the scripts against the live machine from this PR branch. First require merged source, successful Windows CI and an artifact audit.
+
+**Supply-chain note:** the package's SHA-256 file detects corruption and mismatched files, but it is stored inside the same package and is not a publisher signature. For real installation, download only from the named successful GitHub Actions run and verify its repository, commit and artifact ID; independent build provenance/attestation is a later distribution hardening gate.
+
+The installer only registers the host runtime. It does not create a GitHub App, provision its private key, install Codex CLI, sign in to ChatGPT Go, or connect the v2.4.0 extension. Those remain separate Issue #37 milestones.
