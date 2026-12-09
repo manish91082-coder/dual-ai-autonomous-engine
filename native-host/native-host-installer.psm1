@@ -246,7 +246,18 @@ function Test-OwnedNativeInstall {
     if ([string]::IsNullOrWhiteSpace($entryName) -or
         $markerMap.ContainsKey($entryName) -or
         -not $hashes.ContainsKey($entryName) -or
-        [string]$entry.sha256 -cnotmatch '^[0-9a-f]{64}
+        ([string]$entry.sha256) -cnotmatch '^[0-9a-f]{64}$') {
+      Stop-NativeInstaller 'INSTALL_OWNERSHIP_MISMATCH'
+    }
+    $markerMap[$entryName] = [string]$entry.sha256
+  }
+  foreach ($requiredName in $script:PackageFiles) {
+    if (-not $markerMap.ContainsKey($requiredName)) { Stop-NativeInstaller 'INSTALL_OWNERSHIP_MISMATCH' }
+    if ($hashes[$requiredName] -ne $markerMap[$requiredName]) { Stop-NativeInstaller 'INSTALL_CONTENT_HASH_MISMATCH' }
+  }
+  $digest = Get-PackageDigest -FileHashes $hashes
+  if ($digest -ne [string]$marker.packageDigest) { Stop-NativeInstaller 'INSTALL_CONTENT_HASH_MISMATCH' }
+  return [pscustomobject]@{ Marker = $marker; PackageDigest = $digest; FileHashes = $hashes }
 }
 
 function Copy-NativePackageToStage {
