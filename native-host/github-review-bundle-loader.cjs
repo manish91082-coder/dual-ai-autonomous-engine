@@ -12,6 +12,13 @@ const MAX_JSON_BYTES = 512 * 1024;
 const MAX_SUMMARY_BYTES = 8 * 1024;
 const DEFAULT_TIMEOUT_MS = 12_000;
 const SAFE_STATES = new Set(['READY_FOR_HUMAN_REVIEW', 'COMPLETE_DRAFT_PR_OPEN']);
+const SECRET_PATTERNS = [
+  /nvapi-[A-Za-z0-9_-]{20,}/,
+  /github_pat_[A-Za-z0-9_]{20,}/,
+  /ghp_[A-Za-z0-9]{20,}/,
+  /sk-(?:proj-)?[A-Za-z0-9_-]{24,}/,
+  /Bearer\\s+[A-Za-z0-9._~+/-]{20,}/i,
+];
 const FENCE = String.fromCharCode(96).repeat(3);
 
 class ReviewBundleLoadError extends Error {
@@ -114,7 +121,7 @@ function validateMissionState(state, issueNumber, contract, pullRequest, runId) 
 
 function validateJobEvidence(run, jobs) {
   if (!run || run.name !== 'AUTO-AGENT Nemotron autonomous loop' ||
-      run.event !== 'issues' || run.status !== 'completed' || run.conclusion !== 'success' ||
+      !['issues', 'issue_comment', 'workflow_dispatch'].includes(run.event) || run.status !== 'completed' || run.conclusion !== 'success' ||
       typeof run.html_url !== 'string' || !Number.isSafeInteger(run.id) || run.id < 1) {
     fail('MISSION_WORKFLOW_NOT_SUCCESSFUL');
   }
@@ -217,7 +224,8 @@ function createGitHubReviewBundleLoader({
 
     const issue = await request('/repos/' + REPOSITORY_FULL_NAME + '/issues/' + payload.issueNumber);
     if (issue.number !== payload.issueNumber || issue.state !== 'open' ||
-        !String(issue.title || '').startsWith('[AUTO-ENG]') || issue.user?.login !== OWNER) {
+        !String(issue.title || '').startsWith('[AUTO-ENG]') || issue.user?.login !== OWNER ||
+        issue.html_url !== 'https://github.com/' + REPOSITORY_FULL_NAME + '/issues/' + payload.issueNumber) {
       fail('MISSION_ISSUE_NOT_ALLOWED');
     }
     const contract = parseContract(issue.body);
@@ -243,8 +251,14 @@ function createGitHubReviewBundleLoader({
       payload.issueNumber + '/state.json?ref=' + encodeURIComponent(stateRef);
     const state = decodeContentFile(await request(statePath));
     const handoff = state.post_review_handoff;
-    if (!handoff || !Number.isSafeInteger(Number(handoff.workflow_run)) || Number(handoff.workflow_run) < 1) {
+    if (!handoff || !Number.isSafeInteger(Number(handoff.workflow_run)) || Number(handoff.workflow_run) < 1 ||
+        handoff.pull_request_number !== pr.number || handoff.pull_request_url !== pr.html_url) {
       fail('DRAFT_HANDOFF_NOT_VERIFIED');
+    }
+    const expectedFiles = new Set(state.allowed_paths || []);
+    expectedFiles.add('.auto-agent/runs/' + payload.issueNumber + '/state.json');
+    if (expectedFiles.size !== changedFiles.length || changedFiles.some(path => !expectedFiles.has(path))) {
+      fail('MISSION_PATH_ALLOWLIST_MISMATCH');
     }
 
     const runId = Number(handoff.workflow_run);
@@ -279,6 +293,8 @@ function createGitHubReviewBundleLoader({
       verification: { status: 'SUCCESS', summary: validated.verification, url: runUrl },
       ultraReview: { status: 'SUCCESS', summary: safeWorkflowSummary(validated.review), url: runUrl },
     };
+    if (SECRET_PATTERNS.some(pattern => pattern.test(JSON.stringify(bundle)))) fail('SECRET_LIKE_CONTENT_BLOCKED');
+    return bundle;
   }
 
   return Object.freeze({ loadReviewBundle });
