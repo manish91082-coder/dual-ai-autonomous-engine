@@ -113,6 +113,14 @@ Tests use Node built-ins only and make no network requests. The merged main-push
 
 These are synthetic source-contract tests. They do **not** prove the owner's live Chrome tab, active composer, ChatGPT sign-in state, visible-history import or current browser E2E. Keep `live_chrome_verified=false` until those owner-session checks and a complete browser-to-Draft-PR mission pass.
 
+## Workspace title behavior in v2.3.0
+
+- The current v2.3.0 UI has no workspace-title rename control. The topbar `threadTitle` is a display-only element; the sidebar `thread-item` only opens a workspace.
+- A newly created workspace starts as `New workspace`. In `addMessage()`, the first imported/entered user message automatically sets the title to its first 42 characters (and sets the goal only if no Project Context goal is already saved).
+- **Project Context → Edit** changes the workspace goal independently of its display title. This is the supported way to set the durable project objective in v2.3.0.
+- Do not type a desired workspace label into the message composer and press Run joint task just to rename it; that submits a real task to the selected model mode.
+- For a clean Product E2E workspace, keep the current default title temporarily, save the correct Project Context goal, and import the intended ChatGPT history only when this workspace is active. The first imported user message may become the display title automatically. A manual rename control is a future UX enhancement, not an existing v2.3.0 capability.
+
 ## Post-restart ChatGPT bridge acceptance
 
 After an ordinary laptop/Chrome restart, preserve the existing unpacked extension and Chrome profile. Do not reinstall, change the Loaded-from folder, rotate credentials, or reload the extension merely to refresh a ChatGPT tab.
