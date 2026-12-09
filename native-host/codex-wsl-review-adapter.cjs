@@ -77,3 +77,114 @@ class CodexWslReviewError extends Error {
 function fail(code) {
   throw new CodexWslReviewError(code);
 }
+
+function exactKeys(value, expected) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const keys = Object.keys(value).sort();
+  const wanted = expected.slice().sort();
+  return keys.length === wanted.length && keys.every((key, index) => key === wanted[index]);
+}
+
+function byteLength(value) {
+  return Buffer.byteLength(String(value ?? ''), 'utf8');
+}
+
+function containsSecretLikeMaterial(value) {
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return SECRET_PATTERNS.some(pattern => pattern.test(text));
+}
+
+function validateRelativeFile(file) {
+  return typeof file === 'string' && file.length > 0 && file.length <= 240 &&
+    !file.startsWith('/') && !file.startsWith('\\') && !file.includes('\\') &&
+    !file.split('/').some(part => part === '' || part === '.' || part === '..') &&
+    !/^[A-Za-z]:/.test(file);
+}
+
+function githubUrl(value, pattern) {
+  if (typeof value !== 'string' || value.length > 240) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && parsed.hostname === 'github.com' &&
+      parsed.username === '' && parsed.password === '' && parsed.port === '' &&
+      parsed.search === '' && parsed.hash === '' && pattern.test(parsed.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function validateMissionPayload(payload) {
+  if (!exactKeys(payload, ['issueNumber', 'pullRequestNumber', 'headSha', 'reviewCycle'])) {
+    fail('REVIEW_SCOPE_INVALID');
+  }
+  if (!Number.isSafeInteger(payload.issueNumber) || payload.issueNumber < 1 ||
+      !Number.isSafeInteger(payload.pullRequestNumber) || payload.pullRequestNumber < 1 ||
+      typeof payload.headSha !== 'string' || !/^[0-9a-f]{40}$/i.test(payload.headSha) ||
+      !Number.isInteger(payload.reviewCycle) || payload.reviewCycle < 1 || payload.reviewCycle > 2) {
+    fail('REVIEW_SCOPE_INVALID');
+  }
+}
+
+function validateReviewBundle(payload, bundle, repository = DEFAULT_REPOSITORY) {
+  validateMissionPayload(payload);
+  if (!exactKeys(bundle, ['schemaVersion', 'repository', 'issue', 'pullRequest', 'changedFiles', 'verification', 'ultraReview'])) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  if (bundle.schemaVersion !== 1 || !exactKeys(bundle.repository, ['owner', 'name']) ||
+      bundle.repository.owner !== repository.owner || bundle.repository.name !== repository.name) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  if (!exactKeys(bundle.issue, ['number', 'title', 'contract', 'url']) ||
+      bundle.issue.number !== payload.issueNumber || typeof bundle.issue.title !== 'string' ||
+      byteLength(bundle.issue.title) > 1000 || typeof bundle.issue.contract !== 'string' ||
+      byteLength(bundle.issue.contract) < 1 || byteLength(bundle.issue.contract) > MAX_CONTRACT_BYTES ||
+      !githubUrl(bundle.issue.url, new RegExp(`^/${repository.owner}/${repository.name}/issues/${payload.issueNumber}$`))) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  if (!exactKeys(bundle.pullRequest, ['number', 'title', 'headSha', 'baseSha', 'diff', 'url']) ||
+      bundle.pullRequest.number !== payload.pullRequestNumber || typeof bundle.pullRequest.title !== 'string' ||
+      byteLength(bundle.pullRequest.title) > 1000 || bundle.pullRequest.headSha !== payload.headSha ||
+      typeof bundle.pullRequest.baseSha !== 'string' || !/^[0-9a-f]{40}$/i.test(bundle.pullRequest.baseSha) ||
+      typeof bundle.pullRequest.diff !== 'string' || byteLength(bundle.pullRequest.diff) < 1 ||
+      byteLength(bundle.pullRequest.diff) > MAX_DIFF_BYTES ||
+      !githubUrl(bundle.pullRequest.url, new RegExp(`^/${repository.owner}/${repository.name}/pull/${payload.pullRequestNumber}$`))) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  if (!Array.isArray(bundle.changedFiles) || bundle.changedFiles.length < 1 || bundle.changedFiles.length > 100 ||
+      !bundle.changedFiles.every(validateRelativeFile) || new Set(bundle.changedFiles).size !== bundle.changedFiles.length) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  const runUrlPattern = /^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/actions\/runs\/[0-9]+$/;
+  for (const field of ['verification', 'ultraReview']) {
+    const report = bundle[field];
+    if (!exactKeys(report, ['status', 'summary', 'url']) ||
+      !['SUCCESS', 'FAILURE', 'INCOMPLETE', 'NOT_RUN'].includes(report.status) ||
+      typeof report.summary !== 'string' || byteLength(report.summary) > MAX_REPORT_BYTES ||
+      !githubUrl(report.url, runUrlPattern)) {
+      fail('REVIEW_BUNDLE_INVALID');
+    }
+  }
+
+  const serialized = JSON.stringify(bundle);
+  if (byteLength(serialized) > MAX_BUNDLE_BYTES || containsSecretLikeMaterial(serialized)) {
+    fail('REVIEW_BUNDLE_INVALID');
+  }
+  return Object.freeze({
+    ...bundle,
+    repository: Object.freeze({ ...bundle.repository }),
+    issue: Object.freeze({ ...bundle.issue }),
+    pullRequest: Object.freeze({ ...bundle.pullRequest }),
+    changedFiles: Object.freeze(bundle.changedFiles.slice()),
+    verification: Object.freeze({ ..bundle.verification }),
+    ultraReview: Object.freeze({ ...bundle.ultraReview }),
+    evidenceUrls: Object.freeze([
+      bundle.issue.url, bundle.pullRequest.url, bundle.verification.url, bundle.ultraReview.url,
+    ]),
+  });
+}
+
+function validateCodexReport(value, bundle) {
+  if (!EXACTKEYS(value, ['outcome', 'summary', 'findings']) || !OUTCOMES.has(value.outcome) ||
+      typeof value.summary !== 'string' || value.summary.length > 4000 ||
+      !Array.isArray(value.findings) || value.findings.length > 30 || containsSecretLikeMaterial(value)) {
+    fail('CODEX_OUTPUQ}
