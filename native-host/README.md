@@ -50,3 +50,21 @@ The Windows CI job runs `tests/windows-native-host-installer.test.ps1` only unde
 **Supply-chain note:** the package's SHA-256 file detects corruption and mismatched files, but it is stored inside the same package and is not a publisher signature. For real installation, download only from the named successful GitHub Actions run and verify its repository, commit and artifact ID; independent build provenance/attestation is a later distribution hardening gate.
 
 The installer only registers the host runtime. It does not create a GitHub App, provision its private key, install Codex CLI, sign in to ChatGPT Go, or connect the v2.4.0 extension. Those remain separate Issue #37 milestones.
+
+## Per-user Windows installer candidate (PR #45)
+
+The SEA build now packages the installer module and the three scripts: `install-native-host.ps1`, `uninstall-native-host.ps1` and `rollback-native-host.ps1`.
+
+- Default install root: `%LOCALAPPDATA%\\Programs\\Dual AI Studio\\Native Host`.
+- The only production registry location is `HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.dual_ai_studio.native_host`. Its default value is the full manifest path. No HKLM registration or administrator elevation is used.
+- Before writes, the installer checks the exact package file set, SHA-256 records, pinned Node v24.24.0 metadata, PE `MZ` header, native-host name, `stdio` type, relative executable name and exact allowlisted extension origin.
+- A foreign registration, unknown directory, reparse point, changed package, unexpected install file or ownership mismatch is rejected without overwriting the existing state.
+- Install stages beside the destination, validates the staged copy and then moves it into place. Upgrade preserves the previous owned folder plus a rollback sidecar. Uninstall removes only the owned product directory and its exact registry default value; backups and unrelated registry values are preserved.
+- Windows CI runs the installer suite inside a GUID-isolated `HKCU\\Software\\DualAIStudio\\TestRuns\\<guid>` subtree. It never writes the real Chrome host key. Cases include first install, idempotency, update, rollback, failed registry write, foreign registration, unowned folder, checksum tampering and uninstall.
+
+### Install / supply-chain boundary
+
+The build artifact still has `installState=NOT_REGISTERED`. The scripts do not install themselves and have not been run against the owner's machine. Only use a package from the intended successful GitHub Actions run after checking repository, commit and artifact ID. `SHA256SUMS.txt` is stored inside the same package: it detects corruption/mismatched files, but is not a publisher signature. Independent provenance attestation remains a separate hardening item.
+
+This installer only deploys/registers the Native Messaging host. It does not create a GitHub App, store its private key, install Codex CLI, sign in to ChatGPT Go or update the v2.3.0 extension. Those are later Issue #37 milestones.
+
