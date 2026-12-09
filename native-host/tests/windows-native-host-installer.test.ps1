@@ -55,7 +55,7 @@ function New-TestPackage {
   $info = Get-Content -LiteralPath $infoPath -Raw -Encoding utf8 | ConvertFrom-Json
   $info | Add-Member -NotePropertyName packageRevision -NotePropertyValue $Revision -Force
   [System.IO.File]::WriteAllText($infoPath, ($info | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
-  $sumFiles = @($names + 'build-info.json')
+  $sumFiles = @($names)
   $lines = @()
   foreach ($name in $sumFiles) {
     $hash = (Get-FileHash -LiteralPath (Join-Path $Destination $name) -Algorithm SHA256).Hash.ToLowerInvariant()
