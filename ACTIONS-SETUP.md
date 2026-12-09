@@ -47,6 +47,20 @@ After this setup, one Autonomous goal submission should create the GitHub missio
 **Runtime limitation:** Codex Go review runs locally. The PC must be awake, online and Chrome running when a review is due. If not, GitHub evidence stays queued/pending until the local extension can process it. Codex Cloud is not included with ChatGPT Go. Usage limits vary; on quota exhaustion pause rather than use a paid API fallback.
 
 **Public-repository security:** do not register a self-hosted GitHub Actions runner to this public repo. Do not use ChatGPT-managed Codex auth from a public-repository CI workflow. The local Native Messaging design keeps the Codex OAuth token local and the GitHub PAT inside trusted extension storage.
+## 2B. One-time credential provisioning and automatic renewal (Issue #37)
+
+Credential policy: set once during the initial bootstrap; reuse automatically for every goal, mission, service-worker restart and normal Windows/Chrome restart. No per-mission key/token forms or rule re-entry.
+
+- GitHub v2.3.0 compatibility: preserve the existing repo-scoped PAT stored in the Chrome profile. The target v2.4.0+ path provisions a repository-only GitHub App once, stores its private key in Windows Credential Manager, and mints scoped one-hour installation tokens automatically through the Native Messaging host. Cache/renew tokens; short-lived token values are memory-only. Do not expose the private key to the extension or GitHub.
+- NVIDIA autonomous execution: use the existing GitHub Actions repository secret NVIDIA_API_KEY. It is configured once and injected into each eligible workflow. Do not require the browser-side NVIDIA key for the autonomous path.
+- Current v2.3.0 optional browser NVIDIA key is stored in chrome.storage.session and may disappear on restart/reload. This is a legacy interactive-only limitation. The goal-once mission must not depend on it. If optional direct NVIDIA UI calls remain in a future release, provision through Windows Credential Manager/native host, not transient session storage.
+- Codex CLI: sign in once with ChatGPT Go, prefer the supported OS credential store/keyring and allow the CLI to refresh session tokens automatically. Never copy ~/.codex/auth.json to GitHub or extension storage.
+- One-time bootstrap should run a credential readiness check for GitHub, NVIDIA Actions secret presence and Codex auth. The UI shows only ready/expired/blocked status, never secret values.
+- Real revocation/compromise/permission loss/credential-store loss triggers a single paused state and one repair instruction. Quota exhaustion pauses until reset. No endless retries, no repeated key requests, no API/paid fallback.
+- Canonical rules/goal must be loaded from the GitHub Issue contract and Master Continuity; do not ask the owner to paste them for each mission.
+
+Official lifecycle references: Codex auth cache and refresh (https://learn.chatgpt.com/docs/auth), GitHub App installation token lifecycle (https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation), GitHub token expiry/revocation (https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation).
+
 ## 3. Execution and verification model
 
 The active workflow is .github/workflows/auto-agent.yml.
