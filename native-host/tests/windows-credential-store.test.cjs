@@ -32,6 +32,16 @@ test('only production credential target or isolated CI namespace is allowed', ()
     error => error.code === 'CREDENTIAL_TARGET_NOT_ALLOWED');
   assert.doesNotThrow(() => createWindowsCredentialStore({ platform: 'win32', target: CREDENTIAL_TARGET, spawnSyncImpl: () => ({ status: 0, stdout: '', stderr: '' }) }));
 });
+test('default Windows Credential Manager operation timeout allows cold PowerShell initialization', () => {
+  let capturedTimeout;
+  const store = createWindowsCredentialStore({
+    platform: 'win32',
+    spawnSyncImpl: (_file, _args, options) => { capturedTimeout = options.timeout; return { status: 0, stdout: 'OK', stderr: '' }; },
+  });
+  assert.deepEqual(store.deletePrivateKey(), { deleted: true, target: CREDENTIAL_TARGET });
+  assert.equal(capturedTimeout, 20000);
+});
+
 test('PowerShell commands use EncodedCommand and never place the private key in command arguments', () => {
   const pem = keyPem();
   let captured;

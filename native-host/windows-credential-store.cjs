@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const CREDENTIAL_TARGET = 'DualAIStudio/GitHubAppPrivateKey';
 const MAX_CREDENTIAL_BYTES = 2560;
-const DEFAULT_TIMEOUT_MS = 5000;
+const DEFAULT_TIMEOUT_MS = 20000;
 
 class WindowsCredentialStoreError extends Error {
   constructor(code) { super(code); this.name = 'WindowsCredentialStoreError'; this.code = code; }
