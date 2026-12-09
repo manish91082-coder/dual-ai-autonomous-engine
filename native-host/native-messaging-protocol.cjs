@@ -114,14 +114,15 @@ function makeReviewResponse(request, report) {
   if (typeof report.commentUrl !== 'string' || !commentPattern.test(report.commentUrl) ||
       typeof report.resumeMarkerPosted !== 'boolean' || typeof report.alreadyPublished !== 'boolean') fail('INVALID_REQUEST');
   if (report.resumeMarkerPosted && (report.outcome !== 'NEEDS_CHANGES' || request.payload.reviewCycle !== 1)) fail('INVALID_REQUEST');
+  if (report.outcome !== 'NEEDS_CHANGES' && report.resumeMarkerPosted) fail('INVALID_REQUEST');
   const findings = report.findings.map(finding => {
     if (!exactKeys(finding, ['code', 'severity', 'file', 'evidenceRef'])) fail('INVALID_REQUEST');
     if (typeof finding.code !== 'string' || !/^[a-z0-9_]{1,48}$/.test(finding.code)) fail('INVALID_REQUEST');
     if (!['info', 'low', 'medium', 'high', 'critical'].includes(finding.severity)) fail('INVALID_REQUEST');
     if (finding.file !== null && (typeof finding.file !== 'string' || finding.file.length > 240 ||
-        finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\\\'))) fail('INVALID_REQUEST');
+        finding.file.startsWith('/') || finding.file.includes('..') || finding.file.includes('\\'))) fail('INVALID_REQUEST');
     if (finding.evidenceRef !== null && (typeof finding.evidenceRef !== 'string' ||
-        finding.evidenceRef.length > 240 || !/^https:\\/\\/(?:github\\.com|api\\.github\\.com)\\//.test(finding.evidenceRef))) fail('INVALID_REQUEST');
+        finding.evidenceRef.length > 240 || !/^https:\/\/(?:github\.com|api\.github\.com)\//.test(finding.evidenceRef))) fail('INVALID_REQUEST');
     return { code: finding.code, severity: finding.severity, file: finding.file, evidenceRef: finding.evidenceRef };
   });
   return {
