@@ -174,7 +174,7 @@ class AutocontinuePolicyTests(unittest.TestCase):
     def test_allows_only_configured_codex_app_bot_with_exact_issue_review_resume_marker(self):
         before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
         marker = (
-            "<!-- AUTO-AGENT-RESUME -->\\n"
+            "<!-- AUTO-AGENT-RESUME -->\n"
             "<!-- DUAL-AI-CODEX-REVIEW:5:17:" + "a" * 40 + ":1 -->"
         )
         env = {
@@ -193,7 +193,7 @@ class AutocontinuePolicyTests(unittest.TestCase):
     def test_rejects_codex_app_bot_resume_with_wrong_issue_or_event_identity(self):
         before = {"iteration": 4, "model_calls": 4, "sha": "old-sha"}
         marker = (
-            "<!-- AUTO-AGENT-RESUME -->\\n"
+            "<!-- AUTO-AGENT-RESUME -->\n"
             "<!-- DUAL-AI-CODEX-REVIEW:5:17:" + "b" * 40 + ":1 -->"
         )
         base = {
@@ -216,7 +216,6 @@ class AutocontinuePolicyTests(unittest.TestCase):
                 self.assertFalse(
                     should_continue(CONFIG, issue(), state(), before, "dual-ai-studio[bot]")[0]
                 )
-
     def test_stops_if_goal_contract_is_missing_or_unparseable(self):
         bad_issue = issue("no machine contract")
         self.assertFalse(should_continue(CONFIG, bad_issue, state(), {"iteration": 4, "model_calls": 4, "sha": "old-sha"}, OWNER)[0])
