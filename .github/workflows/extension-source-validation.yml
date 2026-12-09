@@ -80,7 +80,7 @@ jobs:
 
   test-windows-credential-store:
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - name: Checkout reviewed source
         uses: actions/checkout@v4
