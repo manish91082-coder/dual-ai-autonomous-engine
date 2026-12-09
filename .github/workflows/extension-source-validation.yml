@@ -93,9 +93,12 @@ jobs:
       - name: Test native host and real ephemeral Windows Credential Manager round-trip
         run: node --test native-host/tests/*.test.cjs
 
-      - name: Build pinned Windows Node SEA native host
+      - name: Build pinned Windows Node SEA native host and installer package
         shell: pwsh
         run: ./native-host/build-windows-sea.ps1 -OutputDirectory "$env:RUNNER_TEMP/dual-ai-studio-native-host"
+      - name: Test isolated HKCU install, upgrade, rollback and uninstall
+        shell: pwsh
+        run: ./native-host/tests/windows-native-host-installer.test.ps1 -PackageDirectory "$env:RUNNER_TEMP/dual-ai-studio-native-host"
       - name: Smoke-test packaged Windows native host executable
         shell: pwsh
         run: node native-host/tests/windows-sea-smoke.cjs "$env:RUNNER_TEMP/dual-ai-studio-native-host/dual-ai-studio-native-host.exe"
