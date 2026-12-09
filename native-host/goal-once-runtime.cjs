@@ -165,9 +165,9 @@ function createGoalOnceRuntime(options = {}) {
 
 function defaultRuntimeConfigPath(env = process.env) {
   if (typeof env.DUAL_AI_STUDIO_NATIVE_CONFIG === 'string' &&
-      env.DUAL_AI_STUDIO_NATIVE_CONFIG.trim()) return path.resolve(env.DUAL_AI_STUDIO_NATIVE_CONFIG);
+      env.DUAL_AI_STUDIO_NATIVE_CONFIG.trim()) return path.win32.resolve(env.DUAL_AI_STUDIO_NATIVE_CONFIG);
   if (typeof env.LOCALAPPDATA !== 'string' || !env.LOCALAPPDATA.trim()) fail('RUNTIME_CONFIG_UNAVAILABLE');
-  return path.join(env.LOCALAPPDATA, 'Programs', 'Dual AI Studio', 'Native Host', 'runtime-config.json');
+  return path.win32.join(env.LOCALAPPDATA, 'Programs', 'Dual AI Studio', 'Native Host', 'runtime-config.json');
 }
 
 function loadRuntimeConfig({ fsImpl = require('node:fs'), env = process.env } = {}) {
