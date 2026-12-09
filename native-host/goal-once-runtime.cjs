@@ -92,6 +92,10 @@ function createGoalOnceRuntime(options = {}) {
   });
 
   async function reviewMission(payload) {
+    // Preflight the OS-protected GitHub App key before invoking Codex; missing
+    // credentials must never consume a ChatGPT-plan review allowance.
+    try { await tokenProvider.getInstallationToken(); }
+    catch { fail('CREDENTIALS_BLOCKED'); }
     let report;
     try {
       report = await codexAdapter.reviewMission(payload);
