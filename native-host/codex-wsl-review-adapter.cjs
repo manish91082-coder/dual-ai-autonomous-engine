@@ -127,7 +127,411 @@ function validateBundle(payload, bundle, repository = REPOSITORY) {
       !bundle.changedFiles.every(validRelativeFile) || new Set(bundle.changedFiles).size !== bundle.changedFiles.length) {
     fail('REVIEW_BUNDLE_INVALID');
   }
-  const runPattern = new RegExp('^/' + repository.owner + '/' + repository.name + '/actions/runs/[0-9]+
+  const runPattern = new RegExp(
+    '^/' + repository.owner + '/' + repository.name + '/actions/runs/' + '[0-9]+
+  for (const field of ['verification', 'ultraReview']) {
+    const item = bundle[field];
+    if (!exactKeys(item, ['status', 'summary', 'url']) ||
+        !['SUCCESS', 'FAILURE', 'INCOMPLETE', 'NOT_RUN'].includes(item.status) ||
+        typeof item.summary !== 'string' || byteLength(item.summary) > 8 * 1024 ||
+        !githubUrl(item.url, runPattern)) fail('REVIEW_BUNDLE_INVALID');
+  }
+  const serialized = JSON.stringify(bundle);
+  if (byteLength(serialized) > MAX_BUNDLE_BYTES || containsSecretLikeMaterial(serialized)) fail('REVIEW_BUNDLE_INVALID');
+  return Object.freeze({
+    ...bundle,
+    repository: Object.freeze({ ...bundle.repository }),
+    issue: Object.freeze({ ...bundle.issue }),
+    pullRequest: Object.freeze({ ...bundle.pullRequest }),
+    changedFiles: Object.freeze(bundle.changedFiles.slice()),
+    verification: Object.freeze({ ...bundle.verification }),
+    ultraReview: Object.freeze({ ...bundle.ultraReview }),
+    evidenceUrls: Object.freeze([bundle.issue.url, bundle.pullRequest.url, bundle.verification.url, bundle.ultraReview.url]),
+  });
+}
+function validateReport(report, bundle) {
+  if (!exactKeys(report, ['outcome', 'summary', 'findings']) || !OUTCOMES.has(report.outcome) ||
+      typeof report.summary !== 'string' || report.summary.length > 4000 ||
+      !Array.isArray(report.findings) || report.findings.length > 30 || containsSecretLikeMaterial(report)) {
+    fail('CODEX_OUTPUT_INVALID');
+  }
+  const allowedFiles = new Set(bundle.changedFiles);
+  const allowedEvidence = new Set(bundle.evidenceUrls);
+  for (const finding of report.findings) {
+    if (!exactKeys(finding, ['code', 'severity', 'file', 'evidenceRef']) ||
+        typeof finding.code !== 'string' || !/^[a-z0-9_]{1,48}$/.test(finding.code) ||
+        !SEVERITIES.has(finding.severity) ||
+        (finding.file !== null && (!validRelativeFile(finding.file) || !allowedFiles.has(finding.file))) ||
+        (finding.evidenceRef !== null && !allowedEvidence.has(finding.evidenceRef))) fail('CODEX_OUTPUT_INVALID');
+  }
+  if (report.outcome === 'PASS' && report.findings.length > 0) fail('CODEX_OUTPUT_INVALID');
+  if (report.outcome === 'NEEDS_CHANGES' && report.findings.length === 0) fail('CODEX_OUTPUT_INVALID');
+  return Object.freeze({
+    outcome: report.outcome,
+    summary: report.summary,
+    findings: Object.freeze(report.findings.map(item => Object.freeze({ ...item }))),
+  });
+}
+function classifyFailure(stderr, timedOut = false) {
+  if (timedOut) return 'CODEX_EXEC_TIMEOUT';
+  const text = String(stderr || '').toLowerCase();
+  if (/usage limit|rate limit|quota|too many requests/.test(text)) return 'CODEX_QUOTA_EXHAUSTED';
+  if (/not logged in|authentication required|unauthorized|login required/.test(text)) return 'CODEX_AUTH_BLOCKED';
+  return 'CODEX_EXEC_FAILED';
+}
+function validateWslConfig({ distribution, codexPath, wslExe }) {
+  if (typeof distribution !== 'string' || !/^[A-Za-z0-9._-]{1,64}$/.test(distribution)) fail('CODEX_CONFIG_INVALID');
+  if (typeof codexPath !== 'string' || !/^\/[A-Za-z0-9._/-]{1,180}$/.test(codexPath) ||
+      codexPath.split('/').some(part => part === '..')) fail('CODEX_CONFIG_INVALID');
+  if (typeof wslExe !== 'string' || !path.win32.isAbsolute(wslExe)) fail('CODEX_CONFIG_INVALID');
+}
+function toWslPath(wslExe, distribution, windowsPath, execFileSyncImpl, timeoutMs) {
+  try {
+    const result = execFileSyncImpl(wslExe, ['--distribution', distribution, '--exec', 'wslpath', '-a', windowsPath], {
+      encoding: 'utf8', timeout: timeoutMs, windowsHide: true, maxBuffer: 16 * 1024,
+    });
+    const value = String(result || '').trim();
+    if (!value.startsWith('/') || value.includes('\n') || value.includes('\r')) fail('REVIEW_BUNDLE_INVALID');
+    return value;
+  } catch (error) {
+    if (error instanceof CodexWslReviewError) throw error;
+    fail('WSL_UNAVAILABLE');
+  }
+}
+function buildEnvironment(env) {
+  const out = {};
+  for (const key of ['SystemRoot', 'SystemDrive', 'WINDIR', 'TEMP', 'TMP', 'USERPROFILE']) {
+    if (typeof env[key] === 'string' && env[key].length < 1024) out[key] = env[key];
+  }
+  out.PATH = path.win32.join(out.SystemRoot || 'C:\\Windows', 'System32');
+  return out;
+}
+function runCodex({ spawnImpl, wslExe, distribution, codexPath, cwd, prompt, schemaPath, outputPath,
+  timeoutMs, maxStdioBytes, env }) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '--distribution', distribution, '--exec', codexPath, 'exec',
+      '--sandbox', 'read-only', '--ask-for-approval', 'never',
+      '--ignore-user-config', '--ignore-rules', '--ephemeral',
+      '--output-schema', schemaPath, '--output-last-message', outputPath,
+      '--json', '--cd', cwd, '--skip-git-repo-check', '-',
+    ];
+    let child;
+    try { child = spawnImpl(wslExe, args, { cwd: process.env.TEMP || os.tmpdir(), env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); }
+    catch { return reject(new CodexWslReviewError('CODEX_EXEC_FAILED')); }
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    let stderrSample = '';
+    let settled = false;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error); else resolve();
+    };
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch {}
+      finish(new CodexWslReviewError('CODEX_EXEC_TIMEOUT'));
+    }, timeoutMs);
+    child.stdout.on('data', chunk => {
+      stdoutBytes += chunk.length;
+      if (stdoutBytes > maxStdioBytes) {
+        try { child.kill(); } catch {}
+        finish(new CodexWslReviewError('CODEX_OUTPUT_INVALID'));
+      }
+    });
+    child.stderr.on('data', chunk => {
+      stderrBytes += chunk.length;
+      if (stderrSample.length < 2048) stderrSample += chunk.toString('utf8').slice(0, 2048 - stderrSample.length);
+      if (stderrBytes > maxStdioBytes) {
+        try { child.kill(); } catch {}
+        finish(new CodexWslReviewError('CODEX_OUTPUT_INVALID'));
+      }
+    });
+    child.once('error', () => finish(new CodexWslReviewError('CODEX_EXEC_FAILED')));
+    child.once('close', code => {
+      if (settled) return;
+      if (code !== 0) finish(new CodexWslReviewError(classifyFailure(stderrSample)));
+      else finish();
+    });
+    try { child.stdin.end(prompt); } catch { finish(new CodexWslReviewError('CODEX_EXEC_FAILED')); }
+  });
+}
+
+function createCodexWslReviewAdapter(options = {}) {
+  const {
+    loadReviewBundle,
+    repository = REPOSITORY,
+    distribution = 'Ubuntu',
+    codexPath = '/home/dual-ai/.local/bin/codex',
+    wslExe = DEFAULT_WSL_EXE,
+    timeoutMs = 180_000,
+    pathTimeoutMs = 10_000,
+    maxStdioBytes = MAX_STDIO_BYTES,
+    tempRoot = os.tmpdir(),
+    env = process.env,
+    spawnImpl = spawn,
+    execFileSyncImpl = execFileSync,
+    fsImpl = fs,
+    now = () => Date.now(),
+  } = options;
+  validateWslConfig({ distribution, codexPath, wslExe });
+  if (typeof loadReviewBundle !== 'function') fail('REVIEW_BUNDLE_UNAVAILABLE');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 10_000 || timeoutMs > 10 * 60_000 ||
+      !Number.isInteger(pathTimeoutMs) || pathTimeoutMs < 1000 || pathTimeoutMs > 60_000 ||
+      !Number.isInteger(maxStdioBytes) || maxStdioBytes < 16 * 1024 || maxStdioBytes > 2 * 1024 * 1024) fail('CODEX_CONFIG_INVALID');
+
+  let active = false;
+  async function reviewMission(payload) {
+    if (active) fail('REVIEW_BLOCKED');
+    active = true;
+    let scratch = null;
+    try {
+      validatePayload(payload);
+      const bundle = validateBundle(payload, await loadReviewBundle(payload), repository);
+      if (bundle.verification.status !== 'SUCCESS' || bundle.ultraReview.status !== 'SUCCESS') {
+        return { outcome: 'BLOCKED', summary: 'Required fresh verification and independent review are not both successful.', findings: [] };
+      }
+      scratch = fsImpl.mkdtempSync(path.join(tempRoot, 'dual-ai-codex-review-'));
+      const inputPath = path.join(scratch, 'review-input.json');
+      const schemaPath = path.join(scratch, 'output-schema.json');
+      const outputPath = path.join(scratch, 'review-output.json');
+      fsImpl.writeFileSync(inputPath, JSON.stringify(bundle), { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      fsImpl.writeFileSync(schemaPath, JSON.stringify(OUTPUT_SCHEMA), { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      const wslScratch = toWslPath(wslExe, distribution, scratch, execFileSyncImpl, pathTimeoutMs);
+      await runCodex({
+        spawnImpl, wslExe, distribution, codexPath, cwd: wslScratch,
+        prompt: CODEX_PROMPT, schemaPath: toWslPath(wslExe, distribution, schemaPath, execFileSyncImpl, pathTimeoutMs),
+        outputPath: toWslPath(wslExe, distribution, outputPath, execFileSyncImpl, pathTimeoutMs),
+        timeoutMs, maxStdioBytes, env: buildEnvironment(env),
+      });
+      if (!fsImpl.existsSync(outputPath)) fail('CODEX_OUTPUT_INVALID');
+      const stat = fsImpl.statSync(outputPath);
+      if (!stat.isFile() || stat.size < 2 || stat.size > MAX_RESULT_BYTES) fail('CODEX_OUTPUT_INVALID');
+      let report;
+      try { report = JSON.parse(fsImpl.readFileSync(outputPath, 'utf8')); } catch { fail('CODEX_OUTPUT_INVALID'); }
+      return validateReport(report, bundle);
+    } catch (error) {
+      if (error instanceof CodexWslReviewError) throw error;
+      fail('CODEX_EXEC_FAILED');
+    } finally {
+      if (scratch) {
+        try { fsImpl.rmSync(scratch, { recursive: true, force: true }); } catch {}
+      }
+      active = false;
+    }
+  }
+  return Object.freeze({ reviewMission });
+}
+
+module.exports = {
+  REPOSITORY, OUTPUT_SCHEMA, CODEX_PROMPT, CodexWslReviewError,
+  validatePayload, validateBundle, validateReport, classifyFailure,
+  validateWslConfig, toWslPath, buildEnvironment, createCodexWslReviewAdapter,
+};
+);
+  for (const field of ['verification', 'ultraReview']) {
+    const item = bundle[field];
+    if (!exactKeys(item, ['status', 'summary', 'url']) ||
+        !['SUCCESS', 'FAILURE', 'INCOMPLETE', 'NOT_RUN'].includes(item.status) ||
+        typeof item.summary !== 'string' || byteLength(item.summary) > 8 * 1024 ||
+        !githubUrl(item.url, runPattern)) fail('REVIEW_BUNDLE_INVALID');
+  }
+  const serialized = JSON.stringify(bundle);
+  if (byteLength(serialized) > MAX_BUNDLE_BYTES || containsSecretLikeMaterial(serialized)) fail('REVIEW_BUNDLE_INVALID');
+  return Object.freeze({
+    ...bundle,
+    repository: Object.freeze({ ...bundle.repository }),
+    issue: Object.freeze({ ...bundle.issue }),
+    pullRequest: Object.freeze({ ...bundle.pullRequest }),
+    changedFiles: Object.freeze(bundle.changedFiles.slice()),
+    verification: Object.freeze({ ...bundle.verification }),
+    ultraReview: Object.freeze({ ...bundle.ultraReview }),
+    evidenceUrls: Object.freeze([bundle.issue.url, bundle.pullRequest.url, bundle.verification.url, bundle.ultraReview.url]),
+  });
+}
+function validateReport(report, bundle) {
+  if (!exactKeys(report, ['outcome', 'summary', 'findings']) || !OUTCOMES.has(report.outcome) ||
+      typeof report.summary !== 'string' || report.summary.length > 4000 ||
+      !Array.isArray(report.findings) || report.findings.length > 30 || containsSecretLikeMaterial(report)) {
+    fail('CODEX_OUTPUT_INVALID');
+  }
+  const allowedFiles = new Set(bundle.changedFiles);
+  const allowedEvidence = new Set(bundle.evidenceUrls);
+  for (const finding of report.findings) {
+    if (!exactKeys(finding, ['code', 'severity', 'file', 'evidenceRef']) ||
+        typeof finding.code !== 'string' || !/^[a-z0-9_]{1,48}$/.test(finding.code) ||
+        !SEVERITIES.has(finding.severity) ||
+        (finding.file !== null && (!validRelativeFile(finding.file) || !allowedFiles.has(finding.file))) ||
+        (finding.evidenceRef !== null && !allowedEvidence.has(finding.evidenceRef))) fail('CODEX_OUTPUT_INVALID');
+  }
+  if (report.outcome === 'PASS' && report.findings.length > 0) fail('CODEX_OUTPUT_INVALID');
+  if (report.outcome === 'NEEDS_CHANGES' && report.findings.length === 0) fail('CODEX_OUTPUT_INVALID');
+  return Object.freeze({
+    outcome: report.outcome,
+    summary: report.summary,
+    findings: Object.freeze(report.findings.map(item => Object.freeze({ ...item }))),
+  });
+}
+function classifyFailure(stderr, timedOut = false) {
+  if (timedOut) return 'CODEX_EXEC_TIMEOUT';
+  const text = String(stderr || '').toLowerCase();
+  if (/usage limit|rate limit|quota|too many requests/.test(text)) return 'CODEX_QUOTA_EXHAUSTED';
+  if (/not logged in|authentication required|unauthorized|login required/.test(text)) return 'CODEX_AUTH_BLOCKED';
+  return 'CODEX_EXEC_FAILED';
+}
+function validateWslConfig({ distribution, codexPath, wslExe }) {
+  if (typeof distribution !== 'string' || !/^[A-Za-z0-9._-]{1,64}$/.test(distribution)) fail('CODEX_CONFIG_INVALID');
+  if (typeof codexPath !== 'string' || !/^\/[A-Za-z0-9._/-]{1,180}$/.test(codexPath) ||
+      codexPath.split('/').some(part => part === '..')) fail('CODEX_CONFIG_INVALID');
+  if (typeof wslExe !== 'string' || !path.win32.isAbsolute(wslExe)) fail('CODEX_CONFIG_INVALID');
+}
+function toWslPath(wslExe, distribution, windowsPath, execFileSyncImpl, timeoutMs) {
+  try {
+    const result = execFileSyncImpl(wslExe, ['--distribution', distribution, '--exec', 'wslpath', '-a', windowsPath], {
+      encoding: 'utf8', timeout: timeoutMs, windowsHide: true, maxBuffer: 16 * 1024,
+    });
+    const value = String(result || '').trim();
+    if (!value.startsWith('/') || value.includes('\n') || value.includes('\r')) fail('REVIEW_BUNDLE_INVALID');
+    return value;
+  } catch (error) {
+    if (error instanceof CodexWslReviewError) throw error;
+    fail('WSL_UNAVAILABLE');
+  }
+}
+function buildEnvironment(env) {
+  const out = {};
+  for (const key of ['SystemRoot', 'SystemDrive', 'WINDIR', 'TEMP', 'TMP', 'USERPROFILE']) {
+    if (typeof env[key] === 'string' && env[key].length < 1024) out[key] = env[key];
+  }
+  out.PATH = path.win32.join(out.SystemRoot || 'C:\\Windows', 'System32');
+  return out;
+}
+function runCodex({ spawnImpl, wslExe, distribution, codexPath, cwd, prompt, schemaPath, outputPath,
+  timeoutMs, maxStdioBytes, env }) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '--distribution', distribution, '--exec', codexPath, 'exec',
+      '--sandbox', 'read-only', '--ask-for-approval', 'never',
+      '--ignore-user-config', '--ignore-rules', '--ephemeral',
+      '--output-schema', schemaPath, '--output-last-message', outputPath,
+      '--json', '--cd', cwd, '--skip-git-repo-check', '-',
+    ];
+    let child;
+    try { child = spawnImpl(wslExe, args, { cwd: process.env.TEMP || os.tmpdir(), env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); }
+    catch { return reject(new CodexWslReviewError('CODEX_EXEC_FAILED')); }
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    let stderrSample = '';
+    let settled = false;
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error); else resolve();
+    };
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch {}
+      finish(new CodexWslReviewError('CODEX_EXEC_TIMEOUT'));
+    }, timeoutMs);
+    child.stdout.on('data', chunk => {
+      stdoutBytes += chunk.length;
+      if (stdoutBytes > maxStdioBytes) {
+        try { child.kill(); } catch {}
+        finish(new CodexWslReviewError('CODEX_OUTPUT_INVALID'));
+      }
+    });
+    child.stderr.on('data', chunk => {
+      stderrBytes += chunk.length;
+      if (stderrSample.length < 2048) stderrSample += chunk.toString('utf8').slice(0, 2048 - stderrSample.length);
+      if (stderrBytes > maxStdioBytes) {
+        try { child.kill(); } catch {}
+        finish(new CodexWslReviewError('CODEX_OUTPUT_INVALID'));
+      }
+    });
+    child.once('error', () => finish(new CodexWslReviewError('CODEX_EXEC_FAILED')));
+    child.once('close', code => {
+      if (settled) return;
+      if (code !== 0) finish(new CodexWslReviewError(classifyFailure(stderrSample)));
+      else finish();
+    });
+    try { child.stdin.end(prompt); } catch { finish(new CodexWslReviewError('CODEX_EXEC_FAILED')); }
+  });
+}
+
+function createCodexWslReviewAdapter(options = {}) {
+  const {
+    loadReviewBundle,
+    repository = REPOSITORY,
+    distribution = 'Ubuntu',
+    codexPath = '/home/dual-ai/.local/bin/codex',
+    wslExe = DEFAULT_WSL_EXE,
+    timeoutMs = 180_000,
+    pathTimeoutMs = 10_000,
+    maxStdioBytes = MAX_STDIO_BYTES,
+    tempRoot = os.tmpdir(),
+    env = process.env,
+    spawnImpl = spawn,
+    execFileSyncImpl = execFileSync,
+    fsImpl = fs,
+    now = () => Date.now(),
+  } = options;
+  validateWslConfig({ distribution, codexPath, wslExe });
+  if (typeof loadReviewBundle !== 'function') fail('REVIEW_BUNDLE_UNAVAILABLE');
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 10_000 || timeoutMs > 10 * 60_000 ||
+      !Number.isInteger(pathTimeoutMs) || pathTimeoutMs < 1000 || pathTimeoutMs > 60_000 ||
+      !Number.isInteger(maxStdioBytes) || maxStdioBytes < 16 * 1024 || maxStdioBytes > 2 * 1024 * 1024) fail('CODEX_CONFIG_INVALID');
+
+  let active = false;
+  async function reviewMission(payload) {
+    if (active) fail('REVIEW_BLOCKED');
+    active = true;
+    let scratch = null;
+    try {
+      validatePayload(payload);
+      const bundle = validateBundle(payload, await loadReviewBundle(payload), repository);
+      if (bundle.verification.status !== 'SUCCESS' || bundle.ultraReview.status !== 'SUCCESS') {
+        return { outcome: 'BLOCKED', summary: 'Required fresh verification and independent review are not both successful.', findings: [] };
+      }
+      scratch = fsImpl.mkdtempSync(path.join(tempRoot, 'dual-ai-codex-review-'));
+      const inputPath = path.join(scratch, 'review-input.json');
+      const schemaPath = path.join(scratch, 'output-schema.json');
+      const outputPath = path.join(scratch, 'review-output.json');
+      fsImpl.writeFileSync(inputPath, JSON.stringify(bundle), { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      fsImpl.writeFileSync(schemaPath, JSON.stringify(OUTPUT_SCHEMA), { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+      const wslScratch = toWslPath(wslExe, distribution, scratch, execFileSyncImpl, pathTimeoutMs);
+      await runCodex({
+        spawnImpl, wslExe, distribution, codexPath, cwd: wslScratch,
+        prompt: CODEX_PROMPT, schemaPath: toWslPath(wslExe, distribution, schemaPath, execFileSyncImpl, pathTimeoutMs),
+        outputPath: toWslPath(wslExe, distribution, outputPath, execFileSyncImpl, pathTimeoutMs),
+        timeoutMs, maxStdioBytes, env: buildEnvironment(env),
+      });
+      if (!fsImpl.existsSync(outputPath)) fail('CODEX_OUTPUT_INVALID');
+      const stat = fsImpl.statSync(outputPath);
+      if (!stat.isFile() || stat.size < 2 || stat.size > MAX_RESULT_BYTES) fail('CODEX_OUTPUT_INVALID');
+      let report;
+      try { report = JSON.parse(fsImpl.readFileSync(outputPath, 'utf8')); } catch { fail('CODEX_OUTPUT_INVALID'); }
+      return validateReport(report, bundle);
+    } catch (error) {
+      if (error instanceof CodexWslReviewError) throw error;
+      fail('CODEX_EXEC_FAILED');
+    } finally {
+      if (scratch) {
+        try { fsImpl.rmSync(scratch, { recursive: true, force: true }); } catch {}
+      }
+      active = false;
+    }
+  }
+  return Object.freeze({ reviewMission });
+}
+
+module.exports = {
+  REPOSITORY, OUTPUT_SCHEMA, CODEX_PROMPT, CodexWslReviewError,
+  validatePayload, validateBundle, validateReport, classifyFailure,
+  validateWslConfig, toWslPath, buildEnvironment, createCodexWslReviewAdapter,
+};
+
+  );
   for (const field of ['verification', 'ultraReview']) {
     const item = bundle[field];
     if (!exactKeys(item, ['status', 'summary', 'url']) ||
