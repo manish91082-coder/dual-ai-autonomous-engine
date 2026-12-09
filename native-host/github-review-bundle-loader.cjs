@@ -17,7 +17,7 @@ const SECRET_PATTERNS = [
   /github_pat_[A-Za-z0-9_]{20,}/,
   /ghp_[A-Za-z0-9]{20,}/,
   /sk-(?:proj-)?[A-Za-z0-9_-]{24,}/,
-  /Bearer\\s+[A-Za-z0-9._~+/-]{20,}/i,
+  /Bearer\s+[A-Za-z0-9._~+/-]{20,}/i,
 ];
 const FENCE = String.fromCharCode(96).repeat(3);
 
@@ -161,7 +161,7 @@ function safeWorkflowSummary(review) {
 
 function validateRunRecord(run, expectedId) {
   if (!run || run.id !== Number(expectedId) || run.name !== 'AUTO-AGENT Nemotron autonomous loop' ||
-      run.event !== 'issues' || run.status !== 'completed' || run.conclusion !== 'success' ||
+      !['issues', 'issue_comment', 'workflow_dispatch'].includes(run.event) || run.status !== 'completed' || run.conclusion !== 'success' ||
       typeof run.html_url !== 'string' ||
       run.html_url !== 'https://github.com/' + REPOSITORY_FULL_NAME + '/actions/runs/' + Number(expectedId)) {
     fail('MISSION_WORKFLOW_NOT_SUCCESSFUL');
@@ -272,7 +272,7 @@ function createGitHubReviewBundleLoader({
       payload.pullRequestNumber, 'application/vnd.github.v3.diff', MAX_DIFF_BYTES);
     if (bytes(diff) < 1 || bytes(diff) > MAX_DIFF_BYTES) fail('PULL_REQUEST_DIFF_INVALID');
 
-    return {
+    const bundle = {
       schemaVersion: 1,
       repository: REPOSITORY,
       issue: {
