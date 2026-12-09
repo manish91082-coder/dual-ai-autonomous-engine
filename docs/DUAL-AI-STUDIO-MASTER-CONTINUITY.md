@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.80
+> **Version:** 1.0.81
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1712,5 +1712,52 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep Issue #9 open. Keep Issue #13 and #32 open for acceptance. Do not modify user Chrome profile or credentials.
 
 | 2026-12-09 | Owner restarted the extension. Browser metadata shows current extension workspace and ChatGPT dual ai studio 6 tabs. Fresh heartbeat #7541354957 at 10:55:36 IST restores GitHub/NVIDIA/ChatGPT-tab booleans true after an earlier transient false heartbeat #7541282206. Updated Issue #13 to as-built evidence and remaining command/cadence tests; updated Issue #9 with restart heartbeat; closed historical Issue #30 as superseded by merged PR #31/#36, without claiming its Ultra review succeeded. | Main before checkpoint e985b8f097e9eeca3938046723af042570f2bbe5. Master Continuity v1.0.80. Live import/two-way handoff/persistence/fresh mission remain pending. |
+
+
+## 22. Dedicated Product E2E workspace prepared; v2.3.0 title behavior clarified (2026-12-09, v1.0.81)
+
+### Owner screenshot — dedicated workspace is now active
+
+- Latest owner screenshot shows the existing extension workspace page at the preserved extension ID bblogjmaoligcidaldejplhjnodplnmm.
+- Left sidebar active item is a newly created workspace titled 'New workspace'; the main header also shows 'New workspace'.
+- Right-side Project Context shows the complete Dual AI Studio Product E2E goal: verify live ChatGPT Go bridge, import visible history, import latest assistant replies, controlled two-way handoff with owner-controlled Send, workspace persistence, and one fresh public-safe Nemotron mission through independent verification/review, Draft PR and ChatGPT Go feedback.
+- Conversation memory count is 0 messages; the dedicated workspace is empty and ready to receive history.
+- Top status shows ChatGPT Go 'connected · visible tab' and NVIDIA '3/3 models verified'. This screenshot reaffirms the live bridge status and selected workspace but does not show the exact selected ChatGPT tab title. Earlier 2026-12-08 screenshot explicitly showed dual ai studio 6 connected with Composer detected.
+- The composer contains the unsent draft text 'Dual AI Studio — Product E2E'. It is not the workspace title. Do not click Run joint task with this text merely to rename the workspace.
+
+### Actual v2.3.0 workspace naming behavior verified from official inspection artifact
+
+- Latest official inspection artifact from extension-source-validation Run #48053799413 was downloaded and inspected (18 files, including workspace.js and workspace.html).
+- workspace.html shows the topbar title as a plain display element `<strong id="threadTitle">New workspace</strong>`; no rename input/button exists.
+- workspace.js `createThread()` creates `{ title: "New workspace", goal: "", ... }`. There is no dedicated rename handler or edit-title function.
+- workspace.js `addMessage()` automatically changes the title when the first user message is added: `activeThread.title = shorten(text, 42)`. It only initializes the goal from that message if Project Context is still empty.
+- Project Context is independently editable via `editGoal()`, which prompts to revise `activeThread.goal` and persists it. Owner has successfully used this control and the screenshot shows the intended goal saved.
+- Therefore current v2.3.0 does not support manual workspace renaming. The default 'New workspace' title is valid temporarily; the first imported/entered user message will supply an automatic title. Manual rename is a future UI enhancement, not a current blocker for product E2E.
+- Root README/extension README now document this behavior. Owner should clear the unsent draft label from the composer after reading it; no task has been submitted by this draft.
+
+### Immediate next owner-visible operation
+
+1. Confirm the left sidebar active item is the top 'New workspace' item and the Project Context panel shows the Dual AI Studio E2E goal. The screenshot confirms both.
+2. Clear the unsent composer text 'Dual AI Studio — Product E2E' (Ctrl+A then Backspace while the composer is focused). Do not press Enter or Run joint task.
+3. Before importing, confirm the ChatGPT Go setting still targets the intended `dual ai studio 6` conversation and displays connected/composer detected. If selector is unclear, open Settings → ChatGPT Go and verify selected title before importing.
+4. With the dedicated 'New workspace' still active, click **Import visible history** exactly once. This reads only the rendered messages from the selected ChatGPT conversation (latest 80); it appends them to the active workspace and may auto-title it from the first visible imported user message (first 42 characters).
+5. Capture the resulting toast and workspace transcript. Record imported count, user/assistant roles, ordering and any DOM diagnostics. If it reports zero/no messages or an error, capture the error and stop rather than repeatedly retrying.
+6. Do not click Import latest reply or Run joint task yet; first review the history import result.
+
+### Current state after this screenshot
+
+- Dedicated local workspace: CREATED and active.
+- Project Context goal: SET to Dual AI Studio Product E2E.
+- Workspace display name: currently 'New workspace'; v2.3.0 has no manual rename control. Not a functional blocker.
+- ChatGPT bridge status: screenshot shows connected · visible tab; exact selected conversation should be reconfirmed as dual ai studio 6 if settings were changed after the previous screenshot.
+- NVIDIA status: 3/3 verified in screenshot.
+- Visible history import: PENDING.
+- Latest reply import: PENDING.
+- Controlled FILL_PROMPT/manual Send/reply import: PENDING.
+- Workspace persistence/export/hash audit: PENDING.
+- Fresh AUTO-ENG mission, secret-free verification, built-in independent review, Draft PR and ChatGPT critique/controlled feedback: PENDING.
+- Keep `live_chrome_verified=false` and Issue #9 open.
+
+| 2026-12-09 | Owner created/selected a dedicated empty Product E2E workspace and saved the correct Project Context goal. Source-inspected official v2.3.0 artifact: workspace title is not manually editable; default New workspace auto-renames from the first user message (42-character prefix). Updated extension README with this limitation and safe workflow. Immediate next action is one Import visible history click into this dedicated active workspace after confirming dual ai studio 6 remains selected; do not Run joint task to rename. | No runtime changes; no task or import triggered. Master Continuity v1.0.81. |
 
 **End of canonical master continuity record.**
