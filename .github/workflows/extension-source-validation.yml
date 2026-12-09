@@ -93,9 +93,24 @@ jobs:
       - name: Test native host and real ephemeral Windows Credential Manager round-trip
         run: node --test native-host/tests/*.test.cjs
 
-      - name: Build pinned Windows Node SEA native host
+      - name: Build pinned Windows Node SEA native host and installer package
         shell: pwsh
         run: ./native-host/build-windows-sea.ps1 -OutputDirectory "$env:RUNNER_TEMP/dual-ai-studio-native-host"
+      - name: Parse-check Windows installer test and report exact diagnostics
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $parseErrors = $null
+          $testPath = (Resolve-Path ./native-host/tests/windows-native-host-installer.test.ps1).Path
+          [System.Management.Automation.Language.Parser]::ParseFile($testPath, [ref]$tokens, [ref]$parseErrors) | Out-Null
+          foreach ($parseError in $parseErrors) {
+            $extent = $parseError.Extent
+            Write-Error ("PowerShell parse error at {0}:{1}-{2}: {3}; text={4}" -f $extent.StartLineNumber, $extent.StartColumnNumber, $extent.EndColumnNumber, $parseError.Message, $extent.Text)
+          }
+          if ($parseErrors.Count -gt 0) { exit 1 }
+      - name: Test isolated HKCU install, upgrade, rollback and uninstall
+        shell: pwsh
+        run: ./native-host/tests/windows-native-host-installer.test.ps1 -PackageDirectory "$env:RUNNER_TEMP/dual-ai-studio-native-host"
       - name: Smoke-test packaged Windows native host executable
         shell: pwsh
         run: node native-host/tests/windows-sea-smoke.cjs "$env:RUNNER_TEMP/dual-ai-studio-native-host/dual-ai-studio-native-host.exe"
