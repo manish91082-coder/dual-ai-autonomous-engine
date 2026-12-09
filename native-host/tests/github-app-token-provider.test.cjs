@@ -182,6 +182,34 @@ test('missing installation is surfaced as a single non-secret blocked state', as
   });
 });
 
+test('token with embedded whitespace is rejected before caching', async () => {
+  const h = makeProvider({ tokenSequence: ['TOKEN_WITH INTERNAL SPACE_SENTINEL'] });
+  await assert.rejects(h.provider.getInstallationToken(), error =>
+    error.code === 'GITHUB_APP_TOKEN_RESPONSE_INVALID');
+  assert.equal(h.provider.getStatus().ready, false);
+});
+
+test('GitHub token request timeout is redacted and does not expose transport detail', async () => {
+  const pair = keyPair();
+  const provider = createGitHubAppTokenProvider({
+    appId: '987654', installationId: 555111, repositoryId: 123456789,
+    owner: 'manish91082-coder', repository: 'dual-ai-autonomous-engine',
+    readPrivateKey: async () => pair.privateKey,
+    requestTimeoutMs: 100,
+    fetchImpl: async (_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener('abort', () => {
+        const error = new Error('PRIVATE_TRANSPORT_DETAIL');
+        error.name = 'AbortError';
+        reject(error);
+      }, { once: true });
+    }),
+  });
+  await assert.rejects(provider.getInstallationToken(), error => {
+    assert.equal(error.code, 'GITHUB_APP_TOKEN_REQUEST_TIMEOUT');
+    assert.equal(error.message.includes('PRIVATE_TRANSPORT_DETAIL'), false);
+    return true;
+  });
+});
 test('malformed, expired or over-scoped responses are rejected', async t => {
   await t.test('malformed response', async () => {
     const h = makeProvider({ fetchImpl: async () => ({ ok: true, status: 201, async text() { return '{bad'; } }) });
