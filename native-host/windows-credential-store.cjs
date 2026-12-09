@@ -161,7 +161,7 @@ function createWindowsCredentialStore({
 } = {}) {
   if (platform !== 'win32') fail('WINDOWS_CREDENTIAL_STORE_UNAVAILABLE');
   if (typeof target !== 'string' || target.length > 120 ||
-      !(/^[A-Za-z0-9._-]+\\/[A-Za-z0-9._/-]+$/.test(target)) ||
+      !(/^[A-Za-z0-9._-]+\/[A-Za-z0-9._/-]+$/.test(target)) ||
       (target !== CREDENTIAL_TARGET && !target.startsWith('DualAIStudio/CI/'))) fail('CREDENTIAL_TARGET_NOT_ALLOWED');
   if (!Number.isFinite(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) fail('CREDENTIAL_TIMEOUT_INVALID');
 
