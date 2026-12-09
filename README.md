@@ -34,6 +34,19 @@ A user submits one public-safe goal from the existing Chrome extension. After th
 
 **Automation design:** use the official Codex CLI local client signed in to the user's existing ChatGPT Go account. This is not the same as driving the dual ai studio 6 ChatGPT web transcript; it is a separate supported Codex client using the ChatGPT plan's Codex allowance. No OPENAI_API_KEY, OpenAI Platform API billing or paid fallback is used. Codex quota limits apply. The extension does not scrape ChatGPT web pages or auto-send browser messages.
 
+## One-time credentials; no per-mission key/token setup
+
+The product requirement is **provision once, reuse automatically**. Do not ask the owner to paste GitHub tokens, NVIDIA keys, Codex auth or the project rules for every goal.
+
+- Current v2.3.0 keeps the existing repository-scoped GitHub PAT in local Chrome-profile data; preserve it during compatibility and do not request a repeat paste.
+- Target v2.4.0+: migrate to a repository-only GitHub App installed once. Store its private key in Windows Credential Manager through the Native Messaging bootstrap; mint/cache/renew one-hour installation tokens automatically. Keep short-lived tokens in memory only, and never write the private key to GitHub or extension storage.
+- Autonomous Nemotron jobs use the existing GitHub Actions NVIDIA_API_KEY repository secret, configured once and injected into each eligible workflow. They do not depend on the current browser NVIDIA key.
+- Current v2.3.0 optional direct-NVIDIA browser key uses chrome.storage.session and may be cleared by browser restart/reload. This remains a legacy interactive feature; do not require it for goal-once autonomous missions. If retained in v2.4.0, use a protected OS credential broker rather than session storage.
+- Sign in to local Codex CLI once with ChatGPT Go. Prefer the supported OS credential store; Codex automatically refreshes ChatGPT session tokens during use. Keep auth local and never export it to GitHub.
+- Normal restart: restore readiness and silently renew. Real revocation, lost key, compromised credential or provider quota exhaustion: pause once with a redacted reason; never loop credential prompts or switch to a paid API fallback.
+- Store canonical project rules in the GitHub Issue contract and Master Continuity. Each mission inherits them automatically; no repeated prompt/rules paste.
+- Final merge/deployment remains the only routine human approval. PC/Chrome must be online when local Codex review is due; if offline, that stage waits safely.
+
 ## Goal-once automation target (tracked by Issue #37)
 
 **Target experience:** enter one goal and submit once in the extension Autonomous mode. Thereafter GitHub/Nemotron and local ChatGPT-plan Codex review run without manual ChatGPT Send, Import latest reply or per-step status clicks.
