@@ -128,7 +128,6 @@ function validateBundle(payload, bundle, repository = REPOSITORY) {
     fail('REVIEW_BUNDLE_INVALID');
   }
   const runPattern = new RegExp(
-  const runPattern = new RegExp(
     '^/' + repository.owner + '/' + repository.name + '/actions/runs/[0-9]+$'
   );
   for (const field of ['verification', 'ultraReview']) {
