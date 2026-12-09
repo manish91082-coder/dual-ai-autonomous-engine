@@ -230,7 +230,7 @@ test('rejects secret-looking verification report before Codex receives the bundl
   const invalidState = { ...STATE, last_test_report: 'token=ghp_' + 'A'.repeat(32) };
   const mock = createFetcher({ [STATE_URL]: stateResponse(invalidState) });
   const loader = createGitHubReviewBundleLoader({ fetchImpl: mock.fetchImpl });
-  await assert.rejects(loader.loadReviewBundle(requestPayload()), e => e.code === 'REVIEW_BUNDLE_SECRET_LIKE');
+  await assert.rejects(loader.loadReviewBundle(requestPayload()), e => e.code === 'SECRET_LIKE_CONTENT_BLOCKED');
 });
 
 test('rejects oversized and non-JSON GitHub evidence responses', async t => {
@@ -258,4 +258,19 @@ test('uses only fixed public GitHub API routes without Authorization or redirect
   assert.ok(mock.calls.every(call => call.options.redirect === 'error'));
   assert.ok(mock.calls.every(call =>
     !Object.keys(call.options.headers).some(key => key.toLowerCase() === 'authorization')));
+});
+
+test('rejects any PR path outside the persisted mission allowlist', async () => {
+  const wrongFiles = jsonResponse([{ filename: '.auto-agent/runs/' + ISSUE_NUMBER + '/state.json' }, { filename: 'README.md' }]);
+  const mock = createFetcher({ [BASE + '/pulls/' + PR_NUMBER + '/files?per_page=100']: wrongFiles });
+  const loader = createGitHubReviewBundleLoader({ fetchImpl: mock.fetchImpl });
+  await assert.rejects(loader.loadReviewBundle(requestPayload()), e => e.code === 'MISSION_PATH_ALLOWLIST_MISMATCH');
+});
+
+test('accepts a bounded issue-comment continuation run when all evidence jobs succeed', async () => {
+  const continuationRun = { ...RUN_RECORD, event: 'issue_comment' };
+  const mock = createFetcher({ [BASE + '/actions/runs/' + RUN]: jsonResponse(continuationRun) });
+  const loader = createGitHubReviewBundleLoader({ fetchImpl: mock.fetchImpl });
+  const bundle = await loader.loadReviewBundle(requestPayload());
+  assert.equal(bundle.verification.status, 'SUCCESS');
 });
