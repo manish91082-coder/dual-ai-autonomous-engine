@@ -1,7 +1,7 @@
 'use strict';
 
 const { validateHostArguments } = require('./host-launch-policy.cjs');
-const { createNativeMessagingHost } = require('./native-messaging-host.cjs');
+const { createProductionNativeHost } = require('./goal-once-runtime.cjs');
 
 const validation = validateHostArguments(process.argv.slice(2));
 if (!validation.ok) {
@@ -10,7 +10,8 @@ if (!validation.ok) {
   process.stdin.destroy();
   process.exitCode = 77;
 } else {
-  createNativeMessagingHost().done.catch(() => {
+  const instance = createProductionNativeHost();
+  instance.host.done.catch(() => {
     process.exitCode = 1;
   });
 }
