@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.91
+> **Version:** 1.0.92
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2304,5 +2304,60 @@ Start test-first, without altering v2.3.0 runtime:
 - Keep Issue #9 and Issue #37 open; keep `live_chrome_verified=false`.
 
 | 2026-12-09 | Continued from v1.0.90: merged PR #39 GitHub App token provider core (16/16 tests, fixed CI whitespace negative-test defect, main source and trusted-runtime post-merge SUCCESS) and PR #40 Native Messaging strict protocol library (15/15 tests, post-merge main/trusted-runtime SUCCESS). Main now `5030ca79ca8f4cb29644eadcbc59958953a44bf0`. Updated Issues #9/#37. Next is Windows Credential Manager adapter, secure one-time provisioning helper, Windows native host exe/manifest/installer, fixed WSL Codex invocation and extension bridge. No live user machine/credentials changed; v2.3.0 remains installed and untouched. Master Continuity v1.0.91. |
+
+
+## 34. Windows Credential Manager adapter + bounded cold-start fix merged; next Native Messaging host runtime (2026-12-09, v1.0.92)
+
+### Current GitHub checkpoint
+
+- `main` HEAD: [`9f428ad64780645745e3fa89248433a5b9050687`](https://github.com/manish91082-coder/dual-ai-autonomous-engine/commit/9f428ad64780645745e3fa89248433a5b9050687).
+- PR #42 merged. Post-merge main source validation [Run #48318534003](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48318534003) SUCCESS.
+- A previous post-merge run on PR #41 commit [#48316110283](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48316110283) failed only in the real Windows Credential Manager cleanup call because cold PowerShell/.NET initialization exceeded 5 seconds. The parallel trusted runtime run #48316110436 succeeded.
+- PR #42 increased the default timeout from 5s to a still-bounded 20s and added a regression assertion. PR validation [#48316399729](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48316399729) passed both Linux `validate-extension-source` and Windows `test-windows-credential-store`; Windows executed the actual ephemeral RSA Credential Manager write/read/delete round-trip. PR #42 was marked Ready and squash-merged as `9f428ad64780645745e3fa89248433a5b9050687`.
+- Issue #37 and Product Issue #9 remain OPEN; `live_chrome_verified=false`.
+
+### v1.0.91 foundations now superseded by PR #41/#42
+
+- PR #38: v2.3.0 credential lifecycle baseline regression tests; new 4/4 and combined 36/36 tests; post-merge source validation #48311800847 SUCCESS.
+- PR #39: pure Node GitHub App installation-token provider merged as `56a117d7926f22b03353aab3403d35df66d6954e`; 16/16 tests for RS256, repository ID scoping, `issues:write`, 5-minute early refresh, cache, single-flight and redacted fail-closed errors.
+- PR #40: strict Native Messaging protocol library merged as `5030ca79ca8f4cb29644eadcbc59958953a44bf0`; 15/15 tests for 4-byte little-endian framing, 128 KiB cap, strict UTF-8, fixed actions, freshness, UUID/replay protection, exact Issue/PR/head SHA and bounded response findings.
+- PR #41: Windows Credential Manager adapter merged as `dfc28a3cc09187e6cd90ab014e894aecbbf1b1d2`; fixed target `DualAIStudio/GitHubAppPrivateKey`, `CredReadW`/`CredWriteW`/`CredDeleteW`/`CredFree`, RSA PEM validation, local stdin transport for provisioning input, redacted operations and a real Windows CI test using an ephemeral RSA key only.
+- PR #42: cold-start timeout hardening merged as `9f428ad64780645745e3fa89248433a5b9050687`; default 20 seconds and no unbounded retries.
+
+### Current implementation inventory
+
+| Component | State |
+|---|---|
+| v2.3.0 PAT baseline retention/reuse | Verified by PR #38 tests; keep existing PAT during migration |
+| GitHub App token provider core | Merged/tested, but no real App configured or live token requested |
+| Native Messaging protocol library | Merged/tested; no process loop yet |
+| Windows Credential Manager adapter | Merged; ephemeral CI round-trip passed; no user key read or provisioned |
+| Bounded cold-start timeout | Merged; post-merge main validation PASS |
+| Stdio Native Messaging host runtime | Next implementation |
+| Windows native executable/manifest/registry installer | Pending |
+| WSL Codex CLI read-only review adapter | Pending; no Codex login or inference performed |
+| Extension `nativeMessaging` permission/background bridge/alarms | Pending; live v2.3.0 unchanged |
+| Automatic GitHub feedback + bounded resume | Pending |
+| Same-ID v2.4.0 packaging/backup/rollback/fresh one-goal E2E | Pending |
+
+### Next exact work sequence
+
+1. Implement `native-host/native-messaging-host.cjs` as a testable stdio process runtime using the merged protocol library. Test arbitrary chunk boundaries, fragmented frames, multiple frames in one chunk, serialized reply order, replay rejection, max frame handling, partial EOF, output backpressure and redacted handler errors.
+2. Default health must report `githubAuthReady=false` and `codexAuthReady=false` until actual local GitHub App/Codex configuration exists. A review request must return `REVIEW_BLOCKED` until Codex integration is installed; never produce a placeholder PASS.
+3. Build a genuine Windows native executable/launcher and host manifest. Chrome documentation requires the host manifest path to identify a native executable and Windows registration under the current user's HKCU NativeMessagingHosts key. No `.cmd` script or arbitrary command is accepted as a host binary.
+4. Package pinned Windows Node runtime + host script (or Node SEA executable); test executable launch, stdin/stdout frame exchange and manifest validation on Windows CI. Registry installer must allowlist only `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/`.
+5. Implement fixed WSL Codex review operation, using read-only sandbox, exact issue/PR/head SHA, output schema, bounded timeout, and safe handling of auth/quota. Codex must never receive GitHub App private key, PAT, NVIDIA key or arbitrary shell commands.
+6. Add one-time credential bootstrap and native host registration/uninstall with rollback. Do not run it on the owner's computer yet.
+7. Add extension `nativeMessaging` permission and worker polling only in a same-ID-preserving v2.4.0 candidate after host/protocol/security tests pass. Keep installed v2.3.0 and workspace IndexedDB untouched.
+8. Prove one fresh public-safe mission from one goal submission through Nemotron build, secret-free verification, Ultra review, local Codex review, automatic GitHub feedback/resume, and Draft PR. Only then set `live_chrome_verified=true`.
+
+### Safety and credentials unchanged
+
+- No real GitHub App was created. No GitHub App private key was provisioned or read. No existing PAT was rotated/deleted. No NVIDIA secret value was read. No Codex login, inference, or quota usage occurred.
+- The Windows CI round-trip used only a generated ephemeral RSA key in the hosted runner's isolated CI credential target; it was deleted in `finally`.
+- The user's current v2.3.0 extension, extension ID, Chrome profile, workspace IndexedDB, existing credentials and local registry remain untouched.
+- Do not ask for repeated keys/tokens. Preserve current PAT until migration; autonomous Nemotron uses the existing GitHub Actions NVIDIA_API_KEY secret; future Codex sign-in is one-time local setup with automatic refresh. Genuine revocation/lost credentials/quota pauses safely.
+
+| 2026-12-09 | Continued from v1.0.91 and PR #41. PR #41 Windows Credential Manager adapter had a cold-runner cleanup timeout at 5s; reviewed PR #42 exact 11-line fix, marked it Ready after Linux + actual Windows credential round-trip both passed, and merged it as `9f428ad64780645745e3fa89248433a5b9050687`. Post-merge main source-validation #48318534003 SUCCESS. Updated next implementation gate: stdio Native Messaging host runtime and tests, then Windows executable/manifest/registry installer, WSL Codex, extension integration. No user credentials/machine touched. Master Continuity v1.0.92. |
 
 **End of canonical master continuity record.**
