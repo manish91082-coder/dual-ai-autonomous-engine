@@ -46,7 +46,7 @@ After this setup, one Autonomous goal submission should create the GitHub missio
 
 **Runtime limitation:** Codex Go review runs locally. The PC must be awake, online and Chrome running when a review is due. If not, GitHub evidence stays queued/pending until the local extension can process it. Codex Cloud is not included with ChatGPT Go. Usage limits vary; on quota exhaustion pause rather than use a paid API fallback.
 
-**Public-repository security:** do not register a self-hosted GitHub Actions runner to this public repo. Do not use ChatGPT-managed Codex auth from a public-repository CI workflow. The local Native Messaging design keeps the Codex OAuth token local and the GitHub PAT inside trusted extension storage.
+**Public-repository security:** do not register a self-hosted GitHub Actions runner to this public repo. Do not use ChatGPT-managed Codex auth from a public-repository CI workflow. The local Native Messaging design keeps Codex OAuth local and the GitHub App private key in Windows Credential Manager; it returns only short-lived, repository-scoped installation tokens to the extension in memory. Current v2.3.0 PAT remains compatibility-only until migration passes.
 ## 2B. One-time credential provisioning and automatic renewal (Issue #37)
 
 Credential policy: set once during the initial bootstrap; reuse automatically for every goal, mission, service-worker restart and normal Windows/Chrome restart. No per-mission key/token forms or rule re-entry.
