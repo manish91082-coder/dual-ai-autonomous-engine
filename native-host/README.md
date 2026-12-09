@@ -4,11 +4,11 @@ This directory contains the protocol, credential-provider and native-host compon
 
 ## Native Messaging host runtime
 
-`native-messaging-host.cjs` is the stdio runtime over `native-messaging-protocol.cjs`. It supports fragmented frames, multiple frames per stream, serialized response ordering, replay checks and bounded frame parsing.
+`native-messaging-host.cjs` is the stdio runtime over `native-messaging-protocol.cjs`. It supports fragmented frames, multiple frames per stream, serialized response ordering, replay checks and bounded frame parsing. The Windows SEA entrypoint now composes `goal-once-runtime.cjs` when a valid local `runtime-config.json` exists; without it the host intentionally starts with both readiness booleans false and refuses review requests.
 
-At this milestone, `health` deliberately returns both credential readiness booleans as false unless a real readiness adapter is injected. `review_mission` returns `REVIEW_BLOCKED` until a Codex adapter is implemented. This is intentional fail-closed behavior; no placeholder PASS or model inference is used.
+With a one-time local runtime config, `health` validates the OS-protected GitHub App credential and `codex login status` (ChatGPT auth only). `review_mission` loads same-issue/same-head public evidence, verifies fresh secret-free and Ultra jobs, invokes read-only Codex, then publishes an idempotent GitHub App comment. Cycle-one `NEEDS_CHANGES` comments carry the AUTO-AGENT resume marker; cycle two never schedules a third review. Missing config remains fail-closed.
 
-Run runtime tests with `node --test native-host/tests/native-messaging-host.test.cjs`. This JavaScript module is not yet a Windows native executable or installed Chrome host. The Windows executable/launcher, manifest, current-user registry installer and Codex WSL adapter remain separate implementation steps.
+Run runtime tests with `node --test native-host/tests/native-messaging-host.test.cjs`. This JavaScript module is not yet a Windows native executable or installed Chrome host. The Windows executable/launcher, manifest and current-user registry installer remain separate packaging/install steps. The runtime config is a non-secret file containing GitHub App IDs, bot login, WSL distribution and absolute Codex path; the GitHub App private key remains only in Windows Credential Manager.
 
 ## Security boundaries
 
