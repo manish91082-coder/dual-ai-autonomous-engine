@@ -46,7 +46,7 @@ function fakeAdapter({ bundleData = bundle(), output = report(), exitCode = 0, s
     env: { SystemRoot: 'C:\\Windows', USERPROFILE: 'C:\\Users\\Test', GITHUB_TOKEN: 'SHOULD_NOT_PASS', NVIDIA_API_KEY: 'SHOULD_NOT_PASS' },
     execFileSyncImpl(file, args, options) {
       calls.execFile.push({ file, args, options });
-      return '/tmp/dual-ai-review-scratch';
+      return args.at(-1);
     },
     spawnImpl(file, args, options) {
       calls.spawn.push({ file, args, options });
