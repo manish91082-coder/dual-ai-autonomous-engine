@@ -99,6 +99,8 @@ test('rejects a stale head, wrong repository, and unapproved evidence URL', () =
   assert.throws(() => validateBundle(PAYLOAD, evil), e => e.code === 'REVIEW_BUNDLE_INVALID');
   const wrongRepoRun = bundle(); wrongRepoRun.verification.url = 'https://github.com/someone/other-repo/actions/runs/1001';
   assert.throws(() => validateBundle(PAYLOAD, wrongRepoRun), e => e.code === 'REVIEW_BUNDLE_INVALID');
+  const wrongRepoRun = bundle(); wrongRepoRun.verification.url = 'https://github.com/someone/other-repo/actions/runs/1001';
+  assert.throws(() => validateBundle(PAYLOAD, wrongRepoRun), e => e.code === 'REVIEW_BUNDLE_INVALID');
 });
 
 test('rejects secret-like evidence and path traversal', () => {
