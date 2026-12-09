@@ -142,6 +142,7 @@ test('configured review adapter returns a result pinned to exact issue, PR and S
   assert.equal(response.result.headSha, SHA);
   assert.equal(response.result.resumeMarkerPosted, true);
   assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
+  assert.equal(response.result.alreadyPublished, false);
   assert.equal(response.result.resumeMarkerPosted, true);
   assert.equal(response.result.commentUrl, 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-1001');
 });
