@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.87
+> **Version:** 1.0.88
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2041,5 +2041,64 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep PRODUCT Issue #9 and automation Issue #37 open. Keep `live_chrome_verified=false`. Do not start a fresh mission or consume model quota until the zero-inference Native Messaging smoke test and implementation gates are complete.
 
 | 2026-12-09 | Owner clarified the real acceptance target: one goal submission, then no per-step manual clicks, ChatGPT Send or reply imports. Inspected current v2.3.0 source and GitHub workflows; confirmed the manual web bridge is not goal-once automation, while the existing Autonomous mode already creates the AUTO-ENG Issue and GitHub Actions handles bounded Nemotron build/verify/Ultra/Draft PR. Created Issue #37 for local ChatGPT Go-plan Codex CLI via Chrome Native Messaging; updated Issue #9 plus root README, ACTIONS-SETUP and extension README. Chosen design avoids ChatGPT web scraping, OpenAI API spend, public-repo self-hosted runners and GitHub-hosted OAuth. One-time WSL/Codex + native-host bootstrap required; subsequent missions should need one goal submission only, with PC/Chrome online for local Codex review and human approval only for final merge/deploy. New automation is planned, not shipped. | Docs commits: README `3d2871c16c78c42b4e0817e875a101319a2c768e`; ACTIONS-SETUP `9d8a2cf7438f2a3fa28e6d5dc7bc023fd3b50c72`; extension README `a5c6dc503d2284c65e76e47d22dbcfe665e9964c`. New tracker [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37). Master Continuity v1.0.87. |
+
+
+
+
+## 29. Current-state reconciliation and next implementation checkpoint (2026-12-09, v1.0.88)
+
+### Canonical repository state at this update
+
+- Latest main commit observed before this continuity update: `7fcdd562f6668ea0002b24aee92cb4f78f1408fc` — "Record goal-once Codex Native Messaging architecture v1.0.87". This is the latest commit returned by the repository-scoped commit search and is the pre-update baseline for this entry.
+- Master Continuity before this update: v1.0.87; blob SHA `6a7e91c12fd239f68aead9da9f8f69e99301925d`.
+- PRs #31/#33/#34/#35/#36 remain merged per canonical issue and merge history. Legacy PRs #2 and #4 remain open Drafts and parked; do not rebase, ready, review or merge them.
+- Product Issue #9 remains OPEN. Goal-once automation Issue #37 remains OPEN. Review-path Issue #32 remains the historical review tracker. Issue #13 remains the opt-in metadata-only heartbeat/control channel.
+- Latest main source-validation evidence currently recorded is run [#48241157899](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48241157899), which published v2.3.0 unpacked inspection artifact #16253389000. The source contract suite has 14/14 tests. These are source/VM tests, not live browser acceptance.
+- No workflow run was returned for the v1.0.87 documentation-only HEAD commit. The maintenance branch `maintenance/dual-ai-studio-v2.2.6-runtime-hardening` still exists, but its current branch-head SHA and latest branch-associated Actions run could not be independently resolved through the available repository metadata response in this audit. Do not reuse an older run ID as if it were current.
+
+### Product E2E evidence reconciled through 2026-12-09 06:58 UTC
+
+- Owner screenshot sequence confirms creation of a dedicated local Product E2E workspace, with the Dual AI Studio goal in Project Context and an initially empty message list.
+- Owner screenshot then showed 10 messages after visible-history import into that dedicated workspace. Exact toast and per-role import counts were not captured. Do not repeat the import.
+- Nemotron cross-audit increased the workspace to 12 messages; the visible Nemotron response and Collaboration Flow marked analysis complete.
+- Owner then imported the ChatGPT reconciliation reply; screenshot showed 13 messages, Nemotron Analysis Complete, ChatGPT Review Imported and Cross-audit Ready. This is UI-level evidence of the manual two-way review exchange.
+- Owner supplied a local JSON transcript export. Only its metadata is recorded: 13 messages (7 user / 6 assistant), 11 ChatGPT-source / 1 Nemotron-source / 1 user-source, zero attachments, 38,000 bytes. Private transcript content was not committed or uploaded.
+- Same-session switch-away/reopen persistence and Chrome-restart durability are still NOT PROVEN. The JSON transcript export is not a complete IndexedDB or binary-attachment backup.
+- Latest owner-originated heartbeat on Issue #13 is [comment #7541354957](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/13#issuecomment-7541354957), observed 2026-12-09T05:25:36Z: extension v2.3.0, same extension ID, Windows, GitHub configured, NVIDIA-key-presence boolean true and ChatGPT tab detected true. This is a connection-presence heartbeat only; it does not prove live inference, composer operation or mission execution. Never expose or retrieve secret values.
+- The existing v2.3.0 manual web bridge remains interactive: FILL_PROMPT requires owner Send; IMPORT_HISTORY and IMPORT_LAST require explicit owner actions. These are no longer the target autonomous mission path.
+
+### Goal-once architecture decision and implementation state
+
+- Issue #37 is the active implementation tracker for local ChatGPT Go-plan Codex CLI through a fixed Chrome Native Messaging host.
+- This is an architecture/documentation checkpoint only. No Native Messaging host, WSL launcher, Codex invocation, background alarm orchestration or automatic structured feedback/resume integration is implemented or accepted by the evidence inspected here.
+- Existing v2.3.0 Autonomous mode already creates a public-safe AUTO-ENG Issue; GitHub Actions performs bounded Nemotron build, fresh secret-free verification, Nemotron Ultra review and evidence-backed Draft PR. The local Codex review and automatic feedback/resume stage remains planned.
+- One-time bootstrap remains necessary: reviewed same-ID-preserving extension update, allowlisted Native Messaging host registration, Codex CLI install/sign-in in existing WSL, and a zero-inference read-only smoke test. The PC, network and Chrome must be available when local Codex review is due.
+- Do not use an OpenAI API key or paid fallback; do not register a self-hosted runner on this public repository; do not put Codex OAuth in GitHub; do not expose secrets to the native host. Preserve the existing extension ID, workspace IndexedDB and user data.
+- The earlier ambiguous PR #31 Ultra Run #48020046855 remains incomplete/unknown provider outcome. Never retry it or infer that a review completed.
+- No fresh AUTO-ENG mission has been submitted for the new goal-once path. Do not start one until the implementation and zero-inference smoke-test gates are complete.
+
+### Current acceptance matrix
+
+| Gate | Current state |
+|---|---|
+| Main source/provenance and v2.2.6/v2.3.0 static validation | PASS on recorded runs |
+| Bridge contract source/VM tests | 14/14 PASS |
+| Existing extension v2.3.0 presence after restart | Heartbeat-reported; not directly inspected by this audit |
+| Dedicated Product E2E workspace + Project Context | Owner screenshot confirmed |
+| Visible history imported to dedicated workspace | UI evidence, 10-message count; exact role/toast diagnostics absent |
+| Nemotron → ChatGPT manual feedback cycle | UI evidence, 13-message count |
+| Same-session workspace persistence | PENDING |
+| Chrome-restart / IndexedDB durability and full backup | PENDING |
+| Native Messaging protocol/host/WSL Codex implementation | NOT IMPLEMENTED |
+| Zero-inference Native Messaging smoke test | PENDING |
+| Automatic background mission polling and Codex feedback/resume | NOT IMPLEMENTED |
+| Fresh browser-originated goal-once mission | PENDING |
+| Fresh secret-free verification → Ultra review → Draft PR → Codex feedback | PENDING |
+| Full product acceptance | NOT PASSED |
+
+- Keep Issue #9 and Issue #37 open. Keep `live_chrome_verified=false`.
+- Do not import history or latest reply again. Do not create a mission, invoke NVIDIA inference, post an Ultra marker, operate/reload Chrome, alter credentials, review/merge PRs or deploy.
+- Next engineering work is implementation under Issue #37, beginning with the fixed Native Messaging protocol/schema and security tests, then host/WSL launcher, service-worker integration and bounded alarm polling. First prove the no-inference smoke test before any fresh model-consuming mission.
+- The v2.2.6 maintenance branch's latest head/run must be re-queried before making any claim about its current CI state.
 
 **End of canonical master continuity record.**
