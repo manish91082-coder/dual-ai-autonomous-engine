@@ -93,9 +93,9 @@ def should_continue(
         comment_type = os.environ.get("GITHUB_COMMENT_TYPE", "")
         comment_body = os.environ.get("GITHUB_COMMENT_BODY", "")
         issue_number = issue.get("number")
-        app_bot_valid = bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}\\[bot\\]", app_bot))
+        app_bot_valid = bool(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}\[bot\]", app_bot))
         marker_pattern = (
-            rf"^<!-- AUTO-AGENT-RESUME -->\\s*"
+            rf"^<!-- AUTO-AGENT-RESUME -->\s*"
             rf"<!-- DUAL-AI-CODEX-REVIEW:{issue_number}:[1-9][0-9]*:[0-9a-f]{{40}}:[12] -->"
         )
         if not (
