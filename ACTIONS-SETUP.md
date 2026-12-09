@@ -1,6 +1,6 @@
 # Dual AI Studio and AUTO-AGENT setup
 
-This repository is the durable coordination and execution plane for **Dual AI Studio**, a Chrome-first Dual Intelligence Engineering Ecosystem. The Chrome Manifest V3 extension is the primary user-facing cockpit; ChatGPT Go is the interactive architect/reviewer; NVIDIA Nemotron runs bounded engineering missions through GitHub Actions; Nemotron Ultra independently reviews; GitHub stores issues/contracts, state, evidence and Draft PRs.
+This repository is the durable coordination and execution plane for **Dual AI Studio**, a goal-once Dual Intelligence Engineering Ecosystem. The Chrome Manifest V3 extension is the cockpit; NVIDIA Nemotron runs bounded missions through GitHub Actions; a local Codex CLI signed in with ChatGPT Go provides automatic structured critique; GitHub stores contracts, state, evidence, feedback and Draft PRs.
 
 ## 1. Required model secret
 
@@ -12,7 +12,7 @@ AUTO-ENG missions require the repository Actions secret:
 
 If the key may have been exposed, revoke it in NVIDIA Build and replace it directly in GitHub. The repository and workflow APIs cannot read back a stored secret value, so a masked secret name is not proof that its value is current.
 
-The NVIDIA key is injected only into the bounded owner-gated build and independent-review jobs. The fresh verification job does not receive the NVIDIA key. Do not add an OPENAI_API_KEY: the current ChatGPT Go role is interactive/manual and no unattended ChatGPT API worker is part of the cost decision.
+The NVIDIA key is injected only into bounded owner-gated build/review jobs. Fresh verification does not receive it. Do not add OPENAI_API_KEY or CODEX_API_KEY. The planned ChatGPT Go reviewer uses local Codex CLI ChatGPT-account authentication; its auth cache stays on the user's machine, not in GitHub. Codex usage limits apply and there is no API fallback.
 
 ## 2. Start a bounded AUTO-ENG mission
 
@@ -22,7 +22,7 @@ The NVIDIA key is injected only into the bounded owner-gated build and independe
 4. Include only public-safe context. Issues, comments, branches, commits, workflow summaries and pull requests in this repository are public.
 5. Keep the allowed_paths list narrow. Never permit changes to .github/, engine/, engine_tests/, .auto-agent/runtime, policy or security boundaries unless a separately reviewed maintenance PR authorizes that exact change.
 6. Submit the issue. The owner-gated issue-open event starts the bounded Nemotron workflow.
-7. Review the status/evidence comments and generated Draft PR. ChatGPT Go feedback is submitted only through an owner-authored issue comment beginning with:
+7. The current v2.3.0 implementation uses the manual fallback below. The target Issue #37 implementation replaces per-step ChatGPT web Send/import with local Codex CLI review and automatic structured GitHub feedback/resume. Until Issue #37 is implemented and accepted, use the current manual review path only when explicitly choosing the legacy interactive mode. It currently uses an owner-authored issue comment beginning with:
 
 ```text
 <!-- AUTO-AGENT-RESUME -->
@@ -31,6 +31,22 @@ Your review feedback and requested corrections here.
 
 The controller accepts only a fresh eligible persisted rejection, valid mission contract, owner identity, budgets, state hash and concurrency/lock checks. It does not perform blind retries.
 
+## 2A. Goal-once ChatGPT Go automation (planned, Issue #37)
+
+The target architecture does **not** use ChatGPT web-page automation, hidden ChatGPT endpoints, an OpenAI API key, or a GitHub Actions self-hosted runner.
+
+One-time local bootstrap, to be implemented and documented under Issue #37:
+
+1. Add the narrowly scoped Chrome Native Messaging host to a reviewed extension release while preserving the current extension ID and IndexedDB data.
+2. Install Codex CLI in the existing WSL distribution and run `codex login` once with the ChatGPT Go account. Keep `~/.codex/auth.json` or the OS credential-store entry local and protected; never upload it.
+3. Register a Windows Native Messaging host allowlisted only for extension ID `bblogjmaoligcidaldejplhjnodplnmm`. The host may launch only the fixed read-only Codex review command; no arbitrary command/path execution.
+4. Run a read-only smoke test and confirm the ChatGPT-plan Codex allowance is available.
+
+After this setup, one Autonomous goal submission should create the GitHub mission. Nemotron performs bounded build/verification/Ultra review; the extension background invokes Codex when eligible, posts structured feedback and triggers only a valid bounded resume. No manual ChatGPT Send or Import latest reply is needed in this target path.
+
+**Runtime limitation:** Codex Go review runs locally. The PC must be awake, online and Chrome running when a review is due. If not, GitHub evidence stays queued/pending until the local extension can process it. Codex Cloud is not included with ChatGPT Go. Usage limits vary; on quota exhaustion pause rather than use a paid API fallback.
+
+**Public-repository security:** do not register a self-hosted GitHub Actions runner to this public repo. Do not use ChatGPT-managed Codex auth from a public-repository CI workflow. The local Native Messaging design keeps the Codex OAuth token local and the GitHub PAT inside trusted extension storage.
 ## 3. Execution and verification model
 
 The active workflow is .github/workflows/auto-agent.yml.
