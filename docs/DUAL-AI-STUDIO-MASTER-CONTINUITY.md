@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.93
+> **Version:** 1.0.94
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2410,5 +2410,37 @@ Start test-first, without altering v2.3.0 runtime:
 - Issue #37 is the active automation implementation tracker. Issue #9 is product North Star. Both remain OPEN; `live_chrome_verified=false`.
 
 | 2026-12-09 | Continued from PR #42 merge and v1.0.92. Created Draft PR #43 adding fail-closed Node stdio Native Messaging host runtime plus 13 tests and native-host README. CI #48319977944 was in progress at checkpoint; PR remains Draft/mergeable and is not merged. Updated Issues #37/#9 with exact branch/head and next gate. No Codex invocation, NVIDIA inference, credential provisioning or live extension change. | Main `9f428ad64780645745e3fa89248433a5b9050687`; PR #43 head `cbc020c66b3ed66d3c0ed5e61a1ebb58548b8355`. Master Continuity v1.0.93. |
+
+
+## 36. PR #43 source review tightened: real UTF-8 negative case + output backpressure test (2026-12-09, v1.0.94)
+
+### Exact current refs
+
+- `main` remains `9f428ad64780645745e3fa89248433a5b9050687`; no PR #43 code is merged.
+- Draft PR #43: [Native Messaging stdio host runtime](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/43). Current head `bba6e6c830423acebbd34991b511df120cbb5991` on `feat/issue-37-native-messaging-host-runtime`.
+- Updated PR CI runs on this exact head: source-validation [#48320421832](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48320421832) and trusted runtime [#48320421925](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48320421925) were queued at checkpoint.
+- Earlier source-validation run #48319977944 on previous head `cbc020c...` succeeded for both Ubuntu and Windows jobs. It is not accepted as validation of the new head.
+
+### Additional review corrections
+
+- Source review found that the original invalid-UTF-8 test used declared length 1, so `decodeFrame()` rejected the frame-size prefix before the UTF-8 decoder was reached. The test now uses a valid length-prefixed 2-byte malformed UTF-8 sequence (`C3 28`) and therefore exercises the fatal UTF-8 decoder.
+- Added an output-backpressure test using a deliberately low-highWaterMark Writable with delayed callbacks. It verifies two responses remain in request order while the host waits for `drain`.
+- Updated test count from 13 to 14 and changed PR description accordingly.
+- This is a test-quality correction, not a runtime behavior change. It demonstrates we are checking the exact intended negative cases instead of trusting a green but ineffective assertion.
+
+### PR #43 current scope remains unchanged
+
+- `native-host/native-messaging-host.cjs` is a testable stdio loop over the merged strict protocol library.
+- Default health status remains false for both GitHub and Codex until real adapters are wired.
+- `review_mission` returns `REVIEW_BLOCKED` without the Codex adapter; no placeholder PASS or inference.
+- No Windows executable, Chrome host manifest/registry install, Codex WSL invocation, extension `nativeMessaging` permission, background polling or user-machine change is included.
+
+### Merge gate
+
+- Wait for both #48320421832 (Ubuntu source validation) and #48320421925 (Windows host tests / trusted validation) on exact head `bba6e6c...`.
+- Review job summaries for 14 native-host tests and ensure existing Credential Manager real ephemeral Windows round-trip remains green.
+- Only after exact-head CI success and review should PR #43 be marked Ready. Do not merge automatically; this checkpoint keeps it Draft.
+
+| 2026-12-09 | Reviewed Draft PR #43 code after initial CI success. Found a weak invalid-UTF8 fixture whose too-short length header prevented decoder coverage; corrected it to a valid two-byte malformed UTF-8 sequence. Added slow Writable/backpressure test ensuring response order. PR head updated to `bba6e6c830423acebbd34991b511df120cbb5991`; new Ubuntu/Windows validation runs #48320421832/#48320421925 queued. No merge pending exact-head CI. Master Continuity v1.0.94. |
 
 **End of canonical master continuity record.**
