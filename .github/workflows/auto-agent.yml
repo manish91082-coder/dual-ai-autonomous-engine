@@ -41,6 +41,15 @@ jobs:
          github.event.comment.user.login == 'manish91082-coder' &&
          startsWith(github.event.issue.title, '[AUTO-ENG]') &&
          startsWith(github.event.comment.body, '<!-- AUTO-AGENT-RESUME -->')) ||
+        (vars.DUAL_AI_STUDIO_APP_BOT_LOGIN != '' &&
+         github.actor == vars.DUAL_AI_STUDIO_APP_BOT_LOGIN &&
+         github.event_name == 'issue_comment' &&
+         github.event.issue.user.login == 'manish91082-coder' &&
+         github.event.comment.user.login == vars.DUAL_AI_STUDIO_APP_BOT_LOGIN &&
+         github.event.comment.user.type == 'Bot' &&
+         startsWith(github.event.issue.title, '[AUTO-ENG]') &&
+         startsWith(github.event.comment.body, '<!-- AUTO-AGENT-RESUME -->') &&
+         contains(github.event.comment.body, '<!-- DUAL-AI-CODEX-REVIEW:')) ||
         ((github.actor == 'manish91082-coder' || github.actor == 'github-actions[bot]') &&
          github.event_name == 'workflow_dispatch')
       )
@@ -143,6 +152,11 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
           ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number }}
           GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_COMMENT_LOGIN: ${{ github.event.comment.user.login || '' }}
+          GITHUB_COMMENT_TYPE: ${{ github.event.comment.user.type || '' }}
+          GITHUB_COMMENT_BODY: ${{ github.event.comment.body || '' }}
+          DUAL_AI_STUDIO_APP_BOT_LOGIN: ${{ vars.DUAL_AI_STUDIO_APP_BOT_LOGIN || '' }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           BEFORE_SNAPSHOT_READY: ${{ steps.autopilot_snapshot.outputs.ready || 'false' }}
           BEFORE_ITERATION: ${{ steps.autopilot_snapshot.outputs.iteration || '-1' }}
