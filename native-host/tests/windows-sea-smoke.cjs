@@ -11,13 +11,23 @@ const executable = process.argv[2];
 if (!executable) throw new Error('EXE_PATH_REQUIRED');
 
 function waitForClose(child, timeoutMs = 20000) {
-  return Promise.race([
-    once(child, 'close'),
-    new Promise((_, reject) => {
-      const timer = setTimeout(() => reject(new Error('NATIVE_HOST_EXIT_TIMEOUT')), timeoutMs);
-      timer.unref?.();
-    }),
-  ]);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      cleanup();
+      child.kill();
+      reject(new Error('NATIVE_HOST_EXIT_TIMEOUT'));
+    }, timeoutMs);
+    timer.unref?.();
+    const onClose = (...args) => {
+      cleanup();
+      resolve(args);
+    };
+    const cleanup = () => {
+      clearTimeout(timer);
+      child.removeListener('close', onClose);
+    };
+    child.once('close', onClose);
+  });
 }
 
 function decodeSingleFrame(stdout) {
