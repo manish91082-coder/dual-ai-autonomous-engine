@@ -49,7 +49,7 @@ jobs:
       - name: Validate v2.3.0 source, privacy and control-channel regressions
         run: node extension/validate-v2.3.0.mjs
       - name: Test local GitHub App token provider (Native Messaging foundation)
-        run: node --test native-host/tests/github-app-token-provider.test.cjs
+        run: node --test native-host/tests/*.test.cjs
 
       - name: Report safe v2.3.0 extension identity fields
         run: |
