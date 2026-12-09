@@ -159,7 +159,15 @@ function Test-NativeHostPackage {
       $buildInfo.extensionOrigin -cne $script:ExtensionOrigin -or
       $buildInfo.installState -cne 'NOT_REGISTERED' -or
       $buildInfo.hostExeSha256 -cne $hashes['dual-ai-studio-native-host.exe'] -or
-      $buildInfo.nodeVersion -cnotmatch '^24\.[0-9]+\.[0-9]+$') { Stop-NativeInstaller 'PACKAGE_BUILD_INFO_REJECTED' }
+      $buildInfo.nodeVersion -cne '24.24.0') { Stop-NativeInstaller 'PACKAGE_BUILD_INFO_REJECTED' }
+  $exeStream = $null
+  try {
+    $exeStream = [System.IO.File]::OpenRead((Join-Path $package 'dual-ai-studio-native-host.exe'))
+    $signature = New-Object byte[] 2
+    if ($exeStream.Read($signature, 0, 2) -ne 2 -or $signature[0] -ne 0x4D -or $signature[1] -ne 0x5A) {
+      Stop-NativeInstaller 'PACKAGE_EXECUTABLE_FORMAT_INVALID'
+    }
+  } finally { if ($null -ne $exeStream) { $exeStream.Dispose() } }
   if ($buildInfo.PSObject.Properties.Name -contains 'packageRevision') {
     if ([string]$buildInfo.packageRevision -cnotmatch '^[a-zA-Z0-9._-]{1,48}$') { Stop-NativeInstaller 'PACKAGE_REVISION_INVALID' }
   }
@@ -180,7 +188,8 @@ function Resolve-NativeInstallRoot {
   if (-not [string]::IsNullOrWhiteSpace($PackageDirectory)) {
     $package = [System.IO.Path]::GetFullPath($PackageDirectory).TrimEnd('\') + '\'
     if ($root.Equals($package.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase) -or
-        $root.StartsWith($package, [System.StringComparison]::OrdinalIgnoreCase)) { Stop-NativeInstaller 'INSTALL_PATH_OVERLAPS_PACKAGE' }
+        $root.StartsWith($package, [System.StringComparison]::OrdinalIgnoreCase) -or
+        $package.StartsWith($root.TrimEnd('\') + '\\', [System.StringComparison]::OrdinalIgnoreCase)) { Stop-NativeInstaller 'INSTALL_PATH_OVERLAPS_PACKAGE' }
   }
   if (Test-Path -LiteralPath $root) {
     $item = Get-Item -LiteralPath $root -Force
@@ -320,6 +329,7 @@ function Install-DualAIStudioNativeHost {
   } catch {
     try {
       if ($movedNew -and (Test-Path -LiteralPath $root -PathType Container)) {
+        $null = Test-OwnedNativeInstall -InstallRoot $root
         Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction Stop
       }
       if ($movedOld -and (Test-Path -LiteralPath $backup -PathType Container)) {
@@ -414,10 +424,7 @@ function Rollback-DualAIStudioNativeHost {
     $movedCurrent = $true
     Move-Item -LiteralPath $backup -Destination $root -ErrorAction Stop
     $movedBackup = $true
-    Set-NativeRegistryDefault -SubPath $registrySubPath -Value $currentManifest -RegistryWriteAction $RegistryWriteAction
-    $metadata.state = 'ROLLED_BACK'
-    $metadata.rolledBackAtUtc = [DateTime]::UtcNow.ToString('o')
-    [System.IO.File]::WriteAllText($metadataPath, ($metadata | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
+    if ($null -eq $metadata.previousRegistryValue) { Remove-NativeRegistryDefault -SubPath $registrySubPath }
     return [pscustomobject]@{ status = 'ROLLED_BACK'; installRoot = $root; preservedCurrentPath = $hold }
   } catch {
     try {
