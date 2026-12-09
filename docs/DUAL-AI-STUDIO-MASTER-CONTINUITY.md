@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.90
+> **Version:** 1.0.91
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2232,5 +2232,77 @@ Start test-first, without altering v2.3.0 runtime:
 - Keep Issue #9 and Issue #37 open; keep `live_chrome_verified=false`. No credentials were requested, read, rotated, moved or re-provisioned. No NVIDIA/Codex model inference was used.
 
 | 2026-12-09 | PR #38 merged (test-only) as `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`. New 4/4 credential baseline tests and combined 36/36 local tests passed. CI PR run #48311537053 SUCCESS and post-merge main run #48311800847 SUCCESS. Updated Issues #9/#37. Next task is test-first pure Node GitHub App installation-token provider for the Native Messaging host; no runtime code/credentials changed. | Main before merge `2199f7bedc31be27bf836910796fa8d0df319b97`; merged main `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`. Master Continuity v1.0.90. |
+
+
+## 33. GitHub App token provider and Native Messaging protocol foundation merged (2026-12-09, v1.0.91)
+
+### Current main checkpoint
+
+- Main HEAD: `5030ca79ca8f4cb29644eadcbc59958953a44bf0`.
+- Master Continuity v1.0.91.
+- Product North Star Issue #9 and goal-once engineering Issue #37 remain OPEN.
+- Existing v2.3.0 Chrome extension identity/version and user workspace remain untouched. No Native Messaging permission or new runtime feature has been installed into the user's live extension.
+
+### PR #38: credential lifecycle baseline regression tests
+
+- PR #38 merged as `76cf8ebc574d43e8c90ec3516c3d41859bd960ea`.
+- Added `extension/tests/credential-lifecycle-baseline.test.cjs` and wired into `extension/validate-v2.3.0.mjs`.
+- Tests: 4/4 new, 36/36 combined local. PR CI #48311537053 SUCCESS; post-merge main source validation #48311800847 SUCCESS.
+- Verified v2.3.0 current behaviour: fine-grained GitHub PAT stays in `chrome.storage.local` and is reused if token field blank; extension update clears legacy direct-NVIDIA keys from `chrome.storage.session`; startup does not remove PAT. Autonomous Nemotron continues to use the separate GitHub Actions `NVIDIA_API_KEY` secret (secret value never read).
+
+### PR #39: pure Node GitHub App installation-token provider
+
+- PR #39 merged as `56a117d7926f22b03353aab3403d35df66d6954e`.
+- Added `native-host/github-app-token-provider.cjs` and `native-host/tests/github-app-token-provider.test.cjs`.
+- Provider generates short-lived RS256 GitHub App JWT, requests installation token scoped to exact repository ID with the initial minimal `issues:write` permission, keeps installation token in process memory, reuses it outside the five-minute refresh window, refreshes automatically inside that window, and deduplicates concurrent requests.
+- Fails closed with redacted states on missing private key, 401/403 blocked auth, missing installation, timeout, malformed/expired response, whitespace token or scope mismatch. Status never exposes token/private key.
+- CI initially caught an over-escaped whitespace regex, proving the negative test was useful. Fixed the matcher; final PR CI #48313143964 SUCCESS.
+- Post-merge main source validation #48313273757 SUCCESS; trusted runtime validation #48313273864 SUCCESS. Provider suite 16/16 PASS in CI.
+- No real GitHub App was created, no private key was provisioned, and no live GitHub App token request was made; tests use generated ephemeral RSA keys and mocked API responses.
+
+### PR #40: strict Native Messaging protocol library
+
+- PR #40 merged as `5030ca79ca8f4cb29644eadcbc59958953a44bf0`.
+- Added `native-host/native-messaging-protocol.cjs` and `native-host/tests/native-messaging-protocol.test.cjs`; updated `.github/workflows/extension-source-validation.yml` to run all `native-host/tests/*.test.cjs` for native-host changes.
+- Protocol supports 4-byte little-endian frame, max 128 KiB, strict UTF-8, protocol v1, UUID request IDs, five-minute timestamp freshness, replay cache, and fixed actions only: `health` and `review_mission`.
+- Review request allows only positive Issue/PR numbers, exact 40-hex head SHA and review cycle 1–2. Rejects unknown/extra fields, command/shell/path/prompt/secret data, stale/replay requests, malformed frame, oversized frame, invalid PR pin and unsafe evidence URL/path.
+- Response schemas are status-only and sanitize health/review response; review results echo exact Issue, PR and head SHA pin with bounded findings.
+- Protocol local tests 15/15 PASS. Pre-merge CI #48314113574 SUCCESS. Post-merge main source validation #48314303797 SUCCESS and trusted runtime #48314303636 SUCCESS.
+
+### Current cumulative engineering acceptance
+
+| Layer | State | Evidence |
+|---|---|---|
+| v2.3.0 GitHub PAT baseline retention/reuse | Verified | PR #38, 4/4 tests, main validation |
+| NVIDIA Actions secret reuse (value not read) | Existing workflow design | Current auto-agent.yml secret injection |
+| GitHub App JWT + installation-token provider core | Merged | PR #39, 16/16 tests |
+| Native Messaging frame/schema/replay library | Merged | PR #40, 15/15 tests |
+| Windows Credential Manager adapter | Pending | No Windows API implementation yet |
+| Native host Windows executable/manifest/registry installer | Pending | Not yet implemented |
+| WSL Codex CLI read-only review bridge | Pending | No host-to-Codex invocation yet |
+| Extension `nativeMessaging` permission/service-worker bridge/alarms | Pending | v2.3.0 manifest unchanged |
+| Automatic structured GitHub feedback + bounded resume | Pending | Not yet integrated to Native host |
+| Same-ID-preserving v2.4.0 package and upgrade/rollback rehearsal | Pending | No candidate artifact yet |
+| Fresh public-safe goal-once mission E2E | Pending | No new mission submitted |
+
+### Exact next step: Windows Credential Manager adapter and native host process
+
+1. Add a Windows Credential Manager adapter for a single allowlisted generic credential target. Private key read/write operations must be fixed-action, OS-protected and no-secret-output; the GitHub App PEM must never enter extension storage, GitHub or logs.
+2. Add one-time provisioning helper that prompts securely once for the GitHub App private key, stores it in Windows Credential Manager and validates metadata; never puts key in command-line arguments or plain environment variables.
+3. Build the Windows Native Messaging host executable/manifest. Chrome host manifest must allow only extension ID `bblogjmaoligcidaldejplhjnodplnmm`; Chrome enforces sender origin through `allowed_origins`. Host validates strict protocol frames and action allowlist.
+4. Keep GitHub App installation token inside the native host process. Use it for fixed GitHub API calls and return only sanitized status/review results to extension; do not send the token to extension persistent storage or logs.
+5. Invoke local WSL Codex CLI using a fixed read-only `codex exec` operation, exact Issue/PR/head pin and strict JSON schema. No arbitrary executable/path/command from protocol.
+6. Add Windows CI tests for Credential Manager read/write/delete, missing credential, access denied, malformed blob, registry host manifest, frame limits, replay protection and no-secret logs. Keep a no-real-secret mock path.
+7. Only after these tests pass, integrate service-worker polling/alarms and one bounded automatic feedback/resume; build same-ID-preserving v2.4.0 package and backup/rollback plan.
+
+### Safety / unchanged live state
+
+- Current installed v2.3.0 remains untouched. No reload/reinstall, no native host registration, no PAT rotation, no GitHub App creation, no Codex login or local credential provisioning took place.
+- No secret value or actual token was read. Tests use fake sentinel values and ephemeral RSA key pairs only.
+- No NVIDIA/Codex model inference or provider quota was consumed.
+- Goal-once architecture remains planned until Windows host, Codex bridge, extension integration, restart credential tests and fresh one-goal mission pass.
+- Keep Issue #9 and Issue #37 open; keep `live_chrome_verified=false`.
+
+| 2026-12-09 | Continued from v1.0.90: merged PR #39 GitHub App token provider core (16/16 tests, fixed CI whitespace negative-test defect, main source and trusted-runtime post-merge SUCCESS) and PR #40 Native Messaging strict protocol library (15/15 tests, post-merge main/trusted-runtime SUCCESS). Main now `5030ca79ca8f4cb29644eadcbc59958953a44bf0`. Updated Issues #9/#37. Next is Windows Credential Manager adapter, secure one-time provisioning helper, Windows native host exe/manifest/installer, fixed WSL Codex invocation and extension bridge. No live user machine/credentials changed; v2.3.0 remains installed and untouched. Master Continuity v1.0.91. |
 
 **End of canonical master continuity record.**
