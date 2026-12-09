@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.96
+> **Version:** 1.0.97
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2540,5 +2540,47 @@ Implementation tasks:
 - Current installed v2.3.0 remains untouched. No user registry, extension, Chrome profile, PAT, NVIDIA key or Codex auth changed. `live_chrome_verified=false`.
 
 | 2026-12-09 | Opened Draft PR #44 for pinned Node v24.24.0 Windows SEA Native Messaging host package. Branch `feat/issue-37-windows-sea-native-host`, head `51261319c62ed92153050c8c1e0479260be17b20`. Added exact-origin CLI policy, SEA entrypoint, Windows build script, fixed-origin manifest, six policy tests, packaged EXE smoke and 15-minute Windows CI build job. Ubuntu validation passed; Windows build/test run #48322819595 was still in progress at checkpoint. Official Node SHA verified; no registry installer or machine changes. Updated Issue #37/#9. Master Continuity v1.0.96. |
+
+
+## 39. Windows SEA host package merged, artifact audited; next HKCU installer (2026-12-09, v1.0.97)
+
+### Merge and CI evidence
+
+- PR [#44](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/44) merged as `ded059a8aa64286a5ea8bac0179a763a8227e3ba`.
+- Exact-head validation [#48322819595](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48322819595) SUCCESS on Ubuntu and Windows.
+- Windows steps passed: native-host + ephemeral Credential Manager tests, pinned SEA build, actual executable smoke test, artifact upload.
+- Post-merge main source validation [#48323500290](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48323500290) SUCCESS; post-merge trusted runtime #48323500384 SUCCESS.
+
+### Packaged artifact independently audited
+
+- Artifact `dual-ai-studio-native-host-windows-x64`, ID `16292889636`, ZIP bytes 36,070,001; included executable 91,225,088 bytes.
+- PE header `MZ` / `PE`, machine `0x8664` (AMD64).
+- EXE SHA256 `b19d41e156866c400d559eb79258963533b83eea1673f8ba3ac7b50a7456c837` matches `SHA256SUMS.txt` and `build-info.json`.
+- Manifest SHA256 matches `SHA256SUMS.txt`. Manifest `name=com.dual_ai_studio.native_host`, `type=stdio`, `path=dual-ai-studio-native-host.exe` relative to manifest directory, `allowed_origins` exactly `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/`.
+- `build-info.json` says `installState=NOT_REGISTERED`. The CI smoke accepted exact origin and returned exactly one health frame with both readiness booleans false; wrong origin returned nonzero exit and no stdout.
+- Official Node v24.24.0 binary hash is pinned; esbuild 0.28.2 and postject 1.0.0-alpha.6 pinned.
+
+### Next exact implementation: safe per-user host installer/uninstaller
+
+1. Add PowerShell module and thin production scripts `install-native-host.ps1`, `uninstall-native-host.ps1`, `rollback-native-host.ps1`.
+2. Verify source package integrity before any filesystem/registry change: required files, SHA256SUMS, EXE SHA, manifest SHA, build-info, native host name, stdio type, relative executable path and exact allowlisted extension origin.
+3. Default install root `%LOCALAPPDATA%\\Programs\\Dual AI Studio\\Native Host`; Windows Chrome host registry key only `HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.dual_ai_studio.native_host` with default value set to full manifest path.
+4. Refuse to overwrite a foreign existing registration or an unowned directory. Existing registration is considered owned only if its path and manifest/build metadata match this product; otherwise fail closed.
+5. Copy into a same-parent staging folder, validate staged copy, backup existing owned install if upgrading, atomically move into place, then create/update HKCU registration. On any failure, restore prior directory/registry value and remove staging.
+6. Uninstaller removes registration only if it still points to this product's manifest and deletes only the owned install directory. Ownership mismatch leaves everything untouched. Rollback restores previous owned install and registry value from backup metadata.
+7. CI runs PowerShell tests in an isolated per-user HKCU subtree `Software\\DualAIStudio\\TestRuns\\<guid>` only. Cover install, idempotency, hash/origin validation, foreign conflict, update backup, forced registry failure rollback, uninstall, ownership mismatch and rollback restore. Never register the real Chrome host key in CI.
+8. Do not run install/uninstall on the owner's laptop during this engineering milestone. User's v2.3.0 extension, Chrome profile, credentials, existing PAT and IndexedDB stay untouched.
+
+### Remaining architecture gates
+
+- Per-user HKCU installer/uninstaller/rollback and Windows CI registry tests: next.
+- Fixed WSL Codex CLI read-only review adapter and auth/quota state: pending.
+- Extension `nativeMessaging` permission, service-worker bridge, bounded alarms/polling, automatic GitHub feedback/resume: pending.
+- GitHub App real one-time provisioning, app key stored in Windows Credential Manager, auto-renew token live API verification: pending.
+- Same-ID v2.4.0 candidate, backup/rollback, credential restart acceptance, fresh one-goal mission E2E: pending.
+
+- Issue #9 and Issue #37 stay OPEN. `live_chrome_verified=false`. No GitHub App created, no private key provisioned, no Codex login/inference, no user registry/Chrome modification, no NVIDIA inference. Current extension v2.3.0 preserved.
+
+| 2026-12-09 | PR #44 merged as `ded059a8aa64286a5ea8bac0179a763a8227e3ba`; exact-head CI #48322819595 SUCCESS on Ubuntu + Windows; Windows generated/ran actual Node v24.24.0 SEA host with correct/wrong origin smoke; artifact #16292889636 independently inspected, PE AMD64, EXE + manifest hashes matched, exact extension allowlist, NOT_REGISTERED. Post-merge main #48323500290 and trusted runtime #48323500384 SUCCESS. Updated Issues #37/#9. Next gate: idempotent HKCU per-user installer/uninstaller/rollback with isolated registry tests. v2.3.0 and credentials unchanged. Master Continuity v1.0.97. |
 
 **End of canonical master continuity record.**
