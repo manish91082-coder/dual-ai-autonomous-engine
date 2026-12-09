@@ -164,22 +164,21 @@ test('rejects output referring to an unlisted changed file or malformed JSON sch
 test('rejects concurrent review attempts', async t => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  const f = fakeAdapter();
-  const baseAdapter = createCodexWslReviewAdapter({
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'dual-ai-codex-lock-test-'));
+  const adapter = createCodexWslReviewAdapter({
     loadReviewBundle: async () => { await gate; return bundle(); },
     distribution: 'Ubuntu',
     codexPath: '/home/testuser/.local/bin/codex',
     wslExe: 'C:\\Windows\\System32\\wsl.exe',
-    tempRoot: f.tempRoot,
-    execFileSyncImpl: () => '/tmp/review',
-    spawnImpl: f.calls.spawn[0]?.options ? f.calls.spawn[0].options : undefined,
+    tempRoot,
+    execFileSyncImpl: () => { throw new Error('no WSL process in this unit test'); },
   });
-  clean(t, f.tempRoot);
-  const first = baseAdapter.reviewMission(PAYLOAD);
+  clean(t, tempRoot);
+  const first = adapter.reviewMission(PAYLOAD);
   await new Promise(resolve => setImmediate(resolve));
-  await assert.rejects(baseAdapter.reviewMission(PAYLOAD), e => e.code === 'REVIEW_BLOCKED');
+  await assert.rejects(adapter.reviewMission(PAYLOAD), e => e.code === 'REVIEW_BLOCKED');
   release();
-  await assert.rejects(first, e => e.code === 'CODEX_EXEC_FAILED');
+  await assert.rejects(first, e => e.code === 'WSL_UNAVAILABLE');
 });
 
 test('rejects invalid WSL distribution and Codex executable path during bootstrap', () => {
