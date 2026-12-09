@@ -255,19 +255,20 @@ function createGitHubReviewBundleLoader({
         handoff.pull_request_number !== pr.number || handoff.pull_request_url !== pr.html_url) {
       fail('DRAFT_HANDOFF_NOT_VERIFIED');
     }
-    const expectedFiles = new Set(state.allowed_paths || []);
-    expectedFiles.add('.auto-agent/runs/' + payload.issueNumber + '/state.json');
-    if (expectedFiles.size !== changedFiles.length || changedFiles.some(path => !expectedFiles.has(path))) {
-      fail('MISSION_PATH_ALLOWLIST_MISMATCH');
-    }
-
     const runId = Number(handoff.workflow_run);
     const run = await request('/repos/' + REPOSITORY_FULL_NAME + '/actions/runs/' + runId);
     const runUrl = validateRunRecord(run, runId);
     const jobsPayload = await request('/repos/' + REPOSITORY_FULL_NAME + '/actions/runs/' + runId + '/jobs?per_page=100');
     validateJobEvidence(run, jobsPayload.jobs);
 
+    // Validate the persisted mission contract before comparing the PR file set
+    // against allowed_paths, so malformed state gets its precise fail-closed code.
     const validated = validateMissionState(state, payload.issueNumber, contract, pr, runId);
+    const expectedFiles = new Set(state.allowed_paths);
+    expectedFiles.add('.auto-agent/runs/' + payload.issueNumber + '/state.json');
+    if (expectedFiles.size !== changedFiles.length || changedFiles.some(path => !expectedFiles.has(path))) {
+      fail('MISSION_PATH_ALLOWLIST_MISMATCH');
+    }
     const diff = await request('/repos/' + REPOSITORY_FULL_NAME + '/pulls/' +
       payload.pullRequestNumber, 'application/vnd.github.v3.diff', MAX_DIFF_BYTES);
     if (bytes(diff) < 1 || bytes(diff) > MAX_DIFF_BYTES) fail('PULL_REQUEST_DIFF_INVALID');
