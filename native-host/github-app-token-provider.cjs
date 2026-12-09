@@ -153,7 +153,7 @@ function createGitHubAppTokenProvider(options = {}) {
     const token = data?.token;
     const expiry = Date.parse(data?.expires_at || '');
     const nowMs = now();
-    if (typeof token !== 'string' || token.length < 20 || /\\s/.test(token) || !Number.isFinite(expiry)) {
+    if (typeof token !== 'string' || token.length < 20 || /\s/.test(token) || !Number.isFinite(expiry)) {
       fail('GITHUB_APP_TOKEN_RESPONSE_INVALID');
     }
     if (expiry <= nowMs + 30_000 || expiry > nowMs + MAX_INSTALLATION_TOKEN_LIFETIME_MS) {
