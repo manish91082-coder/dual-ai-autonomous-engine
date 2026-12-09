@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.95
+> **Version:** 1.0.96
 > **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -2497,5 +2497,48 @@ Implementation tasks:
 - Keep installed v2.3.0 unchanged. No App private key provisioned, no PAT rotated, no Codex login, no user registry/Chrome modified, no NVIDIA/Codex inference. `live_chrome_verified=false`.
 
 | 2026-12-09 | PR #43 merged as `d622c82d426e3761bb9cd3708a9c5a6053d839ae`; exact-head CI #48320421832 passed on Linux and Windows; post-merge main validation #48320726099 SUCCESS. Added/merged fail-closed stdio Native Messaging host runtime plus 14 tests. Reviewed UTF-8 negative test and corrected it; added backpressure ordering coverage. Updated Issues #37/#9. Next is a pinned Node v24 Windows SEA executable, exact-origin Chrome host manifest and idempotent HKCU installer/uninstaller, followed by Codex WSL adapter and v2.4.0 extension integration. Current installed v2.3.0 and credentials unchanged. Master Continuity v1.0.95. |
+
+
+## 38. Windows SEA Native Messaging executable build opened in Draft PR #44 (2026-12-09, v1.0.96)
+
+### Current repository checkpoint
+
+- Main HEAD remains `2b227899f7e8fd936997c12bb6a26e46c5185bcf`; PR #43 remains merged as `d622c82d426e3761bb9cd3708a9c5a6053d839ae` with post-merge validation #48320726099 SUCCESS.
+- Draft PR [#44](https://github.com/manish91082-coder/dual-ai-autonomous-engine/pull/44) branch `feat/issue-37-windows-sea-native-host`; exact head `51261319c62ed92153050c8c1e0479260be17b20`.
+- Source-validation workflow [#48322819595](https://github.com/manish91082-coder/dual-ai-autonomous-engine/actions/runs/48322819595) is IN_PROGRESS. Ubuntu source-validation job has passed. Windows job is running Credential Manager tests followed by SEA build, packaged executable smoke and artifact upload. No final conclusion yet.
+
+### PR #44 implementation
+
+- `native-host/host-launch-policy.cjs`: exact caller origin allowlist, only optional bounded `--parent-window=<decimal>` argument, rejects origin/argument tricks with fixed redacted status.
+- `native-host/sea-entrypoint.cjs`: validates Chrome command-line caller before starting host; wrong origin writes only fixed error to stderr, closes stdin and exits non-zero. Native Messaging stdout remains exclusively framed JSON.
+- `native-host/tests/host-launch-policy.test.cjs`: six test cases for exact origin, optional parent-window, wrong origin, prefix/suffix/case tricks, extra arguments and malformed inputs.
+- `native-host/build-windows-sea.ps1`: Windows-only Node v24.24.0 x64 build; downloads official binary and verifies SHA-256 `48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e`; bundles CommonJS with esbuild 0.28.2; creates SEA with `--experimental-sea-config`, `execArgvExtension=none`, removes Authenticode signature, injects `NODE_SEA_BLOB` using postject 1.0.0-alpha.6, writes manifest/build-info/SHA256SUMS.
+- Chrome manifest name `com.dual_ai_studio.native_host`, type `stdio`, exact `allowed_origins` only for `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/`, executable relative path. The installer will write an absolute manifest path to the HKCU registry default value.
+- `native-host/tests/windows-sea-smoke.cjs`: launch actual `.exe` with correct origin and parent handle, send health frame, require both readiness states false, wait for process exit and assert stdout contained exactly one frame with no logs; then launch wrong origin and assert nonzero exit, no stdout and fixed stderr.
+- Windows CI timeout raised to 15 minutes to accommodate pinned Node download, bundle, signature removal, injection and actual executable smoke. Artifact name `dual-ai-studio-native-host-windows-x64`, installState `NOT_REGISTERED`.
+
+### Sources/technical verification
+
+- Node v24.24.0 official release page publishes the Windows x64 `node.exe` SHA matching the pinned hash. SEA docs support `execArgvExtension: none` to prevent untrusted `NODE_OPTIONS` extension and document process.argv begins at index 2 for user args. See https://nodejs.org/en/blog/release/v24.24.0 and https://nodejs.org/docs/v24.24.0/api/single-executable-applications.html.
+- Chrome Native Messaging requires `type: stdio`, fixed no-wildcard `allowed_origins`, a Windows registry value pointing to the full manifest path, and the host path may be relative to the manifest folder on Windows. See https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging.
+
+### Exact merge gate
+
+1. Wait for run #48322819595 to finish SUCCESS on exact head `51261319c62ed92153050c8c1e0479260be17b20`.
+2. Verify Windows build step finds `signtool.exe`, SEA generation/injection passes, actual executable smoke passes, manifest path/origin check passes, and artifact uploads.
+3. Download/inspect artifact metadata and confirm binary exists, hash matches `SHA256SUMS`, `installState=NOT_REGISTERED`, and manifest origin is exact.
+4. Keep PR #44 Draft if any step is red or artifact metadata is malformed. Do not register on the user machine.
+
+### Not included / remaining
+
+- HKCU per-user host installer/uninstaller with backup/rollback and isolated Windows registry tests.
+- GitHub App real one-time provisioning and automatic token usage (core provider/credential store foundations merged; no real app created or key provisioned).
+- WSL Codex CLI fixed read-only adapter, cached ChatGPT Go auth/quota state.
+- Extension `nativeMessaging` permission, service-worker Native Messaging client, alarms/polling, GitHub feedback/resume.
+- Same-ID v2.4.0 candidate, backup/rollback, restart credential acceptance, and fresh one-goal mission E2E.
+
+- Current installed v2.3.0 remains untouched. No user registry, extension, Chrome profile, PAT, NVIDIA key or Codex auth changed. `live_chrome_verified=false`.
+
+| 2026-12-09 | Opened Draft PR #44 for pinned Node v24.24.0 Windows SEA Native Messaging host package. Branch `feat/issue-37-windows-sea-native-host`, head `51261319c62ed92153050c8c1e0479260be17b20`. Added exact-origin CLI policy, SEA entrypoint, Windows build script, fixed-origin manifest, six policy tests, packaged EXE smoke and 15-minute Windows CI build job. Ubuntu validation passed; Windows build/test run #48322819595 was still in progress at checkpoint. Official Node SHA verified; no registry installer or machine changes. Updated Issue #37/#9. Master Continuity v1.0.96. |
 
 **End of canonical master continuity record.**
