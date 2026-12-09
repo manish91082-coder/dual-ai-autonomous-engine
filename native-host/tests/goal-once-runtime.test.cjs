@@ -98,3 +98,30 @@ test('production host remains fail-closed when bootstrap configuration is absent
   assert.equal(response.result.githubAuthReady, false);
   assert.equal(response.result.codexAuthReady, false);
 });
+
+test('configured production host uses injected credential and Codex health adapters', async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  const chunks = [];
+  output.on('data', c => chunks.push(Buffer.from(c)));
+  const tokenProvider = { getInstallationToken: async () => 'ghs_FAKE_INSTALLATION_TOKEN' };
+  const created = createProductionNativeHost({
+    input, output, config: CONFIG,
+    credentialStore: { readPrivateKey: async () => 'TEST_PRIVATE_KEY_ONLY' },
+    tokenProvider,
+    bundleLoader: { loadReviewBundle: async () => ({}) },
+    codexAdapter: { reviewMission: async () => REPORT },
+    publisher: { publish: async () => ({ commentUrl: 'https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37#issuecomment-99', resumeScheduled: false, alreadyPublished: false }) },
+    codexAuthProbe: async () => true,
+  });
+  assert.equal(created.configured, true);
+  const request = { protocolVersion: 1, requestId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', issuedAtMs: Date.now(), action: 'health', payload: {} };
+  input.end(encodeFrame(request));
+  await created.host.done;
+  const frame = Buffer.concat(chunks);
+  const length = frame.readUInt32LE(0);
+  const response = decodeFrame(frame.subarray(0, length + 4));
+  assert.equal(response.result.githubAuthReady, true);
+  assert.equal(response.result.codexAuthReady, true);
+  assert.equal(response.result.hostVersion, '0.2.0');
+});
