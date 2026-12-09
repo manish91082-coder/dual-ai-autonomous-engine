@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.81
+> **Version:** 1.0.82
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1759,5 +1759,50 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep `live_chrome_verified=false` and Issue #9 open.
 
 | 2026-12-09 | Owner created/selected a dedicated empty Product E2E workspace and saved the correct Project Context goal. Source-inspected official v2.3.0 artifact: workspace title is not manually editable; default New workspace auto-renames from the first user message (42-character prefix). Updated extension README with this limitation and safe workflow. Immediate next action is one Import visible history click into this dedicated active workspace after confirming dual ai studio 6 remains selected; do not Run joint task to rename. | No runtime changes; no task or import triggered. Master Continuity v1.0.81. |
+
+
+## 23. First live visible-history import evidence and Nemotron cross-audit next (2026-12-09, v1.0.82)
+
+### Owner screenshot after the import step
+
+- Dedicated local Product E2E workspace remains active. Project Context still displays the correct full Dual AI Studio E2E goal.
+- Before the operation, the previous screenshot showed Conversation memory = 0 messages. The latest screenshot now shows Conversation memory = 10 messages. This is strong evidence that the owner imported 10 visible ChatGPT messages into the dedicated workspace; the screenshot does not show the toast/import diagnostic, so record exact toast and imported count as inferred from the before/after workspace counter, not separately captured.
+- The current workspace display title is `You said:`. This is consistent with v2.3.0 auto-title behavior: when the first imported user message is added, its first 42 characters become the workspace title. There is no manual rename control in the current version. Do not submit a dummy message just to rename it; Project Context remains the actual durable goal.
+- The currently visible message contains the prior assistant explanation about workspace title behavior. It has the **Ask Nemotron to audit** and **Copy** action buttons underneath. In v2.3.0 `renderMessages()` only creates Ask Nemotron to audit for messages with `source === 'chatgpt'`; therefore this displayed item is stored in the workspace as a ChatGPT-source message.
+- The top status remains ChatGPT Go `connected · visible tab`, NVIDIA `3/3 models verified`. The screenshot does not show the selected ChatGPT tab title in Settings; the immediately preceding owner screenshot had explicitly selected `dual ai studio 6` and reported Composer detected.
+- The composer is now empty. Autonomous Mission card still states no autonomous mission submitted.
+
+### Import duplicate-avoidance decision
+
+- Do not click **Import visible history** again. The workspace now contains 10 messages, compared with zero before, so history has likely been imported.
+- Do not click **Import latest reply** yet. Actual source inspection confirms `importChatGPTLast()` unconditionally appends the latest assistant text with `addMessage('assistant','chatgpt',result.text)`; it has no duplicate check. The current displayed ChatGPT-source answer appears to be the latest assistant response already included in the history import. Clicking Import latest reply now may create a duplicate.
+- The exact import toast and per-role counts (user versus assistant) have not been captured. The 14 source-contract tests verify expected behavior with a mocked DOM, but do not independently attest the live page's per-message role accuracy.
+
+### Next action — one controlled Nemotron cross-audit
+
+- The visible **Ask Nemotron to audit** button on the imported ChatGPT-source message is the correct next built-in handoff. v2.3.0 `handleMessageAction()` sends the current saved Project Context goal plus the full selected ChatGPT response to `runNemotron()` for independent technical audit; it does not submit a fresh AUTO-ENG mission or press Send in ChatGPT.
+- Owner should click **Ask Nemotron to audit** on the currently visible imported response exactly once, using the selected NVIDIA model currently shown in the extension. This is an explicit NVIDIA model inference and may consume NVIDIA provider quota. It is a manual user action; do not invoke it or duplicate it from automation.
+- Review the resulting Nemotron response for correctness, unsupported claims, missing evidence, technical defects and improvements. Capture the final result and confirm it appears as a Nemotron-source assistant message in the same workspace.
+- On the resulting Nemotron message, use **Send this to ChatGPT** only after reviewing the response. That action fills the selected ChatGPT composer; the owner checks that `dual ai studio 6` is still selected and presses Send manually. Then import the ChatGPT reply once and verify it appears in this same workspace.
+- After the controlled round-trip, verify persistence by navigating to another workspace and reopening `You said:` (the current auto-generated display name), checking that Project Context and message count/content remain intact.
+
+### Current acceptance state
+
+| Gate | State | Evidence |
+|---|---|---|
+| Dedicated workspace created and active | PASS | owner screenshot |
+| Product E2E Project Context saved | PASS | owner screenshot |
+| Visible history imported | PROBABLE / owner screenshot evidence | message count changed from 0 to 10; exact toast not captured |
+| At least one imported ChatGPT-source message stored | PASS | Ask Nemotron to audit action visible on selected message |
+| Per-role import counts / full ordering | NOT YET RECORDED | need transcript review or toast |
+| Latest assistant reply import as separate action | NOT NEEDED YET | likely already included in imported history; avoid duplicate |
+| Nemotron independent cross-audit | NEXT OWNER ACTION | click Ask Nemotron to audit once |
+| Prompt insertion / manual ChatGPT Send / reply import | PENDING | after Nemotron result is reviewed |
+| Workspace persistence / backup hash | PENDING | after round-trip |
+| Fresh AUTO-ENG mission, secret-free verification, independent review, Draft PR, ChatGPT critique/feedback | PENDING | after live bridge acceptance |
+
+- Keep `live_chrome_verified=false`; keep Issue #9 open. No fresh autonomous mission has been submitted.
+
+| 2026-12-09 | Owner screenshot shows dedicated Product E2E workspace with saved goal, workspace count now 10 (previously 0), current title You said: (v2.3.0 auto-title), empty composer, and Ask Nemotron to audit / Copy actions on the visible imported ChatGPT-source response. Treated as strong visible-history import evidence; exact import toast and role counts not captured. Prevented duplicate latest-reply import based on source code's unconditional append. Next action: owner clicks Ask Nemotron to audit once. | Main before checkpoint d522afa8d5ce3569dcad0920099fd1f0a72ec62c. Master Continuity v1.0.82. No mission submitted. |
 
 **End of canonical master continuity record.**
