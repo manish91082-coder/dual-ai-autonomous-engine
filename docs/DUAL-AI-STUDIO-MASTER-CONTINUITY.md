@@ -6,7 +6,7 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.79
+> **Version:** 1.0.80
 > **Last updated:** 2026-12-08
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
@@ -1651,5 +1651,66 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Do not claim the Library-full warning has been resolved; the overall storage quota and remaining usage must be checked in the UI. The largest storage consumers visible in inventory are mostly non-Dual-AI project archives and media.
 
 | 2026-12-08 | Audited ChatGPT Library and the saved Dual AI Studio 1 export (82 messages). Distinguished file Library capacity from Memory summary and chat history. Found only one Dual AI Studio saved export (1.03 MB); no exports for 2–6. Personal Library delete API refused the Project-scoped item; no deletion was made. Identified large unrelated project assets and left them untouched. Recorded exact manual cleanup procedures and retention decisions. | Library-full status not resolved; user-side Library/chat/Memory controls required. v1.0.79. |
+
+
+## 21. 2026-12-09 extension restart heartbeat re-established; live product E2E remains next (v1.0.80)
+
+### Current main and engineering foundation
+
+- Canonical repository: manish91082-coder/dual-ai-autonomous-engine.
+- Main HEAD at checkpoint start: e985b8f097e9eeca3938046723af042570f2bbe5. This contains Master Continuity v1.0.79; the current update advances it to v1.0.80.
+- PR #31/#33/#34/#35/#36 remain merged. Extension source validation is configured for pull_request, workflow_dispatch and main push for extension/** or workflow-file changes.
+- Latest post-merge proof remains Run #48051973832 on PR #36 merge SHA 4a631d12ce023242a117e0bbe9a0863012524864: v2.2.6 16/16, v2.3.0 32/32, bridge contract 14/14, provenance/security/artifacts passed. Further documentation-only main pushes produced source validation Run #48053799413 SUCCESS on SHA 17ebf55595f5391876c0986c21ef8f159e1b43bc.
+- No active product PR remains. Open PRs #2 and #4 are legacy Draft mission records; do not merge or revive them.
+
+### Owner restart confirmation and current browser metadata
+
+- Owner confirms the existing extension was started again after restart.
+- Latest browser tab metadata at 2026-12-09 11:12 IST shows ChatGPT conversation tab `dual ai studio 6` and the existing Dual AI Studio extension workspace tab at `chrome-extension://bblogjmaoligcidaldejplhjnodplnmm/workspace.html`; extension ID unchanged.
+- Direct current DOM of the chrome-extension page and ChatGPT conversation is not exposed by the connected Browser tool under current content-access policy. Do not bypass that boundary.
+
+### Fresh control-channel heartbeat evidence on 2026-12-09
+
+- Heartbeat comment #7541282206 at 2026-12-09T05:21:33.153Z (10:51:33 IST): version 2.3.0, Windows, GitHub configured=true, NVIDIA key configured=false, ChatGPT tab detected=false.
+- Heartbeat comment #7541354957 at 2026-12-09T05:25:36.487Z (10:55:36 IST): same extension ID/version/platform, GitHub configured=true, NVIDIA key configured=true, ChatGPT tab detected=true. This is the latest heartbeat observed in the current audit and confirms the extension resumed its bounded GitHub heartbeat after the restart transition.
+- Latest observed control-channel heartbeat does not prove a fresh composer handshake, visible history import, latest reply import or autonomous mission execution.
+- Earlier PING request `dual-ai-ping-20261207180901` has a successful acknowledgement in comment #7492191946; its corresponding heartbeat was #7492191523 and a follow-up was #7492215655.
+- Owner screenshot on 2026-12-08 separately showed the explicit selected `dual ai studio 6` tab, ChatGPT Go Connected · visible session, and Composer detected; diagnostics roles=0, turn-key=2, content-search=4. This is a bridge handshake checkpoint, not a history-import or mission E2E result.
+
+### Current Actions runs: distinguish heartbeat noise from missions
+
+- Runs #48235923402, #48235923531 and #48235923542 at 2026-12-09T05:25:39Z were issue_comment-triggered compatibility-probe / Ultra-review / AUTO-AGENT runs; all jobs were skipped. They are not failed missions, not successful missions and did not perform inference.
+- Do not post arbitrary comments to Issue #13 expecting them to start a mission. A fresh mission requires a valid AUTO-ENG contract/trigger and must remain separate from heartbeat events.
+
+### Issue housekeeping
+
+- PRODUCT Issue #9 remains OPEN and is the one canonical browser-to-Draft-PR-to-ChatGPT-feedback acceptance tracker. New 2026-12-09 heartbeat/tab evidence was added in comment #7541699555.
+- PRODUCT Issue #13 remains OPEN as the bounded control-channel acceptance tracker. Its stale dependencies were rewritten. Verified: heartbeat delivery, bounded metadata, version/ID/platform/connection booleans, and one prior PING acknowledgement. Pending: default-off opt-in proof, public disclosure acceptance, six-hour automatic cadence, CHECK_UPDATE and SYNC_STATUS command tests, malformed/unknown/stale/non-owner rejection, safe API failure behavior.
+- PRODUCT Issue #30 is now CLOSED as completed/superseded. Its original 4/4 AUTO-ENG model iterations were exhausted/rejected, but the manual source-contract deliverable was merged in PR #31 and expanded in PR #36. This closure does NOT claim a successful independent Ultra review for the historical PR #31 attempt.
+- PRODUCT Issue #32 remains OPEN to track the independent Nemotron review path and the requirement to exercise the built-in AUTO-AGENT review job on a fresh eligible mission.
+
+### Actual product goal and remaining gates
+
+**Current implemented operating model:** Chrome extension is the owner-controlled front end; ChatGPT Go is the conversational architect/reviewer; Nemotron executes bounded autonomous engineering iterations through GitHub Actions; GitHub Issues/branches/PRs are the durable connection point. ChatGPT Go is not running as an unattended background/API worker in this architecture. Do not promise fully unattended ChatGPT Go execution without a supported account/runtime integration; current no-additional-OpenAI-API-spend design keeps the owner in control of ChatGPT Send and review feedback.
+
+**Completed:** extension v2.3.0 source foundation, safe control-channel heartbeat and PING round-trip, PR #31 bridge source tests/validator, PR #33 Ultra reviewer path, PR #34 safe reviewer diagnostics, PR #35 main-push validation, PR #36 14 bridge contracts, successful post-merge validation on the actual main merge commits.
+
+**Pending in exact order:**
+
+1. **Dedicated local workspace:** the last owner screenshot (2026-12-08) showed an unrelated active workspace titled `sabse latest cutting edge advance...` with 13 messages. v2.3.0 history/latest-reply import appends to activeThread. Create/select a dedicated local workspace titled `Dual AI Studio — Product E2E`, set its Project Context to the final goal, confirm it is active. Do not import into another project's workspace.
+2. **Live history import:** in Settings select `dual ai studio 6`, Refresh tabs, Connect selected tab; then click Import visible history only after confirming the dedicated local workspace is active. Record selected ChatGPT conversation, totalVisible, imported count, user/assistant role counts, order/dedup and any diagnostics.
+3. **Latest reply import:** after an assistant response exists, use Import latest reply and verify it lands in the same dedicated workspace.
+4. **Controlled two-way handoff:** insert a bounded workspace prompt into the selected ChatGPT composer; owner reviews and presses Send manually; import the answer back into the same workspace.
+5. **Persistence:** navigate/reopen the workspace and verify project goal plus both imported and generated messages survive. Perform a workspace export/backup/hash audit before declaring recovery-ready.
+6. **Fresh autonomous mission:** use a new, narrowly scoped, public-safe goal. Do not reuse Mission #5, Issue #23 or Issue #30. Confirm the AUTO-ENG Issue machine-readable contract and allowed paths; bounded Nemotron implementation; fresh secret-free verification; built-in AUTO-AGENT `review` stage only when build status reaches `VERIFYING`; evidence-backed Draft PR; owner-controlled ChatGPT Go critique/feedback/resume; final extension-visible status.
+7. Only after all live gates pass, update Issue #9 and set `live_chrome_verified=true`. Until then keep it false. No auto-send, auto-merge, auto-deploy or new OpenAI API spend.
+
+### Automation and safety
+
+- Dual AI Studio GitHub Watch automation remains active/read-only; latest audit schedule observed 2026-12-10 08:30 IST. It tracks main/continuity, Issues #9/#13/#32, current heartbeat and source validation. It does not start missions or invoke inference.
+- Historical PR #31 Ultra run #48020046855 ended incomplete with `unexpected_internal_error`, no review COMMENT, and unknown provider acceptance/completion. PR #31 is closed; never retry/post a marker to it.
+- Keep Issue #9 open. Keep Issue #13 and #32 open for acceptance. Do not modify user Chrome profile or credentials.
+
+| 2026-12-09 | Owner restarted the extension. Browser metadata shows current extension workspace and ChatGPT dual ai studio 6 tabs. Fresh heartbeat #7541354957 at 10:55:36 IST restores GitHub/NVIDIA/ChatGPT-tab booleans true after an earlier transient false heartbeat #7541282206. Updated Issue #13 to as-built evidence and remaining command/cadence tests; updated Issue #9 with restart heartbeat; closed historical Issue #30 as superseded by merged PR #31/#36, without claiming its Ultra review succeeded. | Main before checkpoint e985b8f097e9eeca3938046723af042570f2bbe5. Master Continuity v1.0.80. Live import/two-way handoff/persistence/fresh mission remain pending. |
 
 **End of canonical master continuity record.**
