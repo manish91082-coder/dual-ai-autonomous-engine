@@ -54,7 +54,7 @@ The product requirement is **provision once, reuse automatically**. Do not ask t
 - Existing GitHub Actions remains the Nemotron build + fresh secret-free verification + Nemotron Ultra reviewer + Draft PR execution plane.
 - A new, one-time-installed Chrome Native Messaging host will let the MV3 service worker invoke a bounded local Codex CLI review in the user's existing WSL environment.
 - Codex CLI signs in once with the owner's ChatGPT Go account. `codex exec` returns schema-validated review output. The Codex process is read-only and receives only public-safe issue/PR diff and test/review evidence.
-- The extension retains its existing GitHub token in trusted local extension storage and posts Codex's sanitized structured result to the Issue. The Native Messaging host never receives the GitHub PAT, NVIDIA key or browser transcript.
+- After migration, the Native Messaging host reads the GitHub App private key only from Windows Credential Manager to mint short-lived repository-scoped installation tokens; the extension holds the returned token in memory only. The host never receives the legacy GitHub PAT, NVIDIA key, Codex auth cache or browser transcript. Current v2.3.0 keeps its existing PAT for compatibility until the App migration is accepted.
 - Eligible `NEEDS_CHANGES` results can trigger the existing bounded AUTO-AGENT resume contract. Codex review is capped at two cycles per mission; Go quota exhaustion pauses, with no API-key or paid-model fallback.
 - The Codex host is event-driven, not an always-on local server. Chrome and the PC must be running for local Codex review; if offline, the review remains pending until the local host is available. Nemotron's GitHub-hosted jobs can continue independently.
 - Do not register a persistent self-hosted runner to this public repository. Do not place ChatGPT OAuth cache in GitHub, Issues, Actions secrets, artifacts or commits.
@@ -117,7 +117,7 @@ The configured autopilot has a maximum mission ceiling of 8 iterations and 18 mo
 - This repository is public. Source, Issues, PRs, artifacts, workflow summaries and comments may be visible to everyone.
 - Never commit or paste API keys, PATs, passwords, private conversation text, browser history, local paths, customer records or confidential project material.
 - NVIDIA_API_KEY is stored only as a GitHub Actions repository secret and is available only to bounded owner-gated build/review jobs. Do not try to read it back through the API.
-- The browser extension's GitHub PAT and NVIDIA browser key remain in the local Chrome profile; they are not the same as the Actions secret. Do not place either in repository files.
+- Current v2.3.0 GitHub PAT remains in local Chrome-profile data during compatibility. Its optional NVIDIA browser key uses chrome.storage.session and can be cleared on restart; this legacy key is not required for autonomous missions, which use the separate GitHub Actions NVIDIA_API_KEY secret. Do not place either credential in repository files.
 - Generated project code is not executed in the job holding the NVIDIA key. Verification runs separately without that key and with the trusted read-only/network-disabled test policy.
 - GitHub-hosted runner compute for public repositories is subject to GitHub platform limits; NVIDIA model endpoints have their own quota and availability limits. Free infrastructure does not mean unlimited inference.
 - Production deployment is fail-closed. No deployment adapter, automatic merge or unattended production path is enabled.
