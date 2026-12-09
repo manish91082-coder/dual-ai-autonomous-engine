@@ -189,7 +189,7 @@ function Resolve-NativeInstallRoot {
     $package = [System.IO.Path]::GetFullPath($PackageDirectory).TrimEnd('\') + '\'
     if ($root.Equals($package.TrimEnd('\'), [System.StringComparison]::OrdinalIgnoreCase) -or
         $root.StartsWith($package, [System.StringComparison]::OrdinalIgnoreCase) -or
-        $package.StartsWith($root.TrimEnd('\') + '\\', [System.StringComparison]::OrdinalIgnoreCase)) { Stop-NativeInstaller 'INSTALL_PATH_OVERLAPS_PACKAGE' }
+        $package.StartsWith($root.TrimEnd('\') + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)) { Stop-NativeInstaller 'INSTALL_PATH_OVERLAPS_PACKAGE' }
   }
   if (Test-Path -LiteralPath $root) {
     $item = Get-Item -LiteralPath $root -Force
