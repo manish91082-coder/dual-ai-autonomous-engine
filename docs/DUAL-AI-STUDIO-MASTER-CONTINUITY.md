@@ -6,8 +6,8 @@
 > **Canonical repository:** `manish91082-coder/dual-ai-autonomous-engine`  
 > **Canonical branch for this document:** `main`  
 > **Canonical file:** `docs/DUAL-AI-STUDIO-MASTER-CONTINUITY.md`  
-> **Version:** 1.0.86
-> **Last updated:** 2026-12-08
+> **Version:** 1.0.87
+> **Last updated:** 2026-12-09
 > **Source baseline:** Full 82-message export of “dual ai studio 1” plus the latest “dual ai studio 5” reconnect screenshots and live GitHub inspection.
 
 ---
@@ -34,7 +34,7 @@ Build **Dual AI Studio**, a browser-first, low-friction, persistent, goal-driven
 
 A user provides one clear project goal. Two different AI capabilities contribute to the same objective:
 
-- **ChatGPT Go:** interactive human-facing architect, researcher, specification author, critical reviewer and decision synthesizer during active conversations.
+- **ChatGPT Go via Codex CLI:** plan-entitled local reviewer/critic invoked automatically by the extension's Native Messaging bridge after one-time sign-in. This is a separate supported Codex client, not the same transcript as the ChatGPT web tab.
 - **NVIDIA Nemotron:** autonomous engineering worker that plans and executes bounded missions through GitHub Actions, performs implementation and independent review, and produces verifiable work artifacts.
 - **GitHub:** the durable shared coordination plane connecting the two, storing mission contracts, task state, decisions, comments, code, commits, evidence, test reports and Draft PRs.
 - **Dual AI Studio Chrome extension:** lightweight user interface and bridge between the signed-in ChatGPT tab, NVIDIA inference and the selected GitHub repository.
@@ -54,23 +54,49 @@ The real success criterion is **not the number of model messages**. It is that o
 9. A visible, understandable UI for connection state, mission progress, errors and handoffs.
 10. No project drift: all substantive decisions and checkpoints are recorded in this file and in the relevant GitHub issue/PR.
 
-### 1.2 What “autonomous until complete” means in the current configuration
+### 1.2 Product promise: one goal submission, then bounded autonomous orchestration
 
-The desired user experience is: submit one complete goal, then let the system continue without repeatedly asking the user to click buttons. The current implementation achieves **bounded autonomous Nemotron execution**, not unlimited operation and not two unattended model workers.
+The intended user experience is **one public-safe goal entered once in the existing extension's Autonomous mode**. After the one-time local bootstrap, the system must progress without repeated manual ChatGPT Send, Import latest reply, manual issue-comment feedback or per-step refresh clicks.
 
-The controlling cost/operating decision from the original conversation is:
+**Strict zero additional OpenAI API spend remains unchanged.** The ChatGPT-plan capability is the official local Codex CLI, authenticated with the owner's ChatGPT Go account. It is a separate supported Codex client, not an unattended ChatGPT web session and not a GitHub Actions API worker.
 
-**Strict zero additional OpenAI API spend. Nemotron autonomous; ChatGPT Go manual review only.**
+Target sequence:
+1. The extension submits one goal and creates one public-safe `[AUTO-ENG]` Issue with machine-readable contract.
+2. Existing GitHub Actions runs bounded Nemotron planning/build, fresh secret-free verification and the existing Nemotron Ultra independent review, then prepares an evidence-backed Draft PR.
+3. The extension service worker tracks mission state through its existing GitHub integration and bounded Chrome alarms.
+4. At an eligible review state, the extension launches a fixed local Codex review operation through Chrome Native Messaging.
+5. Codex CLI reviews the exact issue/PR head, diff, verifier report and Ultra report in read-only mode; it returns schema-validated `PASS`, `NEEDS_CHANGES` or `BLOCKED`.
+6. The Native Messaging host returns only structured output. The extension validates it, posts sanitized evidence to GitHub, and may trigger the existing bounded AUTO-AGENT resume contract once if all head/state/budget checks pass.
+7. The extension renders progress, findings, blockers and final Draft PR without manual ChatGPT web Send or reply-import clicks.
 
-Therefore:
+Boundaries:
+- No `OPENAI_API_KEY`, Codex API key, OpenAI Platform API billing or paid fallback.
+- Codex review is capped at two cycles per mission. Quota exhaustion pauses with `PAUSED_CODEX_QUOTA`; no blind retry.
+- The Codex CLI uses the user's ChatGPT Go plan allowance, which is subject to plan limits. ChatGPT Go includes Codex CLI but not Codex Cloud.
+- Codex CLI does not inherit the transcript of `dual ai studio 6`; it is a separate local Codex client using the same ChatGPT account. The GitHub issue/PR and evidence bundle become its explicit shared context.
+- Final merge and production deployment remain human-controlled.
+- A blocker, exhausted budget, quota limit or offline device pauses safely. “Until complete” never means an infinite retry loop.
 
-- Nemotron can run the configured planning/build/review/correction workflow inside GitHub Actions, within mission budgets and provider/platform limits.
-- ChatGPT Go participates through the active signed-in ChatGPT session and connected GitHub actions. It is not a background worker and does not autonomously wake up or make OpenAI API calls.
-- A fully unattended ChatGPT API worker is explicitly out of scope unless the owner later changes the cost policy and separately opts into OpenAI API billing.
-- The current collaboration is staged and sequential. Do not claim that ChatGPT and Nemotron are concurrently writing into the same workspace.
-- A mission stops safely when a real blocker, budget, provider limit or security gate is reached. “Until complete” never means an infinite retry loop.
+### 1.3 Architecture decision superseding older manual-only wording (2026-12-09)
 
-This limitation must remain visible in future design decisions. Do not quietly introduce `OPENAI_API_KEY`, paid OpenAI API calls, paid model fallback or background ChatGPT automation.
+The earlier manual-only ChatGPT Go decision is superseded **only for the review/feedback stage** by the local Codex CLI + Chrome Native Messaging design tracked in [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37).
+
+- Existing v2.3.0 remains a working release with its explicit manual ChatGPT web bridge. Its `FILL_PROMPT`, `IMPORT_HISTORY` and `IMPORT_LAST` controls are legacy interactive/diagnostic capabilities, not the target autonomous mission path.
+- The goal-once Codex Native Messaging path is **planned and documented, not implemented or accepted yet**. No claim of zero-click E2E may be made until its code, tests, one-time install and fresh mission acceptance pass.
+- One-time bootstrap is still required: install a reviewed Native Messaging host/manifest, add `nativeMessaging` permission in a same-ID-preserving extension update, install Codex CLI in the existing WSL distribution, sign in once with ChatGPT Go, and pass a read-only smoke test.
+- After bootstrap, no per-mission manual ChatGPT send/import or issue-comment feedback should be required. The PC, internet and Chrome must be running when local Codex review is due. Nemotron GitHub-hosted jobs may complete while the PC is off; Codex review remains queued until the local host is available.
+- No always-on local server, Docker stack or persistent local GitHub Actions runner is part of this design.
+- The GitHub repository is public. Never place Codex OAuth state in GitHub Actions, Issues, PRs, artifacts, commits or logs. Never register a persistent self-hosted runner to this public repository. Never use ChatGPT-managed Codex authentication as a public-repository CI credential.
+- Native host protocol must be fixed-action, sender-allowlisted, schema/size/time bounded, replay protected and least-privilege. It must not receive the GitHub PAT or NVIDIA key.
+- The current extension's GitHub PAT stays inside trusted extension storage; NVIDIA_API_KEY stays in GitHub Actions secrets; Codex OAuth stays on the local machine.
+
+Official design references:
+- ChatGPT Go plan / Codex eligibility and limits: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan
+- Codex non-interactive execution and structured output: https://learn.chatgpt.com/docs/non-interactive-mode
+- Codex authentication and local credential handling: https://learn.chatgpt.com/docs/auth
+- OpenAI warning for ChatGPT-managed Codex auth in public/open-source CI: https://learn.chatgpt.com/docs/advanced-ci-auth
+- Chrome Native Messaging host model: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+- GitHub Actions secure-use / self-hosted runner risks: https://docs.github.com/en/actions/reference/security/secure-use
 
 ## 2. Architecture and responsibility boundaries
 
@@ -78,10 +104,10 @@ This limitation must remain visible in future design decisions. Do not quietly i
 
 | Plane | Current component | Responsibility |
 |---|---|---|
-| User / interface | Dual AI Studio Chrome Manifest V3 extension + signed-in ChatGPT Go tab | User interaction, visible-tab connection, selected context handoff, NVIDIA model controls and GitHub mission submission/status |
-| Intelligence | NVIDIA Nemotron models; ChatGPT Go in active session | Triage, implementation, independent audit, architecture, critique, synthesis and human-facing review |
-| Coordination / durable state | Canonical GitHub repository | Issues, owner-authored feedback, mission state, branches, commits, Actions runs, evidence, Draft PRs and this continuity record |
-| Execution / verification | GitHub-hosted ephemeral Actions runners | Bounded agent execution, secret-free verification, test/security checks, independent review and safe stop |
+| User / interface | Existing Chrome Manifest V3 extension + Chrome Native Messaging host | One goal submission, mission orchestration, bounded background polling, local Codex invocation and visible status |
+| Intelligence | NVIDIA Nemotron / Nemotron Ultra + local Codex CLI using ChatGPT Go plan | Planning, bounded implementation, independent review, critique, structured findings and controlled feedback |
+| Coordination / durable state | Canonical GitHub repository | Issues/contracts, mission state, comments, branches, commits, Actions runs, evidence, Draft PRs and continuity |
+| Execution / verification | GitHub-hosted ephemeral Actions + local read-only Codex process | Nemotron build, secret-free verification, Ultra review, Codex review, safe bounded resume and pause behavior |
 
 ### 2.2 Model routing configured in the trusted GitHub runtime
 
@@ -121,7 +147,7 @@ The current system uses GitHub as the durable blackboard and handoff channel. Th
 
 ### 3.1 Purpose
 
-The extension preserves the user's lightweight Chrome/ChatGPT workflow and provides a local browser interface for ChatGPT Go + NVIDIA Nemotron. The user should not need to install Docker, a local model server, a GPU runtime, a persistent Python service or a full orchestration stack on the laptop.
+The extension preserves the existing lightweight Chrome workflow and remains the primary cockpit for Nemotron + GitHub. A small event-driven Native Messaging host is now a planned one-time local dependency for ChatGPT Go-plan Codex review; it is not an always-on server. Codex CLI runs in the existing WSL distribution. No Docker, local model server, GPU runtime or heavyweight orchestration stack is required.
 
 The original development included:
 
@@ -178,7 +204,7 @@ These are historical UI/diagnostic observations, not proof that every current br
 - NVIDIA Free Prototype endpoints have their own request quotas, throttling, latency and availability limits.
 - “Free runner” does not mean unlimited inference, unlimited concurrency or guaranteed service.
 - No paid model fallback is configured.
-- No local heavy runtime is required for the intended normal workflow; GitHub Actions performs autonomous execution.
+- Nemotron execution remains on GitHub-hosted ephemeral Actions. A bounded local Codex CLI process is required only for the planned ChatGPT Go review stage; it is launched on demand by Chrome Native Messaging, not kept running as an always-on server.
 - Do not make private repositories public only to obtain runner compute. Public source, Issues, PRs and submitted mission context are visible to everyone.
 - Submit only public-safe goals and test data to this repository.
 
@@ -643,9 +669,9 @@ Do not:
 - Replace the project goal with “finish Issue #5” or any single mission.
 - Turn this into an unrelated AI product, revenue mission, GramSetu task or other project.
 - Use another project's repository, credentials, files, database or deployment.
-- Add an always-on local server, Docker/Temporal/Qdrant/Redis stack or heavyweight laptop setup as a default.
+- Add an always-on local server, Docker/Temporal/Qdrant/Redis stack or heavyweight laptop setup as a default. The event-driven Native Messaging host + Codex CLI is a deliberately bounded exception for plan-backed review.
 - Add OpenAI API billing or paid model fallback without explicit owner opt-in.
-- Claim ChatGPT Go is an unattended background worker.
+- Claim the ChatGPT Go web session is an unattended background worker. The planned local Codex CLI is a separate supported client using the same ChatGPT plan allowance, and is not the web-tab transcript.
 - Claim simultaneous dual-agent writes are implemented.
 - Treat a model assertion, UI badge, draft PR or green workflow alone as proof of complete delivery.
 - Weaken owner checks, path allowlists, secret-free verification or human merge/deployment boundaries.
@@ -1945,5 +1971,75 @@ Keep Issue #9 open and `live_chrome_verified=false` until all gates pass. Do not
 - Keep Issue #9 open and `live_chrome_verified=false` until same-session persistence, fresh mission and all final acceptance gates pass.
 
 | 2026-12-09 | Owner screenshot after importing the ChatGPT reconciliation reply shows dedicated workspace count 12→13 and Collaboration Flow ChatGPT review = Imported. Source inspection confirms local IndexedDB stores and the Export current conversation JSON affordance; export excludes original binary attachments and API key. Next operation is one JSON transcript export, then switch to another existing workspace and reopen `You said:` to confirm 13 messages and Project Context persist. No new import or mission should be triggered. | Main before checkpoint 943d9fcae3c0152d8392ec3a5ee73d69cd197328. Master Continuity v1.0.86. |
+
+
+## 28. Goal-once automation architecture approved for implementation — Issue #37 (2026-12-09, v1.0.87)
+
+### Current branch/docs baseline
+
+- Current main before this continuity update: `a5c6dc503d2284c65e76e47d22dbcfe665e9964c`.
+- Opened [Issue #37 — Goal-once orchestration with ChatGPT Go Codex Native Messaging](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37).
+- Updated [Issue #9](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/9) as the Product North Star: it now describes one-goal submission, Nemotron Actions build/verification, local ChatGPT Go-plan Codex review, automatic structured feedback/resume, and a human final merge/deploy boundary.
+- Updated root README commit `3d2871c16c78c42b4e0817e875a101319a2c768e`, Actions setup commit `9d8a2cf7438f2a3fa28e6d5dc7bc023fd3b50c72`, and extension README commit `a5c6dc503d2284c65e76e47d22dbcfe665e9964c`. These are documentation/architecture commits only; no extension runtime code or installation changed.
+- The current v2.3.0 extension remains the existing installed release. Its manual web bridge still requires explicit user actions and is not the goal-once solution. The new Native Messaging/Codex path is documented and tracked but **not implemented, tested or installed yet**.
+
+### User-provided workspace backup audit
+
+- The owner supplied a local export of the dedicated Product E2E workspace titled `You said:`, exported at `2026-12-09T06:39:12.354Z`.
+- The JSON contains 13 messages: 7 user / 6 assistant; sources are 11 ChatGPT, 1 Nemotron, 1 user; zero attachments; size 38,000 bytes. The goal field matches the Product E2E objective.
+- The file is an owner-local transcript/attachment-manifest export. It was inspected in this conversation and **not** committed/uploaded to the public repository because it contains private conversation text. It does not contain original binary attachment payloads and is not a complete IndexedDB `threads/files` backup.
+- The latest owner screenshot also shows 13 messages, Nemotron Analysis Complete, ChatGPT Review Imported, Cross-audit Ready, and no autonomous mission submitted.
+- Same-session switch/reopen persistence and Chrome-restart durability remain separate acceptance tests; the export alone does not prove either.
+
+### Target goal-once orchestration
+
+1. One submission in existing extension Autonomous mode creates one public-safe [AUTO-ENG] Issue/contract using the current `startAutonomousMission(goal)` path.
+2. Existing `.github/workflows/auto-agent.yml` runs bounded Nemotron planning/build, isolated fresh secret-free verification, Nemotron Ultra independent review and evidence-backed Draft PR. Existing mission iteration/model-call ceilings and path allowlists remain unchanged.
+3. Extension service worker gains bounded alarm-based status polling; no per-step page refresh or manual issue/comment operation is required while Chrome is running.
+4. On eligible Draft PR/review state, service worker calls an allowlisted Native Messaging host through Chrome's supported native bridge.
+5. Native host launches fixed `codex exec` in the owner's existing WSL distribution. Codex CLI is signed in once using the same ChatGPT Go account and performs a read-only review of the public-safe issue contract, exact PR head/diff, secret-free verifier report and Nemotron Ultra report.
+6. Codex returns schema-validated `PASS`, `NEEDS_CHANGES` or `BLOCKED` plus evidence references. The extension validates size/schema/head SHA and posts sanitized output to GitHub using the existing GitHub PAT already held by the extension background.
+7. If `NEEDS_CHANGES` is eligible, the extension can post the existing owner-authored `<!-- AUTO-AGENT-RESUME -->` marker once after mission-state, issue-owner, head-SHA, concurrency and remaining-budget checks. Nemotron then resumes within the original bounded mission budget; no blind retries.
+8. Cap Codex review at two cycles per mission. Quota exhaustion yields a visible `PAUSED_CODEX_QUOTA` state; there is no OpenAI API key, paid API fallback or alternate paid model.
+9. Extension displays mission, Codex review, resume, blocker and Draft PR state without manual ChatGPT web Send or Import latest reply clicks. Final merge/deployment remains explicit human approval.
+
+### Security and availability constraints
+
+- Do not register a self-hosted GitHub Actions runner to this public repository. GitHub's public-repo fork threat model makes persistent self-hosted runners an unacceptable default.
+- Do not place ChatGPT-managed Codex OAuth/auth cache inside GitHub Actions, GitHub Secrets, repository files, issues, PRs, artifacts or logs. OpenAI's public/open-source CI guidance explicitly warns against this.
+- Native host must allowlist only the current extension ID `bblogjmaoligcidaldejplhjnodplnmm`; only fixed review actions are exposed. Validate sender/origin, JSON schema, max message size, timeout, concurrency lock, replay token and exact PR head SHA. Never accept arbitrary commands, executable paths, shell fragments or MCP configuration from extension messages.
+- Native host must not receive the GitHub PAT or NVIDIA_API_KEY. The extension background retains the GitHub PAT in trusted extension storage; NVIDIA_API_KEY stays in GitHub Actions secret; Codex OAuth stays local under the user's protected Codex/OS credential store.
+- Codex sandbox is read-only, with project code not executed, no project MCP servers/config, and no external network access. It receives only public-safe issue/PR diff and reports.
+- One-time bootstrap is required: reviewed extension update with `nativeMessaging` permission and same-ID preservation; Windows current-user Native Messaging registry entry; Codex CLI install in existing WSL; one `codex login` with the ChatGPT Go account; read-only smoke test.
+- Codex CLI uses the ChatGPT Go plan allowance, not the `dual ai studio 6` web transcript. Go has Codex CLI access but not Codex Cloud; plan usage limits apply. This distinction must be visible in UI/docs.
+- Local Codex review requires PC awake, online and Chrome running. Nemotron's hosted Actions may finish while the PC is off; the Codex review waits safely until local Native Messaging becomes available. No always-on local server is needed.
+
+### Implementation sequence under Issue #37
+
+1. Freeze and test the Native Messaging JSON protocol: request/response schemas, sender allowlist, maximum payload, bounded timeout, correlation ID, replay protection, no arbitrary command surface.
+2. Build a minimal native host/WSL launcher that accepts one fixed `review_mission` action and runs only the pinned Codex CLI command in an isolated read-only scratch directory.
+3. Add manifest `nativeMessaging` permission and background service-worker Native Messaging client; preserve existing extension ID, workspace IndexedDB and all current credentials. Do not copy OAuth to extension storage.
+4. Add Chrome alarm-driven mission/PR polling with backoff, idempotent processing and visible status. Alarm schedules must survive service-worker suspension and avoid excessive GitHub API calls.
+5. Add Codex review JSON schema, exact issue/PR head pinning, findings normalization, public-safe sanitization and one bounded GitHub feedback/resume write path.
+6. Add unit/integration tests for native protocol, sender rejection, message cap, timeout, concurrency, replay, schema invalidation, quota pause, GitHub API failure, stale head and AUTO-AGENT resume budget. Keep fresh secret-free verification separate.
+7. Produce a same-ID-preserving v2.4.0 candidate artifact and full backup/upgrade/rollback plan. Do not install it on the user's live extension until code/CI/security review and owner-controlled backup are complete.
+8. Run a zero-inference Native Messaging connectivity smoke test, then one fresh public-safe mission to verify the complete one-goal path. No model inference may be spent merely to test the local bridge.
+9. Set `live_chrome_verified=true` only after actual single-submission → Nemotron build → fresh verify → Ultra review → local Codex review → automatic feedback/resume if needed → Draft PR → extension-visible result succeeds with linked evidence.
+
+### Current completion state
+
+| Capability | State | Evidence |
+|---|---|---|
+| One-goal AUTO-ENG issue creation | Implemented in v2.3.0 Autonomous mode | existing source / workflow |
+| Bounded Nemotron build + verification + Ultra review | Implemented | `auto-agent.yml`, existing successful mission/CI history |
+| Automatic extension mission status polling | Partial | workspace-page polling exists; background alarm orchestration is not yet implemented |
+| Automatic ChatGPT Go review | Planned | Issue #37; local Codex CLI / Native Messaging not implemented |
+| Automatic structured Codex feedback/resume | Planned | existing AUTO-AGENT owner comment trigger is reusable; safe native integration not implemented |
+| No manual ChatGPT Send/import per mission | Target, not yet delivered | v2.3.0 remains manual interactive fallback |
+| Final Draft PR, human merge/deploy | Existing architecture | AUTO-AGENT creates Draft PR; owner retains final approval |
+
+- Keep PRODUCT Issue #9 and automation Issue #37 open. Keep `live_chrome_verified=false`. Do not start a fresh mission or consume model quota until the zero-inference Native Messaging smoke test and implementation gates are complete.
+
+| 2026-12-09 | Owner clarified the real acceptance target: one goal submission, then no per-step manual clicks, ChatGPT Send or reply imports. Inspected current v2.3.0 source and GitHub workflows; confirmed the manual web bridge is not goal-once automation, while the existing Autonomous mode already creates the AUTO-ENG Issue and GitHub Actions handles bounded Nemotron build/verify/Ultra/Draft PR. Created Issue #37 for local ChatGPT Go-plan Codex CLI via Chrome Native Messaging; updated Issue #9 plus root README, ACTIONS-SETUP and extension README. Chosen design avoids ChatGPT web scraping, OpenAI API spend, public-repo self-hosted runners and GitHub-hosted OAuth. One-time WSL/Codex + native-host bootstrap required; subsequent missions should need one goal submission only, with PC/Chrome online for local Codex review and human approval only for final merge/deploy. New automation is planned, not shipped. | Docs commits: README `3d2871c16c78c42b4e0817e875a101319a2c768e`; ACTIONS-SETUP `9d8a2cf7438f2a3fa28e6d5dc7bc023fd3b50c72`; extension README `a5c6dc503d2284c65e76e47d22dbcfe665e9964c`. New tracker [Issue #37](https://github.com/manish91082-coder/dual-ai-autonomous-engine/issues/37). Master Continuity v1.0.87. |
 
 **End of canonical master continuity record.**
