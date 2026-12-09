@@ -81,5 +81,22 @@ if (bridgeContractTest.status !== 0) {
 }
 console.log('PASS source-based ChatGPT bridge CHECK_STATUS contract tests');
 
+const credentialLifecycleTestPath = path.join(ext, 'tests', 'credential-lifecycle-baseline.test.cjs');
+if (!fs.existsSync(credentialLifecycleTestPath)) fail('Missing v2.3.0 credential lifecycle baseline tests.');
+const credentialLifecycleSource = fs.readFileSync(credentialLifecycleTestPath, 'utf8');
+if (credentialPatterns.some(pattern => pattern.test(credentialLifecycleSource))) {
+  fail('Possible credential pattern in v2.3.0 credential lifecycle baseline test.');
+}
+const credentialLifecycleTest = spawnSync(process.execPath, ['--test', credentialLifecycleTestPath], {
+  cwd: ext,
+  encoding: 'utf8',
+  env: { ...process.env, DUAL_AI_EXTENSION_SOURCE: src }
+});
+process.stdout.write(credentialLifecycleTest.stdout || '');
+if (credentialLifecycleTest.status !== 0) {
+  fail('Credential lifecycle baseline tests failed: ' + credentialLifecycleTest.stderr);
+}
+console.log('PASS v2.3.0 credential lifecycle baseline tests');
+
 console.log('Dual AI Studio v2.3.0 validation: PASS');
 console.log('Offline validation only. Live Chrome and GitHub heartbeat remain opt-in and untested here.');
